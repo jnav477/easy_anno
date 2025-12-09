@@ -31,7 +31,7 @@ const lineupCache = {
   autoCache(grenade_projectile, pawn) {
     this.auto_slot = {
       grenade_type: this.getGrenadeType(grenade_projectile),
-      position: getPawnPosition(pawn),
+      position: this.getPawnPosition(pawn),
     };
   },
 
@@ -46,7 +46,7 @@ const lineupCache = {
     if (!this.manual_slot)
       this.manual_slot = {};
 
-    this.manual_slot.position = getPawnPosition(pawn);
+    this.manual_slot.position = this.getPawnPosition(pawn);
     this.create_annotation_on_next_grenade_throw = true;
   },
 
@@ -54,7 +54,15 @@ const lineupCache = {
     this[cache_slot] = null;
   },
 
-  // TODO: move getPawnPosition here
+  getPawnPosition(pawn) {
+    const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
+
+    return {
+      position: pawn.GetAbsOrigin(),
+      angles: pawn.GetEyeAngles(),
+      velocity: ZERO_VELOCITY_VECTOR,
+    };
+  },
 
   // Extracts grenade type flag value needed for annotations from projectile entity
   getGrenadeType(grenade_projectile) {
@@ -173,16 +181,6 @@ function autoCacheLineup(projectile) {
     throw new Error('Projectile not thrown by CSPlayerPawn.');
 
   lineupCache.autoCache(projectile, thrower_pawn);
-}
-
-function getPawnPosition(pawn) {
-  const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
-
-  return {
-    position: pawn.GetAbsOrigin(),
-    angles: pawn.GetEyeAngles(),
-    velocity: ZERO_VELOCITY_VECTOR,
-  };
 }
 
 Instance.OnPlayerChat(({ text }) => {
