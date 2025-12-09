@@ -12,12 +12,9 @@ var manually_cached_throw_position;
 // TODO: Make this better
 var notification_message = "Notification message";
 
-// TODO: Merge handlers for moving and stationary annotations
 // TODO: freeze_countdown!!!!!!!!!!!
 
 // TODO: Server setup commands
-
-// TODO: Consistent casing snake_case probably
 
 // TODO: Fix this
 // Instance.OnActivate(() => {
@@ -25,14 +22,12 @@ var notification_message = "Notification message";
 //   saveAnnotations();
 // });
 
-// Job pattern
-
 // Task scheduler object
 // TODO: Separate to class, put construction in OnActivate
 const scheduler = {
   tasks: [],
 
-  // fn will be executed after delay amount of ticks
+  // fn will be executed after specified amount of game ticks
   addTask(ticksToWait, fn) {
     this.tasks.push({ ticksToWait, fn });
   },
@@ -112,19 +107,6 @@ function showLastThrowPosition() {
   Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
 }
 
-// TODO: Map files will probably need to be prefixed eventually
-function loadAnnotations() {
-  const map_name = Instance.GetMapName();
-  Instance.ServerCommand(`annotation_load ${map_name}`);
-  notification_message = `Loaded annotations: ${map_name}`;
-}
-
-function saveAnnotations() {
-  const map_name = Instance.GetMapName();
-  Instance.ServerCommand(`annotation_save ${map_name}`);
-  notification_message = `Saved annotations: ${map_name}`;
-}
-
 Instance.OnGrenadeThrow(({ weapon, projectile }) => {
   // If 'addm' has been primed, trigger the moving annotation creation process
   if (create_annotation_on_next_grenade_throw)
@@ -156,40 +138,41 @@ function getPawnPosition(pawn) {
   };
 }
 
-Instance.OnPlayerChat(({ player, text }) => {
-  const args = getChatCommandArguments(text);
+Instance.OnPlayerChat(({ text }) => {
+  const { cmd, args } = parseCommand(text);
 
-  if (args[0] === "add") {
-    createStationaryAnnotation();
-  }
+  switch (cmd) {
+    case "add":
+      return createStationaryAnnotation();
 
-  if (args[0] === "addm")
-    primeMovingAnnotation();
+    case "addm":
+      return primeMovingAnnotation();
 
-  if (args[0] === "save")
-    saveAnnotations();
+    case "save":
+      return saveAnnotations();
 
-  if (args[0] === "load")
-    loadAnnotations();
+    case "load":
+      return loadAnnotations();
 
-  if (args[0] === "undo") {
-    Instance.ServerCommand("annotation_delete_previous_node_set");
-    notification_message = `Removed last created annotation`;
+    case "undo":
+      return undoLastAnnotation();
   }
 });
 
-function getChatCommandArguments(text) {
-  return text.split(" ");
+// TODO: Parse args by quotes ""
+function parseCommand(text) {
+  const [cmd, ...args] = text.trim().split(/\s+/);
+  return { cmd, args };
 }
 
 // TODO: Let user set name
-function createStationaryAnnotation() {
+function createStationaryAnnotation(label) {
   teleportToPosition(last_throw_position);
 
   const job = new AnnotationJob({
     grenade_classname: last_grenade_thrown,
     position: last_throw_position,
-    label: "Test label", // TODO: Change this
+    label: label,
     mode: "stationary"
   });
 
@@ -203,13 +186,6 @@ function primeMovingAnnotation() {
   create_annotation_on_next_grenade_throw = true;
 
   notification_message = "addm is primed, throw a grenade to create an annotation...";
-}
-
-// Refactor: Possible duplication
-function manuallyCacheLineup() {
-  var player_controller = Instance.GetPlayerController(0);
-  var player_pawn = player_controller.GetPlayerPawn();
-  manually_cached_throw_position = getPawnPosition(player_pawn);
 }
 
 function createMovingAnnotation(projectile) {
@@ -228,6 +204,31 @@ function createMovingAnnotation(projectile) {
 
   create_annotation_on_next_grenade_throw = false;
   notification_message = "Creating annotation for moving lineup...";
+}
+
+// TODO: Map files will probably need to be prefixed eventually
+function saveAnnotations() {
+  const map_name = Instance.GetMapName();
+  Instance.ServerCommand(`annotation_save ${map_name}`);
+  notification_message = `Saved annotations: ${map_name}`;
+}
+
+function loadAnnotations() {
+  const map_name = Instance.GetMapName();
+  Instance.ServerCommand(`annotation_load ${map_name}`);
+  notification_message = `Loaded annotations: ${map_name}`;
+}
+
+function undoLastAnnotation() {
+  Instance.ServerCommand("annotation_delete_previous_node_set");
+  notification_message = "Removed last annotation";
+}
+
+// Refactor: Possible duplication
+function manuallyCacheLineup() {
+  var player_controller = Instance.GetPlayerController(0);
+  var player_pawn = player_controller.GetPlayerPawn();
+  manually_cached_throw_position = getPawnPosition(player_pawn);
 }
 
 // TODO: Teleport job?
