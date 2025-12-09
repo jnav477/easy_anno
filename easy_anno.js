@@ -28,18 +28,18 @@ const lineupCache = {
   manual_slot: null, // For moving 'addm' command, manually set when command is called
   create_annotation_on_next_grenade_throw: false, // Set to true when addm command is primed
 
-  autoCache(grenade_classname, pawn) {
+  autoCache(grenade_projectile, pawn) {
     this.auto_slot = {
-      grenade_classname,
+      grenade_type: this.getGrenadeType(grenade_projectile),
       position: getPawnPosition(pawn),
     };
   },
 
-  manuallyCacheGrenadeClassname(grenade_classname) {
+  manuallyCacheGrenadeType(grenade_projectile) {
     if (!this.manual_slot)
       this.manual_slot = {};
 
-    this.manual_slot.grenade_classname = grenade_classname;
+    this.manual_slot.grenade_type = this.getGrenadeType(grenade_projectile);
   },
 
   manuallyCachePosition(pawn) {
@@ -52,9 +52,21 @@ const lineupCache = {
 
   clearCacheSlot(cache_slot) {
     this[cache_slot] = null;
-  }
+  },
 
   // TODO: move getPawnPosition here
+
+  // Extracts grenade type flag value needed for annotations from projectile entity
+  getGrenadeType(grenade_projectile) {
+    const projectile_classname = grenade_projectile.GetClassName();
+
+    const grenadeType = projectile_classname
+      .replace("_projectile", "")
+      .replace("grenade", "")
+      .replace("bang", "");
+
+    return grenadeType;
+  }
 };
 
 
@@ -85,15 +97,15 @@ const scheduler = {
 
 // TODO: Maybe put the teleport inside the annotation job and select corresponding cache slot
 class AnnotationJob {
-  constructor({ grenade_classname, position, label, mode }) {
-    this.grenade_classname = grenade_classname;
+  constructor({ grenade_type, position, label, mode }) {
+    this.grenade_type = grenade_type;
     this.position = position;
     this.label = label;
     this.mode = mode;
   }
 
   run() {
-    Instance.Msg(`Creating ${this.mode} annotation for ${this.grenade_classname}`);
+    Instance.Msg(`Creating ${this.mode} annotation for ${this.grenade_type}`);
 
     const annotation_command = this.getAnnotationCommand();
     Instance.Msg(`annotation_command = ${annotation_command}`);
@@ -103,8 +115,7 @@ class AnnotationJob {
   }
 
   getAnnotationCommand() {
-    const grenade_type = getGrenadeType(this.grenade_classname);
-    return `annotation_create grenade ${grenade_type} "${this.label}"`;
+    return `annotation_create grenade ${this.grenade_type} "${this.label}"`;
   }
 }
 
@@ -126,7 +137,7 @@ function drawDebugMessages() {
 }
 
 function showLastThrownGrenade() {
-  const message = `Last thrown grenade: ${lineupCache.auto_slot?.grenade_classname ?? 'None'}`;
+  const message = `Last thrown grenade: ${lineupCache.auto_slot?.grenade_type ?? 'None'}`;
   Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
 }
 
@@ -134,6 +145,7 @@ function showLastThrowPosition() {
   if (!lineupCache.auto_slot?.position)
     return;
 
+  // Need better variable name than position.position
   const { x, y, z } = lineupCache.auto_slot.position.position;
   const positionMessage = `Last throw position: ${x} ${y} ${z}`;
 
@@ -160,7 +172,7 @@ function autoCacheLineup(projectile) {
   if (!(thrower_pawn instanceof CSPlayerPawn))
     throw new Error('Projectile not thrown by CSPlayerPawn.');
 
-  lineupCache.autoCache(projectile.GetClassName(), thrower_pawn);
+  lineupCache.autoCache(projectile, thrower_pawn);
 }
 
 function getPawnPosition(pawn) {
@@ -205,7 +217,7 @@ function createStationaryAnnotation() {
   teleportToPosition(lineupCache.auto_slot.position);
 
   const job = new AnnotationJob({
-    grenade_classname: lineupCache.auto_slot.grenade_classname,
+    grenade_type: lineupCache.auto_slot.grenade_type,
     position: lineupCache.auto_slot.position,
     label: "Test label",
     mode: "stationary"
@@ -226,10 +238,10 @@ function primeMovingAnnotation() {
 }
 
 function createMovingAnnotation(projectile) {
-  lineupCache.manuallyCacheGrenadeClassname(projectile.GetClassName());
+  lineupCache.manuallyCacheGrenadeType(projectile);
 
   const job = new AnnotationJob({
-    grenade_classname: lineupCache.manual_slot.grenade_classname,
+    grenade_type: lineupCache.manual_slot.grenade_type,
     position: lineupCache.manual_slot.position,
     label: "Test label", // TODO: Change this
     mode: "moving",
@@ -274,12 +286,4 @@ function teleportToPosition(position) {
   Instance.ServerCommand(setpos_command);
 }
 
-// Converts projectile class name to corresponding grenade type flag value for annotations
-function getGrenadeType(projectile_classname) {
-  const grenadeType = projectile_classname
-    .replace("_projectile", "")
-    .replace("grenade", "")
-    .replace("bang", "");
 
-  return grenadeType;
-}
