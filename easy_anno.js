@@ -9,6 +9,9 @@ var create_annotation_on_next_grenade_throw = false;
 var manually_cached_grenade;
 var manually_cached_throw_position;
 
+// TODO: Make this better
+var notification_message = "Notification message";
+
 // TODO: Merge handlers for moving and stationary annotations
 // TODO: freeze_countdown!!!!!!!!!!!
 
@@ -22,11 +25,10 @@ var manually_cached_throw_position;
 //   saveAnnotations();
 // });
 
-// TODO: Make this better
-var notification_message = "Notification message";
+// Job pattern
 
 // Task scheduler object
-// TODO: Separate to class
+// TODO: Separate to class, put construction in OnActivate
 const scheduler = {
   tasks: [],
 
@@ -50,21 +52,46 @@ const scheduler = {
   }
 };
 
+class AnnotationJob {
+  constructor({ grenade_classname, position, label, mode }) {
+    this.grenade_classname = grenade_classname;
+    this.position = position;
+    this.label = label;
+    this.mode = mode;
+  }
+
+  run() {
+    Instance.Msg(`Creating ${this.mode} annotation for ${this.grenade_classname}`);
+
+    const annotation_command = this.getAnnotationCommand();
+    Instance.Msg(`annotation_command = ${annotation_command}`);
+    Instance.ServerCommand(annotation_command);
+
+    notification_message = `Created ${this.mode} annotation `;
+  }
+
+  getAnnotationCommand() {
+    const grenade_type = getGrenadeType(this.grenade_classname);
+    return `annotation_create grenade ${grenade_type} "${this.label}"`;
+  }
+}
+
 // Main loop
 Instance.SetThink(() => {
-  Instance.DebugScreenText("easy_anno", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
-
   scheduler.tick();
-
-  Instance.DebugScreenText(notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
-
-  showLastThrownGrenade();
-  showLastThrowPosition();
+  drawDebugMessages();
 
   Instance.SetNextThink(Instance.GetGameTime());
 });
 
 Instance.SetNextThink(Instance.GetGameTime());
+
+function drawDebugMessages() {
+  Instance.DebugScreenText("easy_anno", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
+  Instance.DebugScreenText(notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
+  showLastThrownGrenade();
+  showLastThrowPosition();
+}
 
 function showLastThrownGrenade() {
   const message = `Last thrown grenade: ${last_grenade_thrown ?? 'None'}`;
@@ -100,9 +127,8 @@ function saveAnnotations() {
 
 Instance.OnGrenadeThrow(({ weapon, projectile }) => {
   // If 'addm' has been primed, trigger the moving annotation creation process
-  if (create_annotation_on_next_grenade_throw) {
-    triggerMovingAnnotation(projectile);
-  }
+  if (create_annotation_on_next_grenade_throw)
+    createMovingAnnotation(projectile);
 
   // Otherwise, just cache the position and wait for user to manually call 'add' command
   else
@@ -121,19 +147,20 @@ function autoCacheLineup(projectile) {
 }
 
 function getPawnPosition(pawn) {
-  var position = pawn.GetAbsOrigin();
-  var angles = pawn.GetEyeAngles();
-
   const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
-  return { position, angles, velocity: ZERO_VELOCITY_VECTOR };
+  return {
+    position: pawn.GetAbsOrigin(),
+    angles: pawn.GetEyeAngles(),
+    velocity: ZERO_VELOCITY_VECTOR,
+  };
 }
 
 Instance.OnPlayerChat(({ player, text }) => {
   const args = getChatCommandArguments(text);
 
   if (args[0] === "add") {
-    primeStationaryAnnotation();
+    createStationaryAnnotation();
   }
 
   if (args[0] === "addm")
@@ -155,25 +182,20 @@ function getChatCommandArguments(text) {
   return text.split(" ");
 }
 
-function primeStationaryAnnotation() {
+// TODO: Let user set name
+function createStationaryAnnotation() {
   teleportToPosition(last_throw_position);
 
-  scheduler.addTask(64, createStationaryAnnotation);
+  const job = new AnnotationJob({
+    grenade_classname: last_grenade_thrown,
+    position: last_throw_position,
+    label: "Test label", // TODO: Change this
+    mode: "stationary"
+  });
 
-  notification_message = "Auto-annotating last thrown grenade...";
-}
+  scheduler.addTask(64, () => job.run());
 
-// TODO: Let user set name
-// TODO: Parameterize to merge with moving version
-function createStationaryAnnotation() {
-  const grenade_type = getGrenadeType(last_grenade_thrown);
-  const annotation_command = `annotation_create grenade ${grenade_type} "test label"`;
-
-  // TODO: Might be useful for users to know what annotation command executed
-  Instance.Msg(`annotation_command = ${annotation_command}`);
-  Instance.ServerCommand(annotation_command);
-
-  notification_message = "Stationary annotation created";
+  notification_message = "Auto-annotating last thrown grenade..."; // TODO: Rework this
 }
 
 function primeMovingAnnotation() {
@@ -190,32 +212,25 @@ function manuallyCacheLineup() {
   manually_cached_throw_position = getPawnPosition(player_pawn);
 }
 
-function triggerMovingAnnotation(projectile) {
-  // TODO: Find better name/structure for this confusing function
-  // Sets countdowns for teleporting and annotating
-  manually_cached_grenade = projectile.GetClassName();;
+function createMovingAnnotation(projectile) {
+  manually_cached_grenade = projectile.GetClassName();
+
+  const job = new AnnotationJob({
+    grenade_classname: manually_cached_grenade,
+    position: manually_cached_throw_position,
+    label: "Test label", // TODO: Change this
+    mode: "moving"
+  });
 
   // TODO: Global manually_cached_throw_position not needed?
-  scheduler.addTask(64, () => { teleportToPosition(manually_cached_throw_position); });
-  scheduler.addTask(128, createMovingAnnotation);
+  scheduler.addTask(64, () => teleportToPosition(manually_cached_throw_position));
+  scheduler.addTask(128, () => job.run());
 
-  // TODO: Grenade type goes to countdown handler callback
   create_annotation_on_next_grenade_throw = false;
   notification_message = "Creating annotation for moving lineup...";
 }
 
-// TODO: Parameterize with stationary one
-function createMovingAnnotation() {
-  const grenade_type = getGrenadeType(manually_cached_grenade);
-  const annotation_command = `annotation_create grenade ${grenade_type} "test label"`;
-
-  // TODO: Might be useful for users to know what annotation command executed
-  Instance.Msg(`annotation_command = ${annotation_command}`);
-  Instance.ServerCommand(annotation_command);
-
-  notification_message = "Moving annotation created";
-}
-
+// TODO: Teleport job?
 function teleportToPosition(position) {
   // TODO: Stop player from moving after teleport
 
