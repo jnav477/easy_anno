@@ -22,6 +22,8 @@ var notification_message = "Notification message";
 //   saveAnnotations();
 // });
 
+// TODO: Rework notification_message display
+
 // TODO: Kind of hard to understand, maybe slot should be a class
 const lineupCache = {
   auto_slot: null, // For stationary 'add' command, auto-updated OnGrenadeThrow
@@ -77,7 +79,6 @@ const lineupCache = {
   }
 };
 
-
 // Task scheduler object
 // TODO: Separate to class, instantiate in OnActivate
 const scheduler = {
@@ -125,6 +126,32 @@ class AnnotationJob {
   getAnnotationCommand() {
     return `annotation_create grenade ${this.grenade_type} "${this.label}"`;
   }
+}
+
+function scheduleAnnotation(mode) {
+  let cache_slot, teleport_delay, annotate_delay;
+  if (mode === "stationary") {
+    cache_slot = "auto_slot";
+    teleport_delay = 0;
+    annotate_delay = 64;
+
+  } else if (mode === "moving") {
+    cache_slot = "manual_slot";
+    teleport_delay = 64;
+    annotate_delay = 128;
+
+  } else {
+    throw new Error(`Invalid 'mode' value, must be either "stationary" or "moving"`);
+  }
+
+  const annotation_job = new AnnotationJob({
+    grenade_type: lineupCache.auto_slot.grenade_type,
+    label: "Test label",
+    mode: mode,
+  });
+
+  scheduler.addTask(teleport_delay, () => teleportToPosition(lineupCache[cache_slot].position));
+  scheduler.addTask(annotate_delay, () => annotation_job.run());
 }
 
 // Main loop
@@ -212,17 +239,8 @@ function parseCommand(text) {
 
 // TODO: Let user set name
 function createStationaryAnnotation() {
-  teleportToPosition(lineupCache.auto_slot.position);
-
-  const job = new AnnotationJob({
-    grenade_type: lineupCache.auto_slot.grenade_type,
-    label: "Test label",
-    mode: "stationary"
-  });
-
-  scheduler.addTask(64, () => job.run());
-
-  notification_message = "Auto-annotating last thrown grenade..."; // TODO: Rework this
+  scheduleAnnotation("stationary");
+  notification_message = "Auto-annotating last thrown grenade...";
 }
 
 function primeMovingAnnotation() {
@@ -237,14 +255,7 @@ function primeMovingAnnotation() {
 function createMovingAnnotation(projectile) {
   lineupCache.manuallyCacheGrenadeType(projectile);
 
-  const job = new AnnotationJob({
-    grenade_type: lineupCache.manual_slot.grenade_type,
-    label: "Test label", // TODO: Change this
-    mode: "moving",
-  });
-
-  scheduler.addTask(64, () => teleportToPosition(lineupCache.manual_slot.position));
-  scheduler.addTask(128, () => job.run());
+  scheduleAnnotation("moving");
 
   lineupCache.create_annotation_on_next_grenade_throw = false;
 
@@ -281,5 +292,3 @@ function teleportToPosition(position) {
   Instance.Msg(`TP command: ${setpos_command}`);
   Instance.ServerCommand(setpos_command);
 }
-
-
