@@ -1,13 +1,13 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// For stationary 'add' command, auto-updated
-var last_grenade_thrown;
-var last_throw_position;
+// 
+// var last_grenade_thrown;
+// var last_throw_position;
 
 // For moving 'addm' command, manually set
-var create_annotation_on_next_grenade_throw = false;
-var manually_cached_grenade;
-var manually_cached_throw_position;
+// var create_annotation_on_next_grenade_throw = false;
+// var manually_cached_grenade;
+// var manually_cached_throw_position;
 
 // TODO: Make this better
 var notification_message = "Notification message";
@@ -21,6 +21,42 @@ var notification_message = "Notification message";
 //   loadAnnotations();
 //   saveAnnotations();
 // });
+
+// TODO: Kind of hard to understand, maybe slot should be a class
+const lineupCache = {
+  auto_slot: null, // For stationary 'add' command, auto-updated OnGrenadeThrow
+  manual_slot: null, // For moving 'addm' command, manually set when command is called
+  create_annotation_on_next_grenade_throw: false, // Set to true when addm command is primed
+
+  autoCache(grenade_classname, pawn) {
+    this.auto_slot = {
+      grenade_classname,
+      position: getPawnPosition(pawn),
+    };
+  },
+
+  manuallyCacheGrenadeClassname(grenade_classname) {
+    if (!this.manual_slot)
+      this.manual_slot = {};
+
+    this.manual_slot.grenade_classname = grenade_classname;
+  },
+
+  manuallyCachePosition(pawn) {
+    if (!this.manual_slot)
+      this.manual_slot = {};
+
+    this.manual_slot.position = getPawnPosition(pawn);
+    this.create_annotation_on_next_grenade_throw = true;
+  },
+
+  clearCacheSlot(cache_slot) {
+    this[cache_slot] = null;
+  }
+
+  // TODO: move getPawnPosition here
+};
+
 
 // Task scheduler object
 // TODO: Separate to class, put construction in OnActivate
@@ -47,6 +83,7 @@ const scheduler = {
   }
 };
 
+// TODO: Maybe put the teleport inside the annotation job and select corresponding cache slot
 class AnnotationJob {
   constructor({ grenade_classname, position, label, mode }) {
     this.grenade_classname = grenade_classname;
@@ -89,18 +126,18 @@ function drawDebugMessages() {
 }
 
 function showLastThrownGrenade() {
-  const message = `Last thrown grenade: ${last_grenade_thrown ?? 'None'}`;
+  const message = `Last thrown grenade: ${lineupCache.auto_slot?.grenade_classname ?? 'None'}`;
   Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
 }
 
 function showLastThrowPosition() {
-  if (!last_throw_position)
+  if (!lineupCache.auto_slot?.position)
     return;
 
-  const { x, y, z } = last_throw_position.position;
+  const { x, y, z } = lineupCache.auto_slot.position.position;
   const positionMessage = `Last throw position: ${x} ${y} ${z}`;
 
-  const { pitch, yaw, roll } = last_throw_position.angles;
+  const { pitch, yaw, roll } = lineupCache.auto_slot.position.angles;
   const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
 
   Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
@@ -109,7 +146,7 @@ function showLastThrowPosition() {
 
 Instance.OnGrenadeThrow(({ weapon, projectile }) => {
   // If 'addm' has been primed, trigger the moving annotation creation process
-  if (create_annotation_on_next_grenade_throw)
+  if (lineupCache.create_annotation_on_next_grenade_throw)
     createMovingAnnotation(projectile);
 
   // Otherwise, just cache the position and wait for user to manually call 'add' command
@@ -118,14 +155,12 @@ Instance.OnGrenadeThrow(({ weapon, projectile }) => {
 });
 
 function autoCacheLineup(projectile) {
-  last_grenade_thrown = projectile.GetClassName();
-
   const thrower_pawn = projectile.GetOwner();
 
   if (!(thrower_pawn instanceof CSPlayerPawn))
     throw new Error('Projectile not thrown by CSPlayerPawn.');
 
-  last_throw_position = getPawnPosition(thrower_pawn);
+  lineupCache.autoCache(projectile.GetClassName(), thrower_pawn);
 }
 
 function getPawnPosition(pawn) {
@@ -166,13 +201,13 @@ function parseCommand(text) {
 }
 
 // TODO: Let user set name
-function createStationaryAnnotation(label) {
-  teleportToPosition(last_throw_position);
+function createStationaryAnnotation() {
+  teleportToPosition(lineupCache.auto_slot.position);
 
   const job = new AnnotationJob({
-    grenade_classname: last_grenade_thrown,
-    position: last_throw_position,
-    label: label,
+    grenade_classname: lineupCache.auto_slot.grenade_classname,
+    position: lineupCache.auto_slot.position,
+    label: "Test label",
     mode: "stationary"
   });
 
@@ -182,27 +217,29 @@ function createStationaryAnnotation(label) {
 }
 
 function primeMovingAnnotation() {
-  manuallyCacheLineup();
-  create_annotation_on_next_grenade_throw = true;
+  var player_controller = Instance.GetPlayerController(0);
+  var player_pawn = player_controller.GetPlayerPawn();
+
+  lineupCache.manuallyCachePosition(player_pawn);
 
   notification_message = "addm is primed, throw a grenade to create an annotation...";
 }
 
 function createMovingAnnotation(projectile) {
-  manually_cached_grenade = projectile.GetClassName();
+  lineupCache.manuallyCacheGrenadeClassname(projectile.GetClassName());
 
   const job = new AnnotationJob({
-    grenade_classname: manually_cached_grenade,
-    position: manually_cached_throw_position,
+    grenade_classname: lineupCache.manual_slot.grenade_classname,
+    position: lineupCache.manual_slot.position,
     label: "Test label", // TODO: Change this
-    mode: "moving"
+    mode: "moving",
   });
 
-  // TODO: Global manually_cached_throw_position not needed?
-  scheduler.addTask(64, () => teleportToPosition(manually_cached_throw_position));
+  scheduler.addTask(64, () => teleportToPosition(lineupCache.manual_slot.position));
   scheduler.addTask(128, () => job.run());
 
-  create_annotation_on_next_grenade_throw = false;
+  lineupCache.create_annotation_on_next_grenade_throw = false;
+
   notification_message = "Creating annotation for moving lineup...";
 }
 
@@ -222,13 +259,6 @@ function loadAnnotations() {
 function undoLastAnnotation() {
   Instance.ServerCommand("annotation_delete_previous_node_set");
   notification_message = "Removed last annotation";
-}
-
-// Refactor: Possible duplication
-function manuallyCacheLineup() {
-  var player_controller = Instance.GetPlayerController(0);
-  var player_pawn = player_controller.GetPlayerPawn();
-  manually_cached_throw_position = getPawnPosition(player_pawn);
 }
 
 // TODO: Teleport job?
