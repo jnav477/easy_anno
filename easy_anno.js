@@ -10,15 +10,11 @@ var manually_cached_grenade;
 var manually_cached_throw_position;
 
 // TODO: Merge handlers for moving and stationary annotations
-var annotate_countdown = null;
-var moving_annotate_countdown = null;
-// TODO: freeze_countdown
-var teleport_countdown = null;
+// TODO: freeze_countdown!!!!!!!!!!!
 
 // TODO: Server setup commands
 
 // TODO: Consistent casing snake_case probably
-
 
 // TODO: Fix this
 // Instance.OnActivate(() => {
@@ -29,22 +25,41 @@ var teleport_countdown = null;
 // TODO: Make this better
 var notification_message = "Notification message";
 
+// Task scheduler object
+// TODO: Separate to class
+const scheduler = {
+  tasks: [],
+
+  // fn will be executed after delay amount of ticks
+  addTask(ticksToWait, fn) {
+    this.tasks.push({ ticksToWait, fn });
+  },
+
+  tick() {
+    for (let i = 0; i < this.tasks.length; i++) {
+      const task = this.tasks[i];
+      task.ticksToWait--;
+
+      if (task.ticksToWait <= 0) {
+        task.fn();
+
+        // Remove task from tasks
+        this.tasks.splice(i, 1);
+      }
+    }
+  }
+};
+
 // Main loop
 Instance.SetThink(() => {
   Instance.DebugScreenText("easy_anno", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
+
+  scheduler.tick();
 
   Instance.DebugScreenText(notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
 
   showLastThrownGrenade();
   showLastThrowPosition();
-
-
-  annotate_countdown = handleCountdown(annotate_countdown, createStationaryAnnotation, null);
-
-  moving_annotate_countdown = handleCountdown(moving_annotate_countdown, createMovingAnnotation, null);
-
-  // TODO: Here the position is baked into the callback on definition, but what if it needs to change?
-  teleport_countdown = handleCountdown(teleport_countdown, () => { teleportToPosition(manually_cached_throw_position); }, null);
 
   Instance.SetNextThink(Instance.GetGameTime());
 });
@@ -68,22 +83,6 @@ function showLastThrowPosition() {
 
   Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
   Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
-}
-
-// Takes a countdown value and a callback function
-// When executed every tick, decrements the countdown, and executes callback when countdown hits 0
-function handleCountdown(countdown, callback, reset_value) {
-  // TODO: Remove
-  // notification_message = countdown;
-
-  if (countdown > 0)
-    // TODO: Changing the countdown value outside of the local scope is done by RETURNING the new one. There might be a better way of doing this...
-    return countdown - 1;
-
-  if (countdown === 0) {
-    callback();
-    return reset_value; // TODO: Maybe reset value should be parameter rather than always null
-  }
 }
 
 // TODO: Map files will probably need to be prefixed eventually
@@ -159,9 +158,7 @@ function getChatCommandArguments(text) {
 function primeStationaryAnnotation() {
   teleportToPosition(last_throw_position);
 
-  // TODO: Put this in a function with a descriptive variable name, primeAnnotation?
-  // Idea: executeAfterDelay(delay, callback)
-  annotate_countdown = 64;
+  scheduler.addTask(64, createStationaryAnnotation);
 
   notification_message = "Auto-annotating last thrown grenade...";
 }
@@ -198,8 +195,9 @@ function triggerMovingAnnotation(projectile) {
   // Sets countdowns for teleporting and annotating
   manually_cached_grenade = projectile.GetClassName();;
 
-  teleport_countdown = 64;
-  moving_annotate_countdown = 128;
+  // TODO: Global manually_cached_throw_position not needed?
+  scheduler.addTask(64, () => { teleportToPosition(manually_cached_throw_position); });
+  scheduler.addTask(128, createMovingAnnotation);
 
   // TODO: Grenade type goes to countdown handler callback
   create_annotation_on_next_grenade_throw = false;
