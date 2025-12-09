@@ -79,7 +79,7 @@ const lineupCache = {
 
 
 // Task scheduler object
-// TODO: Separate to class, put construction in OnActivate
+// TODO: Separate to class, instantiate in OnActivate
 const scheduler = {
   tasks: [],
 
@@ -216,7 +216,6 @@ function createStationaryAnnotation() {
 
   const job = new AnnotationJob({
     grenade_type: lineupCache.auto_slot.grenade_type,
-    position: lineupCache.auto_slot.position,
     label: "Test label",
     mode: "stationary"
   });
@@ -240,7 +239,6 @@ function createMovingAnnotation(projectile) {
 
   const job = new AnnotationJob({
     grenade_type: lineupCache.manual_slot.grenade_type,
-    position: lineupCache.manual_slot.position,
     label: "Test label", // TODO: Change this
     mode: "moving",
   });
