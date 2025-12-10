@@ -73,17 +73,15 @@ class PlayerPawnManager {
     const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
     return {
-      position: pawn.GetAbsOrigin(),
+      location: pawn.GetAbsOrigin(),
       angles: pawn.GetEyeAngles(),
       velocity: ZERO_VELOCITY_VECTOR,
     };
   };
 
   teleport(position) {
-    // TODO: Better variable name than position.position
-    this.setLocation(position.position);
+    this.setLocation(position.location);
     this.setLookAngle(position.angles);
-
   }
 
   setLocation({ x, y, z }) {
@@ -224,11 +222,12 @@ class DebugUIManager {
     if (!this.context.lineupCache.auto_slot?.position)
       return;
 
-    // TODO: Need better variable name than position.position
-    const { x, y, z } = this.context.lineupCache.auto_slot.position.position;
-    const positionMessage = `Last throw position: ${x} ${y} ${z}`;
+    const { location, angles } = this.context.lineupCache.auto_slot.position;
 
-    const { pitch, yaw, roll } = this.context.lineupCache.auto_slot.position.angles;
+    const { x, y, z } = location;
+    const positionMessage = `Last throw location: ${x} ${y} ${z}`;
+
+    const { pitch, yaw, roll } = angles;
     const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
 
     Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
@@ -350,13 +349,14 @@ class EasyAnno {
     this.context.lineupCache.manuallyCachePosition(position);
     this.context.lineupCache.label_for_next_grenade_throw = label;
 
-    this.context.debugUIManager.setNotificationMessage(`addm is primed, throw a grenade to create an annotation... ${this.context.lineupCache.manual_slot.position.position.x}`);
+    this.context.debugUIManager.setNotificationMessage(`addm is primed, throw a grenade to create an annotation...`);
   }
 
   createMovingAnnotation(projectile) {
     this.context.lineupCache.manuallyCacheGrenadeType(projectile);
 
     // Wait a moment before scheduling annotation
+    // TODO: Wait until grenade LANDS
     this.context.scheduler.addTask(64, () => {
       this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
     });
