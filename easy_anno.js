@@ -59,7 +59,17 @@ class PlayerPawnManager {
     this.context = context;
   }
 
-  getPosition(pawn) {
+  getPlayerZeroPawn() {
+    const player_controller = Instance.GetPlayerController(0);
+    return player_controller.GetPlayerPawn();
+  }
+
+  getPlayerZeroPosition() {
+    const player_zero_pawn = this.getPlayerZeroPawn();
+    return this.getPawnPosition(player_zero_pawn);
+  }
+
+  getPawnPosition(pawn) {
     const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
     return {
@@ -84,7 +94,7 @@ class PlayerPawnManager {
 
   setLookAngle({ pitch, yaw, roll }) {
     const setang_command = `setang ${pitch} ${yaw} ${roll}`;
-    Instance.Msg(`setpos command: ${setang_command}`);
+    Instance.Msg(`setang command: ${setang_command}`);
     Instance.ServerCommand(setang_command);
   }
 
@@ -94,6 +104,16 @@ class PlayerPawnManager {
 
   unfreezeAllPawns() {
     Instance.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
+  }
+
+  freezeMouseMovement(ticks_to_freeze, angles) {
+    // I chose to repeatedly set look angle instead of dropping `m_yaw` and `m_pitch` to 0 just in case any players have these set to a non-default value.
+    // Also if the script crashes before unfreezing I don't want the player to be confused why they can't look around in their next game.
+    // You can jitter your crosshair around if you try but the annotation will still go to the correct position.
+
+    this.context.scheduler.addContinuousTask(0, ticks_to_freeze,
+      () => this.setLookAngle(angles)
+    );
   }
 }
 
@@ -106,11 +126,19 @@ class Scheduler {
 
   // fn will be executed after specified amount of game ticks
   addTask(ticksToWait, fn) {
-    this.tasks.push({ ticksToWait, fn, continuous: false });
+    this.tasks.push({ continuous: false, ticksToWait, fn, });
   };
 
   addContinuousTask(ticksToWait, ticksToContinue, fn) {
-    // Run fn every tick for the next `stopAfterTicks` amount of ticks
+    // Execute fn every tick for `ticksToContinue` amount of ticks
+    this.tasks.push(
+      {
+        continuous: true,
+        ticksToWait,
+        ticksRemaining: ticksToContinue,
+        fn,
+      }
+    );
   }
 
   tick() {
@@ -118,16 +146,29 @@ class Scheduler {
 
       const task = this.tasks[i];
 
-      if (task.ticksToWait <= 0) {
-        task.fn();
-
-        // Remove task from tasks
-        this.tasks.splice(i, 1);
-      }
+      this.handleTask(task, i);
 
       task.ticksToWait--;
     }
   };
+
+  handleTask(task, index) {
+    if (task.ticksToWait > 0)
+      return;
+
+    task.fn();
+
+    if (task.continuous && task.ticksRemaining > 0) {
+      task.ticksRemaining--;
+      return;
+    }
+
+    this.removeTask(index);
+  }
+
+  removeTask(index) {
+    this.tasks.splice(index, 1);
+  }
 };
 
 class AnnotationJob {
@@ -262,7 +303,7 @@ class EasyAnno {
     if (!(thrower_pawn instanceof CSPlayerPawn))
       throw new Error('Projectile not thrown by CSPlayerPawn.');
 
-    const position = this.context.playerPawnManager.getPosition(thrower_pawn);
+    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
     this.context.lineupCache.autoCache(projectile, position);
   }
 
@@ -290,18 +331,21 @@ class EasyAnno {
     const lineupCache = this.context.lineupCache;
 
     const ANNOTATE_DELAY = 64;
-    const UNFREEZE_DELAY = 72;
+    const TICKS_TO_FREEZE = 72;
 
-    playerPawnManager.teleport(lineupCache[cache_slot].position);
+    const position = lineupCache[cache_slot].position;
+
+    playerPawnManager.teleport(position);
     playerPawnManager.freezeAllPawns();
+    playerPawnManager.freezeMouseMovement(TICKS_TO_FREEZE, position.angles);
+
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
-    scheduler.addTask(UNFREEZE_DELAY, () => playerPawnManager.unfreezeAllPawns());
+    scheduler.addTask(TICKS_TO_FREEZE, () => playerPawnManager.unfreezeAllPawns());
   }
 
   primeMovingAnnotation(label) {
-    const player_controller = Instance.GetPlayerController(0);
-    const player_pawn = player_controller.GetPlayerPawn();
-    const position = this.context.playerPawnManager.getPosition(player_pawn);
+
+    const position = this.context.playerPawnManager.getPlayerZeroPosition();
 
     this.context.lineupCache.manuallyCachePosition(position);
     this.context.lineupCache.label_for_next_grenade_throw = label;
