@@ -1,8 +1,5 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// TODO: Rework notification_message display to avoid global variables
-var notification_message = "Notification message";
-
 // TODO: freeze 
 // TODO: Server setup commands
 
@@ -99,11 +96,46 @@ class AnnotationJob {
     Instance.Msg(`annotation_command = ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
-    notification_message = `Created ${this.mode} annotation `;
+    debugUIManager.setNotificationMessage(`Created ${this.mode} annotation `);
   }
 
   getAnnotationCommand() {
     return `annotation_create grenade ${this.grenade_type} "${this.label}"`;
+  }
+}
+
+class DebugUIManager {
+  notification_message = "DebugUIManager notification message";
+
+  setNotificationMessage(message) {
+    this.notification_message = message;
+  }
+
+  drawDebugMessages() {
+    Instance.DebugScreenText("easy_anno", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
+    Instance.DebugScreenText(debugUIManager.notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
+    this.showLastThrownGrenade();
+    this.showLastThrowPosition();
+  }
+
+  showLastThrownGrenade() {
+    const message = `Last thrown grenade: ${lineupCache.auto_slot?.grenade_type ?? 'None'}`;
+    Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
+  }
+
+  showLastThrowPosition() {
+    if (!lineupCache.auto_slot?.position)
+      return;
+
+    // Need better variable name than position.position
+    const { x, y, z } = lineupCache.auto_slot.position.position;
+    const positionMessage = `Last throw position: ${x} ${y} ${z}`;
+
+    const { pitch, yaw, roll } = lineupCache.auto_slot.position.angles;
+    const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
+
+    Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
   }
 }
 
@@ -177,7 +209,7 @@ class EasyAnno {
     lineupCache.manuallyCachePosition(player_pawn);
     lineupCache.label_for_next_grenade_throw = label;
 
-    notification_message = "addm is primed, throw a grenade to create an annotation...";
+    debugUIManager.setNotificationMessage("addm is primed, throw a grenade to create an annotation...");
   }
 
   createMovingAnnotation(projectile) {
@@ -187,30 +219,30 @@ class EasyAnno {
 
     lineupCache.create_annotation_on_next_grenade_throw = false;
 
-    notification_message = "Creating annotation for moving lineup...";
+    debugUIManager.setNotificationMessage("Creating annotation for moving lineup...");
   }
 
   createStationaryAnnotation(label) {
     this.scheduleAnnotation("stationary", label);
-    notification_message = "Auto-annotating last thrown grenade...";
+    debugUIManager.setNotificationMessage("Auto-annotating last thrown grenade...");
   }
 
   // TODO: Map files will probably need to be prefixed eventually
   saveAnnotations() {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_save ${map_name}`);
-    notification_message = `Saved annotations: ${map_name}`;
+    debugUIManager.setNotificationMessage(`Saved annotations: ${map_name}`);
   }
 
   loadAnnotations() {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_load ${map_name}`);
-    notification_message = `Loaded annotations: ${map_name}`;
+    debugUIManager.setNotificationMessage(`Loaded annotations: ${map_name}`);
   }
 
   undoLastAnnotation() {
     Instance.ServerCommand("annotation_delete_previous_node_set");
-    notification_message = "Removed last annotation";
+    debugUIManager.setNotificationMessage("Removed last annotation");
   }
 
   restart() {
@@ -220,6 +252,7 @@ class EasyAnno {
 
 const lineupCache = new LineupCache();
 const scheduler = new Scheduler();
+const debugUIManager = new DebugUIManager();
 const easyAnno = new EasyAnno(lineupCache, scheduler);
 
 Instance.OnActivate(() => {
@@ -234,44 +267,17 @@ Instance.OnGrenadeThrow(
 // Main loop
 Instance.SetThink(() => {
   scheduler.tick();
-  drawDebugMessages();
+  debugUIManager.drawDebugMessages();
 
   Instance.SetNextThink(Instance.GetGameTime());
 });
 
 Instance.SetNextThink(Instance.GetGameTime());
 
-function drawDebugMessages() {
-  Instance.DebugScreenText("easy_anno", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
-  Instance.DebugScreenText(notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
-  showLastThrownGrenade();
-  showLastThrowPosition();
-}
-
-function showLastThrownGrenade() {
-  const message = `Last thrown grenade: ${lineupCache.auto_slot?.grenade_type ?? 'None'}`;
-  Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
-}
-
-function showLastThrowPosition() {
-  if (!lineupCache.auto_slot?.position)
-    return;
-
-  // Need better variable name than position.position
-  const { x, y, z } = lineupCache.auto_slot.position.position;
-  const positionMessage = `Last throw position: ${x} ${y} ${z}`;
-
-  const { pitch, yaw, roll } = lineupCache.auto_slot.position.angles;
-  const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
-
-  Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
-  Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
-}
-
 Instance.OnPlayerChat(({ text }) => {
   const { cmd, args } = parseCommand(text);
 
-  notification_message = `${cmd} ${args[0]}`;
+  debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
 
   switch (cmd) {
     case "add":
