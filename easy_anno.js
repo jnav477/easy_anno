@@ -43,10 +43,6 @@ class LineupCache {
     this.create_annotation_on_next_grenade_throw = true;
   };
 
-  clearCacheSlot(cache_slot) {
-    this[cache_slot] = null;
-  };
-
   getPawnPosition(pawn) {
     const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
@@ -72,15 +68,13 @@ class LineupCache {
 
 const lineupCache = new LineupCache();
 
-// Task scheduler object
-// TODO: Separate to class, instantiate in OnActivate
-const scheduler = {
-  tasks: [],
+class Scheduler {
+  tasks = [];
 
   // fn will be executed after specified amount of game ticks
   addTask(ticksToWait, fn) {
     this.tasks.push({ ticksToWait, fn });
-  },
+  };
 
   tick() {
     for (let i = 0; i < this.tasks.length; i++) {
@@ -94,8 +88,10 @@ const scheduler = {
         this.tasks.splice(i, 1);
       }
     }
-  }
+  };
 };
+
+const scheduler = new Scheduler();
 
 // TODO: Maybe put the teleport inside the annotation job and select corresponding cache slot
 class AnnotationJob {
