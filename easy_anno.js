@@ -7,33 +7,33 @@ var notification_message = "Notification message";
 // TODO: Server setup commands
 
 // TODO: Fix this
-// Instance.OnActivate(() => {
-//   loadAnnotations();
-//   saveAnnotations();
-// });
+Instance.OnActivate(() => {
+  loadAnnotations();
+  saveAnnotations();
+});
 
-// TODO: Kind of hard to understand, maybe slot should be a class
+
 // TODO: Add checks for if the cache value is empty
-const lineupCache = {
-  auto_slot: null, // For stationary 'add' command, auto-updated OnGrenadeThrow
-  manual_slot: null, // For moving 'addm' command, manually set when command is called
+class LineupCache {
+  auto_slot = null; // For stationary 'add' command, auto-updated OnGrenadeThrow
+  manual_slot = null; // For moving 'addm' command, manually set when command is called
 
-  create_annotation_on_next_grenade_throw: false, // Set to true when addm command is primed
-  label_for_next_grenade_throw: null, // Set when addm is primed
+  create_annotation_on_next_grenade_throw = false; // Set to true when addm command is primed
+  label_for_next_grenade_throw = null; // Set when addm is primed
 
   autoCache(grenade_projectile, pawn) {
     this.auto_slot = {
       grenade_type: this.getGrenadeType(grenade_projectile),
       position: this.getPawnPosition(pawn),
     };
-  },
+  };
 
   manuallyCacheGrenadeType(grenade_projectile) {
     if (!this.manual_slot)
       this.manual_slot = {};
 
     this.manual_slot.grenade_type = this.getGrenadeType(grenade_projectile);
-  },
+  };
 
   manuallyCachePosition(pawn) {
     if (!this.manual_slot)
@@ -41,11 +41,11 @@ const lineupCache = {
 
     this.manual_slot.position = this.getPawnPosition(pawn);
     this.create_annotation_on_next_grenade_throw = true;
-  },
+  };
 
   clearCacheSlot(cache_slot) {
     this[cache_slot] = null;
-  },
+  };
 
   getPawnPosition(pawn) {
     const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
@@ -55,7 +55,7 @@ const lineupCache = {
       angles: pawn.GetEyeAngles(),
       velocity: ZERO_VELOCITY_VECTOR,
     };
-  },
+  };
 
   // Extracts grenade type flag value needed for annotations from projectile entity
   getGrenadeType(grenade_projectile) {
@@ -67,8 +67,10 @@ const lineupCache = {
       .replace("bang", "");
 
     return grenadeType;
-  }
+  };
 };
+
+const lineupCache = new LineupCache();
 
 // Task scheduler object
 // TODO: Separate to class, instantiate in OnActivate
@@ -243,19 +245,20 @@ Instance.OnPlayerChat(({ text }) => {
 
     case "undo":
       return undoLastAnnotation();
+
+    case "restart":
+      return restart();
   }
 });
 
 // TODO: Add error printing for not enough parameters
+// Example: text = "commandName [Parameter value 1] [Parameter value 2]"
 function parseCommand(text) {
-  // Extract the command (first word)
   const cmd = text.trim().split(/\s+/)[0];
 
-  // Regex to match single-quoted arguments: 'param 1', 'param 2', etc.
-  // const argsRegex = /'([^']*)'/g; // Single-quotes
-  const argsRegex = /\[([^\]]*)\]/g;
+  // Double-quotes ("") are auto-removed by the game :(
+  const argsRegex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
 
-  // Extract all matches inside single quotes
   const args = [...text.matchAll(argsRegex)].map(m => m[1]);
 
   return { cmd, args };
@@ -293,4 +296,8 @@ function loadAnnotations() {
 function undoLastAnnotation() {
   Instance.ServerCommand("annotation_delete_previous_node_set");
   notification_message = "Removed last annotation";
+}
+
+function restart() {
+  Instance.ServerCommand("exec server_setup.cfg");
 }
