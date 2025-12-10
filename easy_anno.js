@@ -51,9 +51,21 @@ class LineupCache {
 };
 
 class PlayerPawnManager {
+  DEFAULT_MAX_MOVEMENT_SPEED = 320;
+
   constructor(context) {
     this.context = context;
   }
+
+  getPosition(pawn) {
+    const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
+
+    return {
+      position: pawn.GetAbsOrigin(),
+      angles: pawn.GetEyeAngles(),
+      velocity: ZERO_VELOCITY_VECTOR,
+    };
+  };
 
   teleport(position) {
     // TODO: Stop player from moving after teleport
@@ -67,15 +79,13 @@ class PlayerPawnManager {
     Instance.ServerCommand(setpos_command);
   }
 
-  getPawnPosition(pawn) {
-    const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
+  freezeAllPawns() {
+    Instance.ServerCommand("sv_maxspeed 0");
+  }
 
-    return {
-      position: pawn.GetAbsOrigin(),
-      angles: pawn.GetEyeAngles(),
-      velocity: ZERO_VELOCITY_VECTOR,
-    };
-  };
+  unfreezeAllPawns() {
+    Instance.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
+  }
 }
 
 class Scheduler {
@@ -87,13 +97,17 @@ class Scheduler {
 
   // fn will be executed after specified amount of game ticks
   addTask(ticksToWait, fn) {
-    this.tasks.push({ ticksToWait, fn });
+    this.tasks.push({ ticksToWait, fn, continuous: false });
   };
+
+  addContinuousTask(ticksToWait, ticksToContinue, fn) {
+    // Run fn every tick for the next `stopAfterTicks` amount of ticks
+  }
 
   tick() {
     for (let i = 0; i < this.tasks.length; i++) {
+
       const task = this.tasks[i];
-      task.ticksToWait--;
 
       if (task.ticksToWait <= 0) {
         task.fn();
@@ -101,6 +115,8 @@ class Scheduler {
         // Remove task from tasks
         this.tasks.splice(i, 1);
       }
+
+      task.ticksToWait--;
     }
   };
 };
@@ -237,26 +253,21 @@ class EasyAnno {
     if (!(thrower_pawn instanceof CSPlayerPawn))
       throw new Error('Projectile not thrown by CSPlayerPawn.');
 
-    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
+    const position = this.context.playerPawnManager.getPosition(thrower_pawn);
     this.context.lineupCache.autoCache(projectile, position);
   }
 
   scheduleAnnotation(mode, label) {
-    let cache_slot, teleport_delay, annotate_delay;
+    let cache_slot;
 
-    if (mode === "stationary") {
+    if (mode === "stationary")
       cache_slot = "auto_slot";
-      teleport_delay = 0;
-      annotate_delay = 64;
 
-    } else if (mode === "moving") {
+    else if (mode === "moving")
       cache_slot = "manual_slot";
-      teleport_delay = 64;
-      annotate_delay = 128;
 
-    } else {
+    else
       throw new Error(`Invalid 'mode' value, must be either "stationary" or "moving"`);
-    }
 
     const annotation_job = new AnnotationJob({
       context: this.context,
@@ -269,14 +280,19 @@ class EasyAnno {
     const playerPawnManager = this.context.playerPawnManager;
     const lineupCache = this.context.lineupCache;
 
-    scheduler.addTask(teleport_delay, () => playerPawnManager.teleport(lineupCache[cache_slot].position));
-    scheduler.addTask(annotate_delay, () => annotation_job.run());
+    const ANNOTATE_DELAY = 64;
+    const UNFREEZE_DELAY = 72;
+
+    playerPawnManager.teleport(lineupCache[cache_slot].position);
+    playerPawnManager.freezeAllPawns();
+    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+    scheduler.addTask(UNFREEZE_DELAY, () => playerPawnManager.unfreezeAllPawns());
   }
 
   primeMovingAnnotation(label) {
     const player_controller = Instance.GetPlayerController(0);
     const player_pawn = player_controller.GetPlayerPawn();
-    const position = this.context.playerPawnManager.getPawnPosition(player_pawn);
+    const position = this.context.playerPawnManager.getPosition(player_pawn);
 
     this.context.lineupCache.manuallyCachePosition(position);
     this.context.lineupCache.label_for_next_grenade_throw = label;
@@ -287,7 +303,10 @@ class EasyAnno {
   createMovingAnnotation(projectile) {
     this.context.lineupCache.manuallyCacheGrenadeType(projectile);
 
-    this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
+    // Wait a moment before scheduling annotation
+    this.context.scheduler.addTask(64, () => {
+      this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
+    });
 
     this.context.lineupCache.create_annotation_on_next_grenade_throw = false;
 
