@@ -9,7 +9,9 @@ class LineupCache {
   manual_slot = null; // For moving 'addm' command, manually set when command is called
 
   create_annotation_on_next_grenade_throw = false; // Set to true when addm command is primed
-  label_for_next_grenade_throw = null; // Set when addm is primed
+  label_for_next_grenade_throw = null; // Set when addm is primed\
+
+  // TODO: Waiting for grenade to land flag
 
   constructor(context) {
     this.context = context;
@@ -68,15 +70,22 @@ class PlayerPawnManager {
   };
 
   teleport(position) {
-    // TODO: Stop player from moving after teleport
-
     // TODO: Better variable name than position.position
-    const { x, y, z } = position.position;
-    const { pitch, yaw, roll } = position.angles;
-    const setpos_command = `setpos_exact ${x} ${y} ${z};setang ${pitch} ${yaw} ${roll}`;
+    this.setLocation(position.position);
+    this.setLookAngle(position.angles);
 
-    Instance.Msg(`TP command: ${setpos_command}`);
+  }
+
+  setLocation({ x, y, z }) {
+    const setpos_command = `setpos_exact ${x} ${y} ${z}`;
+    Instance.Msg(`setpos command: ${setpos_command}`);
     Instance.ServerCommand(setpos_command);
+  }
+
+  setLookAngle({ pitch, yaw, roll }) {
+    const setang_command = `setang ${pitch} ${yaw} ${roll}`;
+    Instance.Msg(`setpos command: ${setang_command}`);
+    Instance.ServerCommand(setang_command);
   }
 
   freezeAllPawns() {
