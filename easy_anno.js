@@ -79,8 +79,6 @@ class Scheduler {
   };
 };
 
-// TODO: Maybe put the teleport inside the annotation job and select corresponding cache slot
-// Functions which don't use `this` keyword should be class methods
 class AnnotationJob {
   constructor({ grenade_type, position, label, mode }) {
     this.grenade_type = grenade_type;
@@ -104,6 +102,7 @@ class AnnotationJob {
   }
 }
 
+// TODO: Option to hide or show the cached position, (debug mode)
 class DebugUIManager {
   notification_message = "DebugUIManager notification message";
 
@@ -127,7 +126,7 @@ class DebugUIManager {
     if (!lineupCache.auto_slot?.position)
       return;
 
-    // Need better variable name than position.position
+    // TODO: Need better variable name than position.position
     const { x, y, z } = lineupCache.auto_slot.position.position;
     const positionMessage = `Last throw position: ${x} ${y} ${z}`;
 
@@ -136,6 +135,48 @@ class DebugUIManager {
 
     Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
     Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
+  }
+}
+
+class ChatCommandManager {
+  handlePlayerChat({ text }) {
+    const { cmd, args } = this.parseCommand(text);
+
+    debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
+
+    switch (cmd) {
+      case "add":
+        return easyAnno.createStationaryAnnotation(args[0]);
+
+      case "addm":
+        return easyAnno.primeMovingAnnotation(args[0]);
+
+      case "save":
+        return easyAnno.saveAnnotations();
+
+      case "load":
+        return easyAnno.loadAnnotations();
+
+      case "undo":
+        return easyAnno.undoLastAnnotation();
+
+      case "restart":
+        return easyAnno.restart();
+    }
+  }
+
+  // TODO: Add error printing for not enough parameters
+  // First word is command name, then parameters are wrapped in square brackets
+  // Example: text = "commandName [Parameter value 1] [Parameter value 2]"
+  parseCommand(text) {
+    const cmd = text.trim().split(/\s+/)[0];
+
+    // Double-quotes ("") are auto-removed by the game :(
+    const argsRegex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
+
+    const args = [...text.matchAll(argsRegex)].map(m => m[1]);
+
+    return { cmd, args };
   }
 }
 
@@ -253,6 +294,7 @@ class EasyAnno {
 const lineupCache = new LineupCache();
 const scheduler = new Scheduler();
 const debugUIManager = new DebugUIManager();
+const chatCommandManager = new ChatCommandManager();
 const easyAnno = new EasyAnno(lineupCache, scheduler);
 
 Instance.OnActivate(() => {
@@ -264,6 +306,10 @@ Instance.OnGrenadeThrow(
   (e) => easyAnno.handleGrenadeThrow(e)
 );
 
+Instance.OnPlayerChat(
+  (e) => chatCommandManager.handlePlayerChat(e)
+);
+
 // Main loop
 Instance.SetThink(() => {
   scheduler.tick();
@@ -273,42 +319,3 @@ Instance.SetThink(() => {
 });
 
 Instance.SetNextThink(Instance.GetGameTime());
-
-Instance.OnPlayerChat(({ text }) => {
-  const { cmd, args } = parseCommand(text);
-
-  debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
-
-  switch (cmd) {
-    case "add":
-      return easyAnno.createStationaryAnnotation(args[0]);
-
-    case "addm":
-      return easyAnno.primeMovingAnnotation(args[0]);
-
-    case "save":
-      return easyAnno.saveAnnotations();
-
-    case "load":
-      return easyAnno.loadAnnotations();
-
-    case "undo":
-      return easyAnno.undoLastAnnotation();
-
-    case "restart":
-      return easyAnno.restart();
-  }
-});
-
-// TODO: Add error printing for not enough parameters
-// Example: text = "commandName [Parameter value 1] [Parameter value 2]"
-function parseCommand(text) {
-  const cmd = text.trim().split(/\s+/)[0];
-
-  // Double-quotes ("") are auto-removed by the game :(
-  const argsRegex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
-
-  const args = [...text.matchAll(argsRegex)].map(m => m[1]);
-
-  return { cmd, args };
-}
