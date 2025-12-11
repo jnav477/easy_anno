@@ -354,13 +354,7 @@ class EasyAnno {
     else
       throw new Error(`Invalid 'mode' value, must be either "stationary" or "moving"`);
 
-    const annotation_job = new AnnotationJob({
-      context: this.context,
-      grenade_type: this.context.lineupCache[cache_slot].grenade_type,
-      label: label,
-      mode: mode,
-    });
-
+    // Teleport and freeze player
     const scheduler = this.context.scheduler;
     const playerPawnManager = this.context.playerPawnManager;
     const lineupCache = this.context.lineupCache;
@@ -375,6 +369,14 @@ class EasyAnno {
 
     if (position.isCrouched)
       playerPawnManager.crouchForTicks(TICKS_TO_FREEZE);
+
+    // Schedule creation of annotation
+    const annotation_job = new AnnotationJob({
+      context: this.context,
+      grenade_type: this.context.lineupCache[cache_slot].grenade_type,
+      label: label,
+      mode: mode,
+    });
 
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
   }
@@ -392,7 +394,7 @@ class EasyAnno {
   createMovingAnnotation(projectile) {
     this.context.lineupCache.manuallyCacheGrenadeType(projectile);
 
-    // Wait a moment before scheduling annotation
+    // Wait a moment before scheduling annotation to let the grenade fly a little bit
     // TODO: Wait until grenade LANDS
     this.context.scheduler.addTask(64, () => {
       this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
