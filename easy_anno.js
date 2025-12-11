@@ -104,9 +104,9 @@ class PlayerPawnManager {
     Instance.ServerCommand("-duck");
   }
 
-  crouchForTicks(ticks) {
+  crouchForTicks(ticks_to_crouch) {
     this.crouch();
-    this.context.scheduler.addTask(ticks, () => this.uncrouch());
+    this.context.scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
   }
 
   freezeAllPawns() {
@@ -117,7 +117,12 @@ class PlayerPawnManager {
     Instance.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
   }
 
-  freezeMouseMovement(ticks_to_freeze, angles) {
+  freezeAllPawnsForTicks(ticks_to_freeze) {
+    this.freezeAllPawns();
+    this.context.scheduler.addTask(ticks_to_freeze, () => this.unfreezeAllPawns());
+  }
+
+  freezeMouseMovementForTicks(ticks_to_freeze, angles) {
     // I chose to repeatedly set look angle instead of dropping `m_yaw` and `m_pitch` to 0 just in case any players have these set to a non-default value.
     // Also if the script crashes before unfreezing I don't want the player to be confused why they can't look around in their next game.
     // You can jitter your crosshair around if you try but the annotation will still go to the correct position.
@@ -209,6 +214,7 @@ class AnnotationJob {
 // TODO: Option to hide or show the cached position, (debug mode)
 class DebugUIManager {
   notification_message = "DebugUIManager notification message";
+  total_pings = 0;
 
   // TODO: COLOR enum
 
@@ -226,6 +232,7 @@ class DebugUIManager {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
     this.showIsCrouching();
+    this.showPingCount();
   }
 
   showLastThrownGrenade() {
@@ -253,6 +260,14 @@ class DebugUIManager {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     Instance.DebugScreenText(message, 240, 40, 0.01, { r: 255, g: 255, b: 255 });
+  }
+
+  showPingCount() {
+    Instance.DebugScreenText(`Total pings: ${this.total_pings}`, 240, 50, 0.01, { r: 255, g: 255, b: 255 });
+  }
+
+  handlePlayerPing(e) {
+    this.total_pings++;
   }
 }
 
@@ -353,18 +368,15 @@ class EasyAnno {
 
     const ANNOTATE_DELAY = 64;
     const TICKS_TO_FREEZE = 72;
-    const TICKS_TO_CROUCH = 72;
 
     playerPawnManager.teleport(position);
-    playerPawnManager.freezeAllPawns();
-    playerPawnManager.freezeMouseMovement(TICKS_TO_FREEZE, position.angles);
+    playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
+    playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
 
     if (position.isCrouched)
-      playerPawnManager.crouchForTicks(TICKS_TO_CROUCH);
+      playerPawnManager.crouchForTicks(TICKS_TO_FREEZE);
 
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
-    // TODO: Move to PPM method
-    scheduler.addTask(TICKS_TO_FREEZE, () => playerPawnManager.unfreezeAllPawns());
   }
 
   primeMovingAnnotation(label) {
@@ -448,6 +460,10 @@ Instance.OnGrenadeThrow(
 
 Instance.OnPlayerChat(
   (e) => context.chatCommandManager.handlePlayerChat(e)
+);
+
+Instance.OnPlayerPing(
+  (e) => context.debugUIManager.handlePlayerPing(e)
 );
 
 // Main loop
