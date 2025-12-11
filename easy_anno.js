@@ -1,6 +1,5 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// TODO: freeze 
 // TODO: Server setup commands
 
 // TODO: Add checks for if the cache value is empty
@@ -9,7 +8,7 @@ class LineupCache {
   manual_slot = null; // For moving 'addm' command, manually set when command is called
 
   create_annotation_on_next_grenade_throw = false; // Set to true when addm command is primed
-  label_for_next_grenade_throw = null; // Set when addm is primed\
+  label_for_next_grenade_throw = null; // Set when addm is primed
 
   // TODO: Waiting for grenade to land flag
 
@@ -39,7 +38,7 @@ class LineupCache {
     this.create_annotation_on_next_grenade_throw = true;
   };
 
-  // Extracts grenade type flag value needed for annotations from projectile entity
+  // Helper function to extract grenade type flag value needed for annotations from projectile entity
   getGrenadeType(grenade_projectile) {
     const projectile_classname = grenade_projectile.GetClassName();
 
@@ -76,6 +75,7 @@ class PlayerPawnManager {
       location: pawn.GetAbsOrigin(),
       angles: pawn.GetEyeAngles(),
       velocity: ZERO_VELOCITY_VECTOR,
+      isCrouched: pawn.IsCrouched(),
     };
   };
 
@@ -94,6 +94,19 @@ class PlayerPawnManager {
     const setang_command = `setang ${pitch} ${yaw} ${roll}`;
     Instance.Msg(`setang command: ${setang_command}`);
     Instance.ServerCommand(setang_command);
+  }
+
+  crouch() {
+    Instance.ServerCommand("+duck");
+  }
+
+  uncrouch() {
+    Instance.ServerCommand("-duck");
+  }
+
+  crouchForTicks(ticks) {
+    this.crouch();
+    this.context.scheduler.addTask(ticks, () => this.uncrouch());
   }
 
   freezeAllPawns() {
@@ -140,7 +153,8 @@ class Scheduler {
   }
 
   tick() {
-    for (let i = 0; i < this.tasks.length; i++) {
+    // Iterate backwards so removing items doesn't skip any tasks
+    for (let i = this.tasks.length - 1; i >= 0; i--) {
 
       const task = this.tasks[i];
 
@@ -211,6 +225,7 @@ class DebugUIManager {
     Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
+    this.showIsCrouching();
   }
 
   showLastThrownGrenade() {
@@ -232,6 +247,12 @@ class DebugUIManager {
 
     Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
     Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
+  }
+
+  showIsCrouching() {
+    const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
+    const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
+    Instance.DebugScreenText(message, 240, 40, 0.01, { r: 255, g: 255, b: 255 });
   }
 }
 
@@ -328,17 +349,21 @@ class EasyAnno {
     const scheduler = this.context.scheduler;
     const playerPawnManager = this.context.playerPawnManager;
     const lineupCache = this.context.lineupCache;
+    const position = lineupCache[cache_slot].position;
 
     const ANNOTATE_DELAY = 64;
     const TICKS_TO_FREEZE = 72;
-
-    const position = lineupCache[cache_slot].position;
+    const TICKS_TO_CROUCH = 72;
 
     playerPawnManager.teleport(position);
     playerPawnManager.freezeAllPawns();
     playerPawnManager.freezeMouseMovement(TICKS_TO_FREEZE, position.angles);
 
+    if (position.isCrouched)
+      playerPawnManager.crouchForTicks(TICKS_TO_CROUCH);
+
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+    // TODO: Move to PPM method
     scheduler.addTask(TICKS_TO_FREEZE, () => playerPawnManager.unfreezeAllPawns());
   }
 
