@@ -1,7 +1,5 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// TODO: Server setup commands
-
 // TODO: Add checks for if the cache value is empty
 class LineupCache {
   auto_slot = null; // For stationary 'add' command, auto-updated OnGrenadeThrow
@@ -9,8 +7,6 @@ class LineupCache {
 
   create_annotation_on_next_grenade_throw = false; // Set to true when addm command is primed
   label_for_next_grenade_throw = null; // Set when addm is primed
-
-  // TODO: Waiting for grenade to land flag
 
   constructor(context) {
     this.context = context;
@@ -395,7 +391,6 @@ class EasyAnno {
     this.context.lineupCache.manuallyCacheGrenadeType(projectile);
 
     // Wait a moment before scheduling annotation to let the grenade fly a little bit
-    // TODO: Wait until grenade LANDS
     this.context.scheduler.addTask(64, () => {
       this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
     });
@@ -408,6 +403,43 @@ class EasyAnno {
   createStationaryAnnotation(label) {
     this.scheduleAnnotation("stationary", label);
     this.context.debugUIManager.setNotificationMessage("Auto-annotating last thrown grenade...");
+  }
+
+  setupServer() {
+    const server_setup_commands = `
+      gamemode_competitive;
+      sv_cheats 1;
+      mp_limitteams 0;
+      mp_autoteambalance 0;
+      mp_roundtime 60;
+      mp_roundtime_defuse 60;
+      mp_maxmoney 60000;
+      mp_startmoney 60000;
+      mp_freezetime 0;
+      mp_buytime 9999;
+      mp_buy_anywhere 1;
+      sv_infinite_ammo 1;
+      ammo_grenade_limit_total 5;
+      cl_versus_intro 0;
+      mp_team_intro_time 0;
+      bot_kick;
+      sv_grenade_trajectory_prac_pipreview 1;
+      sv_grenade_trajectory_prac_trailtime 5;
+      sv_showimpacts_time 10;
+      player_ping_token_cooldown 0;
+      buddha 1;
+      buddha_reset_hp 100;
+      sv_regeneration_force_on 1;
+      sv_allow_annotations 1;
+      mp_restartgame 1;
+      mp_warmup_end;
+    `;
+
+    Instance.ServerCommand(server_setup_commands);
+  }
+
+  restart() {
+    this.setupServer();
   }
 
   // TODO: Map files will probably need to be prefixed eventually
@@ -426,10 +458,6 @@ class EasyAnno {
   undoLastAnnotation() {
     Instance.ServerCommand("annotation_delete_previous_node_set");
     this.context.debugUIManager.setNotificationMessage("Removed last annotation");
-  }
-
-  restart() {
-    Instance.ServerCommand("exec server_setup.cfg");
   }
 }
 
@@ -452,6 +480,7 @@ context.chatCommandManager = new ChatCommandManager(context);
 context.easyAnno = new EasyAnno(context);
 
 Instance.OnActivate(() => {
+  context.easyAnno.setupServer();
   context.easyAnno.loadAnnotations();
   context.easyAnno.saveAnnotations();
 });
