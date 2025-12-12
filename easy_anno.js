@@ -1,6 +1,5 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// TODO: Add checks for if the cache value is empty
 class LineupCache {
   grenade_type = null;
   position = null;
@@ -188,12 +187,18 @@ class AnnotationJob {
   }
 }
 
+const Color = {
+  RED: { r: 255, g: 0, b: 0 },
+  GREEN: { r: 0, g: 255, b: 0 },
+  BLUE: { r: 0, g: 0, b: 255 },
+  BLACK: { r: 0, g: 0, b: 0 },
+  WHITE: { r: 255, g: 255, b: 255 },
+};
+
 // TODO: Option to hide or show the cached position, (debug mode)
 class DebugUIManager {
   notification_message = "DebugUIManager notification message";
   total_pings = 0;
-
-  // TODO: COLOR enum
 
   constructor(context) {
     this.context = context;
@@ -204,8 +209,8 @@ class DebugUIManager {
   }
 
   drawDebugMessages() {
-    Instance.DebugScreenText("easy_anno by jnav477", 10, 10, 0.01, { r: 0, g: 255, b: 0 });
-    Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText("easy_anno by jnav477", 10, 10, 0.01, Color.GREEN);
+    Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, Color.WHITE);
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
     this.showIsCrouching();
@@ -214,7 +219,7 @@ class DebugUIManager {
 
   showLastThrownGrenade() {
     const message = `Last thrown grenade: ${this.context.lineupCache.grenade_type ?? 'None'}`;
-    Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText(message, 240, 10, 0.01, Color.WHITE);
   }
 
   showLastThrowPosition() {
@@ -229,18 +234,18 @@ class DebugUIManager {
     const { pitch, yaw, roll } = angles;
     const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
 
-    Instance.DebugScreenText(positionMessage, 240, 20, 0.01, { r: 255, g: 255, b: 255 });
-    Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText(positionMessage, 240, 20, 0.01, Color.WHITE);
+    Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, Color.WHITE);
   }
 
   showIsCrouching() {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
-    Instance.DebugScreenText(message, 240, 40, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText(message, 240, 40, 0.01, Color.WHITE);
   }
 
   showPingCount() {
-    Instance.DebugScreenText(`Total pings: ${this.total_pings}`, 240, 50, 0.01, { r: 255, g: 255, b: 255 });
+    Instance.DebugScreenText(`Total pings: ${this.total_pings}`, 240, 50, 0.01, Color.WHITE);
   }
 
   handlePlayerPing(e) {
