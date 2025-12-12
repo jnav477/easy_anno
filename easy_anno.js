@@ -2,37 +2,21 @@ import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
 // TODO: Add checks for if the cache value is empty
 class LineupCache {
-  auto_slot = null; // For stationary 'add' command, auto-updated OnGrenadeThrow
-  manual_slot = null; // For moving 'addm' command, manually set when command is called
-
-  create_annotation_on_next_grenade_throw = false; // Set to true when addm command is primed
-  label_for_next_grenade_throw = null; // Set when addm is primed
+  grenade_type = null;
+  position = null;
 
   constructor(context) {
     this.context = context;
   }
 
-  autoCache(grenade_projectile, position) {
-    this.auto_slot = {
-      grenade_type: this.getGrenadeType(grenade_projectile),
-      position: position,
-    };
+  set(grenade_projectile, position) {
+    this.grenade_type = this.getGrenadeType(grenade_projectile);
+    this.position = position;
   };
 
-  manuallyCacheGrenadeType(grenade_projectile) {
-    if (!this.manual_slot)
-      this.manual_slot = {};
-
-    this.manual_slot.grenade_type = this.getGrenadeType(grenade_projectile);
-  };
-
-  manuallyCachePosition(position) {
-    if (!this.manual_slot)
-      this.manual_slot = {};
-
-    this.manual_slot.position = position;
-    this.create_annotation_on_next_grenade_throw = true;
-  };
+  isEmpty() {
+    return (!this.grenade_type) || (!this.position);
+  }
 
   // Helper function to extract grenade type flag value needed for annotations from projectile entity
   getGrenadeType(grenade_projectile) {
@@ -185,21 +169,18 @@ class Scheduler {
 };
 
 class AnnotationJob {
-  constructor({ context, grenade_type, label, mode }) {
+  constructor({ context, grenade_type, label }) {
     this.context = context;
     this.grenade_type = grenade_type;
     this.label = label ?? "";
-    this.mode = mode;
   }
 
   run() {
-    Instance.Msg(`Creating ${this.mode} annotation for ${this.grenade_type}`);
-
     const annotation_command = this.getAnnotationCommand();
     Instance.Msg(`annotation_command = ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
-    this.context.debugUIManager.setNotificationMessage(`Created ${this.mode} annotation `);
+    this.context.debugUIManager.setNotificationMessage(`Created ${this.grenade_type} annotation`);
   }
 
   getAnnotationCommand() {
@@ -232,15 +213,15 @@ class DebugUIManager {
   }
 
   showLastThrownGrenade() {
-    const message = `Last thrown grenade: ${this.context.lineupCache.auto_slot?.grenade_type ?? 'None'}`;
+    const message = `Last thrown grenade: ${this.context.lineupCache.grenade_type ?? 'None'}`;
     Instance.DebugScreenText(message, 240, 10, 0.01, { r: 255, g: 255, b: 255 });
   }
 
   showLastThrowPosition() {
-    if (!this.context.lineupCache.auto_slot?.position)
+    if (!this.context.lineupCache.position)
       return;
 
-    const { location, angles } = this.context.lineupCache.auto_slot.position;
+    const { location, angles } = this.context.lineupCache.position;
 
     const { x, y, z } = location;
     const positionMessage = `Last throw location: ${x} ${y} ${z}`;
@@ -282,7 +263,7 @@ class ChatCommandManager {
         return this.context.easyAnno.createStationaryAnnotation(args[0]);
 
       case "addm":
-        return this.context.easyAnno.primeMovingAnnotation(args[0]);
+        return this.context.easyAnno.createMovingAnnotation(args[0]);
 
       case "save":
         return this.context.easyAnno.saveAnnotations();
@@ -318,46 +299,30 @@ class EasyAnno {
     this.context = context;
   }
 
-  handleGrenadeThrow({ projectile }) {
-    // If 'addm' has been primed, trigger the moving annotation creation process
-    if (this.context.lineupCache.create_annotation_on_next_grenade_throw)
-      this.createMovingAnnotation(projectile);
-
-    // Otherwise, just cache the position and wait for user to manually call 'add' command
-    else
-      this.autoCacheLineup(projectile);
-  }
-
-  autoCacheLineup(projectile) {
+  cacheLineup({ projectile }) {
     const thrower_pawn = projectile.GetOwner();
 
     if (!(thrower_pawn instanceof CSPlayerPawn))
       throw new Error('Projectile not thrown by CSPlayerPawn.');
 
     const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
-    this.context.lineupCache.autoCache(projectile, position);
+    this.context.lineupCache.set(projectile, position);
   }
 
-  scheduleAnnotation(mode, label) {
-    let cache_slot;
+  createStationaryAnnotation(label) {
+    if (this.context.lineupCache.isEmpty()) {
+      this.context.debugUIManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      return;
+    }
 
-    if (mode === "stationary")
-      cache_slot = "auto_slot";
+    this.context.debugUIManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
-    else if (mode === "moving")
-      cache_slot = "manual_slot";
-
-    else
-      throw new Error(`Invalid 'mode' value, must be either "stationary" or "moving"`);
-
-    // Teleport and freeze player
-    const scheduler = this.context.scheduler;
-    const playerPawnManager = this.context.playerPawnManager;
-    const lineupCache = this.context.lineupCache;
-    const position = lineupCache[cache_slot].position;
-
-    const ANNOTATE_DELAY = 64;
+    // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
+
+    const playerPawnManager = this.context.playerPawnManager;
+    const position = this.context.lineupCache.position;
+    const grenade_type = this.context.lineupCache.grenade_type;
 
     playerPawnManager.teleport(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
@@ -367,42 +332,31 @@ class EasyAnno {
       playerPawnManager.crouchForTicks(TICKS_TO_FREEZE);
 
     // Schedule creation of annotation
+    const ANNOTATE_DELAY = 64;
+
     const annotation_job = new AnnotationJob({
       context: this.context,
-      grenade_type: this.context.lineupCache[cache_slot].grenade_type,
+      grenade_type: grenade_type,
       label: label,
-      mode: mode,
     });
 
-    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+    this.context.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
   }
 
-  primeMovingAnnotation(label) {
+  createMovingAnnotation(label) {
+    if (this.context.lineupCache.isEmpty()) {
+      this.context.debugUIManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      return;
+    }
 
-    const position = this.context.playerPawnManager.getPlayerZeroPosition();
-
-    this.context.lineupCache.manuallyCachePosition(position);
-    this.context.lineupCache.label_for_next_grenade_throw = label;
-
-    this.context.debugUIManager.setNotificationMessage(`addm is primed, throw a grenade to create an annotation...`);
-  }
-
-  createMovingAnnotation(projectile) {
-    this.context.lineupCache.manuallyCacheGrenadeType(projectile);
-
-    // Wait a moment before scheduling annotation to let the grenade fly a little bit
-    this.context.scheduler.addTask(64, () => {
-      this.scheduleAnnotation("moving", this.context.lineupCache.label_for_next_grenade_throw);
+    // Create annotation without teleporting to last throw position
+    const annotation_job = new AnnotationJob({
+      context: this.context,
+      grenade_type: this.context.lineupCache.grenade_type,
+      label: label,
     });
 
-    this.context.lineupCache.create_annotation_on_next_grenade_throw = false;
-
-    this.context.debugUIManager.setNotificationMessage("Creating annotation for moving lineup...");
-  }
-
-  createStationaryAnnotation(label) {
-    this.scheduleAnnotation("stationary", label);
-    this.context.debugUIManager.setNotificationMessage("Auto-annotating last thrown grenade...");
+    annotation_job.run();
   }
 
   setupServer() {
@@ -486,7 +440,7 @@ Instance.OnActivate(() => {
 });
 
 Instance.OnGrenadeThrow(
-  (e) => context.easyAnno.handleGrenadeThrow(e)
+  (e) => context.easyAnno.cacheLineup(e)
 );
 
 Instance.OnPlayerChat(
