@@ -280,7 +280,7 @@ class ChatCommandManager {
   handlePlayerChat({ text }) {
     const { cmd, args } = this.parseCommand(text);
 
-    this.context.debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
+    // this.context.debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
 
     switch (cmd) {
       case "add":
@@ -296,7 +296,7 @@ class ChatCommandManager {
         return this.context.easyAnno.undoLastAnnotation();
 
       case "restart":
-        return this.context.easyAnno.restart();
+        return this.context.serverManager.restart();
 
       case "save":
         return this.context.storageManager.saveAnnotations();
@@ -363,19 +363,9 @@ class StorageManager {
   // TODO: Jet's annotations
 }
 
-class EasyAnno {
+class ServerManager {
   constructor(context) {
     this.context = context;
-  }
-
-  cacheLineup({ projectile }) {
-    const thrower_pawn = projectile.GetOwner();
-
-    if (!(thrower_pawn instanceof CSPlayerPawn))
-      throw new Error('Projectile not thrown by CSPlayerPawn.');
-
-    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
-    this.context.lineupCache.set(projectile, position);
   }
 
   setupServer() {
@@ -413,6 +403,22 @@ class EasyAnno {
 
   restart() {
     this.setupServer();
+  }
+}
+
+class EasyAnno {
+  constructor(context) {
+    this.context = context;
+  }
+
+  cacheLineup({ projectile }) {
+    const thrower_pawn = projectile.GetOwner();
+
+    if (!(thrower_pawn instanceof CSPlayerPawn))
+      throw new Error('Projectile not thrown by CSPlayerPawn.');
+
+    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
+    this.context.lineupCache.set(projectile, position);
   }
 
   undoLastAnnotation() {
@@ -486,6 +492,8 @@ class EasyAnnoContext {
   scheduler;
   debugUIManager;
   chatCommandManager;
+  storageManager;
+  serverManager;
   easyAnno;
 }
 
@@ -497,10 +505,11 @@ context.scheduler = new Scheduler(context);
 context.debugUIManager = new DebugUIManager(context);
 context.chatCommandManager = new ChatCommandManager(context);
 context.storageManager = new StorageManager(context);
+context.serverManager = new ServerManager(context);
 context.easyAnno = new EasyAnno(context);
 
 Instance.OnActivate(() => {
-  context.easyAnno.setupServer();
+  context.serverManager.setupServer();
   context.storageManager.autoloadAnnotations();
 });
 
