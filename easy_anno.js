@@ -196,6 +196,9 @@ const Color = {
 };
 
 // TODO: Option to hide or show the cached position, (debug mode)
+// TODO: Ordered notification queue, render using loop
+// TODO: Fade effect
+// TODO: Take window size into account
 class DebugUIManager {
   notification_message = "DebugUIManager notification message";
   total_pings = 0;
@@ -289,17 +292,20 @@ class ChatCommandManager {
       case "addspot":
         return this.context.easyAnno.addSpot();
 
-      case "save":
-        return this.context.storageManager.saveAnnotations();
-
-      case "reload":
-        return this.context.storageManager.loadAnnotations();
-
       case "undo":
         return this.context.easyAnno.undoLastAnnotation();
 
       case "restart":
         return this.context.easyAnno.restart();
+
+      case "save":
+        return this.context.storageManager.saveAnnotations();
+
+      case "append":
+        return this.context.storageManager.appendAnnotations(args[0]);
+
+      case "reload":
+        return this.context.storageManager.loadAnnotations();
     }
   }
 
@@ -321,6 +327,10 @@ class ChatCommandManager {
 class StorageManager {
   has_unsaved_changes = false;
 
+  constructor(context) {
+    this.context = context;
+  }
+
   autoloadAnnotations() {
     // Load annotation file or create one if it doesn't exist yet
     context.easyAnno.loadAnnotations();
@@ -334,14 +344,23 @@ class StorageManager {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_save ${map_name}`);
     this.has_unsaved_changes = false;
-    this.context.debugUIManager.setNotificationMessage(`Saved annotations: ${map_name}`);
+    this.context.debugUIManager.setNotificationMessage(`Saved annotations to ${map_name}.txt`);
   }
 
   loadAnnotations() {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_load ${map_name}`);
-    this.context.debugUIManager.setNotificationMessage(`Loaded annotations: ${map_name}`);
+    this.has_unsaved_changes = false;
+    this.context.debugUIManager.setNotificationMessage(`Loaded annotations from ${map_name}.txt`);
   }
+
+  appendAnnotations(filename) {
+    Instance.ServerCommand(`annotation_append ${filename}`);
+    this.context.storageManager.has_unsaved_changes = true; // TODO: Reduce duplication of this line
+    this.context.debugUIManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+  }
+
+  // TODO: Jet's annotations
 }
 
 class EasyAnno {
