@@ -8,6 +8,16 @@ class LineupCache {
     this.context = context;
   }
 
+  setFromGrenadeProjectile(projectile) {
+    const thrower_pawn = projectile.GetOwner();
+
+    if (!(thrower_pawn instanceof CSPlayerPawn))
+      throw new Error('Projectile not thrown by CSPlayerPawn.');
+
+    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
+    this.set(projectile, position);
+  }
+
   set(grenade_projectile, position) {
     this.grenade_type = this.getGrenadeType(grenade_projectile);
     this.position = position;
@@ -411,16 +421,6 @@ class EasyAnno {
     this.context = context;
   }
 
-  cacheLineup({ projectile }) {
-    const thrower_pawn = projectile.GetOwner();
-
-    if (!(thrower_pawn instanceof CSPlayerPawn))
-      throw new Error('Projectile not thrown by CSPlayerPawn.');
-
-    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
-    this.context.lineupCache.set(projectile, position);
-  }
-
   undoLastAnnotation() {
     Instance.ServerCommand("annotation_delete_previous_node_set");
     this.context.debugUIManager.setNotificationMessage("Removed last annotation");
@@ -514,7 +514,7 @@ Instance.OnActivate(() => {
 });
 
 Instance.OnGrenadeThrow(
-  (e) => context.easyAnno.cacheLineup(e)
+  ({ projectile }) => context.lineupCache.setFromGrenadeProjectile(projectile)
 );
 
 Instance.OnPlayerChat(
