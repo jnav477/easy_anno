@@ -12,10 +12,6 @@ class LineupCache {
 
   setFromGrenadeProjectile(projectile) {
     const thrower_pawn = projectile.GetOwner();
-
-    if (!(thrower_pawn instanceof CSPlayerPawn))
-      throw new Error('Projectile not thrown by CSPlayerPawn.');
-
     const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
     this.set(projectile, position);
   }
@@ -191,6 +187,7 @@ class AnnotationJob {
     Instance.Msg(`annotation_command = ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
+    // TODO: Created annotation for moving/stationary molotov throw
     this.context.debugUIManager.setNotificationMessage(`Created ${this.grenade_type} annotation`);
   }
 
@@ -212,8 +209,8 @@ const Color = {
 // TODO: Fade effect
 // TODO: Take window size into account
 class DebugUIManager {
-  notification_message = "DebugUIManager notification message";
-  total_pings = 0;
+  notification_message = "";
+  error_message = "";
 
   constructor(context) {
     this.context = context;
@@ -223,13 +220,17 @@ class DebugUIManager {
     this.notification_message = message;
   }
 
+  setErrorMessage(message) {
+    this.error_message = message;
+  }
+
   drawDebugMessages() {
-    Instance.DebugScreenText("easy_anno v1.0 by jnav477", 10, 10, 0.01, Color.GREEN);
+    Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.GREEN);
     Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, Color.WHITE);
+    Instance.DebugScreenText(this.error_message, 10, 340, 0.01, Color.RED);
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
     this.showIsCrouching();
-    this.showPingCount();
     this.showUnsavedChangesNotice();
   }
 
@@ -260,14 +261,6 @@ class DebugUIManager {
     Instance.DebugScreenText(message, 240, 40, 0.01, Color.WHITE);
   }
 
-  showPingCount() {
-    Instance.DebugScreenText(`Total pings: ${this.total_pings}`, 240, 50, 0.01, Color.WHITE);
-  }
-
-  handlePlayerPing(e) {
-    this.total_pings++;
-  }
-
   showUnsavedChangesNotice() {
     let message, color;
 
@@ -292,7 +285,6 @@ class ChatCommandManager {
   handlePlayerChat({ text }) {
     const { cmd, args } = this.parseCommand(text);
 
-    // this.context.debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
     try {
       switch (cmd) {
         case "add":
@@ -346,7 +338,7 @@ class ChatCommandManager {
 
   displayChatCommandError(command) {
     const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.`;
-    this.context.debugUIManager.setNotificationMessage(message);
+    this.context.debugUIManager.setErrorMessage(message);
   }
 }
 
@@ -362,7 +354,7 @@ class StorageManager {
     context.easyAnno.loadAnnotations();
     context.easyAnno.saveAnnotations();
 
-    this.context.debugUIManager.setNotificationMessage("Auto-loaded annotations.");
+    this.context.debugUIManager.setNotificationMessage("Auto-loaded annotations");
   }
 
   // TODO: Map files will probably need to be prefixed eventually
@@ -398,6 +390,7 @@ class ServerManager {
     const server_setup_commands = `
       gamemode_competitive;
       sv_cheats 1;
+      sv_disable_radar 1;
       mp_limitteams 0;
       mp_autoteambalance 0;
       mp_roundtime 60;
@@ -477,7 +470,7 @@ class EasyAnno {
 
   createStationaryAnnotation(label) {
     if (this.context.lineupCache.isEmpty()) {
-      this.context.debugUIManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      this.context.debugUIManager.setErrorMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
       return;
     }
 
@@ -564,10 +557,6 @@ Instance.OnGrenadeThrow(
 
 Instance.OnPlayerChat(
   (e) => context.chatCommandManager.handlePlayerChat(e)
-);
-
-Instance.OnPlayerPing(
-  (e) => context.debugUIManager.handlePlayerPing(e)
 );
 
 // Main loop
