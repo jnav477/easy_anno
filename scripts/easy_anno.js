@@ -416,6 +416,19 @@ class ServerManager {
   }
 }
 
+// TODO: HelpMenu
+class HelpMenu {
+  isOpen = false;
+
+  open() {
+
+  }
+
+  close() {
+
+  }
+}
+
 class EasyAnno {
   constructor(context) {
     this.context = context;
@@ -508,6 +521,7 @@ context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
 context.easyAnno = new EasyAnno(context);
 
+// TODO: Try OnPlayerActivate
 Instance.OnActivate(() => {
   context.serverManager.setupServer();
   context.storageManager.autoloadAnnotations();
