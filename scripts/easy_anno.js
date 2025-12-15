@@ -188,7 +188,7 @@ class AnnotationJob {
     Instance.ServerCommand(annotation_command);
 
     // TODO: Created annotation for moving/stationary molotov throw
-    this.context.debugUIManager.setNotificationMessage(`Created ${this.grenade_type} annotation`);
+    this.context.uiManager.setNotificationMessage(`Created ${this.grenade_type} annotation`);
   }
 
   getAnnotationCommand() {
@@ -197,6 +197,7 @@ class AnnotationJob {
 }
 
 const Color = {
+  YELLOW: { r: 255, g: 255, b: 0 },
   RED: { r: 255, g: 0, b: 0 },
   GREEN: { r: 0, g: 255, b: 0 },
   BLUE: { r: 0, g: 0, b: 255 },
@@ -204,11 +205,11 @@ const Color = {
   WHITE: { r: 255, g: 255, b: 255 },
 };
 
-// TODO: Option to hide or show the cached position, (debug mode)
 // TODO: Ordered notification queue, render using loop
 // TODO: Fade effect
 // TODO: Take window size into account
-class DebugUIManager {
+class UIManager {
+  debug_mode = false;
   notification_message = "";
   error_message = "";
 
@@ -224,14 +225,45 @@ class DebugUIManager {
     this.error_message = message;
   }
 
-  drawDebugMessages() {
-    Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.GREEN);
+  toggleDebugMode() {
+    this.debug_mode = !this.debug_mode;
+    this.setNotificationMessage(`Debug values ${this.debug_mode ? "displayed" : "hidden"}`);
+  }
+
+  draw() {
+    this.drawStandardMessages();
+
+    if (this.debug_mode)
+      this.drawDebugMessages();
+  }
+
+  // TODO: Magic numbers
+  drawStandardMessages() {
+    Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
     Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, Color.WHITE);
     Instance.DebugScreenText(this.error_message, 10, 340, 0.01, Color.RED);
+    this.showUnsavedChangesNotice();
+  }
+
+  drawDebugMessages() {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
     this.showIsCrouching();
-    this.showUnsavedChangesNotice();
+  }
+
+  showUnsavedChangesNotice() {
+    let message, color;
+
+    if (this.context.storageManager.has_unsaved_changes) {
+      message = "You have unsaved changes. Use the `save` command before exiting map or they will be lost.";
+      color = Color.RED;
+
+    } else {
+      message = "All annotations saved. You may quit the map safely.";
+      color = Color.GREEN;
+    }
+
+    Instance.DebugScreenText(message, 10, 30, 0.01, color);
   }
 
   showLastThrownGrenade() {
@@ -259,21 +291,6 @@ class DebugUIManager {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     Instance.DebugScreenText(message, 240, 40, 0.01, Color.WHITE);
-  }
-
-  showUnsavedChangesNotice() {
-    let message, color;
-
-    if (this.context.storageManager.has_unsaved_changes) {
-      message = "You have unsaved changes. Use the `save` command or they will be lost.";
-      color = Color.RED;
-
-    } else {
-      message = "All annotations saved. You may quit the map safely.";
-      color = Color.GREEN;
-    }
-
-    Instance.DebugScreenText(message, 240, 60, 0.01, color);
   }
 }
 
@@ -314,6 +331,9 @@ class ChatCommandManager {
         case "reload":
           return this.context.storageManager.loadAnnotations();
 
+        case "debug":
+          return this.context.uiManager.toggleDebugMode();
+
         default:
           throw new Error("Command not recognized.");
 
@@ -338,7 +358,7 @@ class ChatCommandManager {
 
   displayChatCommandError(command) {
     const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.`;
-    this.context.debugUIManager.setErrorMessage(message);
+    this.context.uiManager.setErrorMessage(message);
   }
 }
 
@@ -354,7 +374,7 @@ class StorageManager {
     context.easyAnno.loadAnnotations();
     context.easyAnno.saveAnnotations();
 
-    this.context.debugUIManager.setNotificationMessage("Auto-loaded annotations");
+    this.context.uiManager.setNotificationMessage("Auto-loaded annotations");
   }
 
   // TODO: Map files will probably need to be prefixed eventually
@@ -362,20 +382,20 @@ class StorageManager {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_save ${map_name}`);
     this.has_unsaved_changes = false;
-    this.context.debugUIManager.setNotificationMessage(`Saved annotations to ${map_name}.txt`);
+    this.context.uiManager.setNotificationMessage(`Saved annotations to ${map_name}.txt`);
   }
 
   loadAnnotations() {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_load ${map_name}`);
     this.has_unsaved_changes = false;
-    this.context.debugUIManager.setNotificationMessage(`Loaded annotations from ${map_name}.txt`);
+    this.context.uiManager.setNotificationMessage(`Loaded annotations from ${map_name}.txt`);
   }
 
   appendAnnotations(filename) {
     Instance.ServerCommand(`annotation_append ${filename}`);
     this.context.storageManager.has_unsaved_changes = true; // TODO: Reduce duplication of this line
-    this.context.debugUIManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+    this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
   }
 
   // TODO: Jet's annotations
@@ -445,7 +465,8 @@ class EasyAnno {
 
   undoLastAnnotation() {
     Instance.ServerCommand("annotation_delete_previous_node_set");
-    this.context.debugUIManager.setNotificationMessage("Removed last annotation");
+    this.context.storageManager.has_unsaved_changes = true;
+    this.context.uiManager.setNotificationMessage("Removed last annotation");
   }
 
   addSpot() {
@@ -470,11 +491,11 @@ class EasyAnno {
 
   createStationaryAnnotation(label) {
     if (this.context.lineupCache.isEmpty()) {
-      this.context.debugUIManager.setErrorMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      this.context.uiManager.setErrorMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
       return;
     }
 
-    this.context.debugUIManager.setNotificationMessage("Auto-annotating last thrown grenade...");
+    this.context.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
@@ -506,7 +527,7 @@ class EasyAnno {
 
   createMovingAnnotation(label) {
     if (this.context.lineupCache.isEmpty()) {
-      this.context.debugUIManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      this.context.uiManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
       return;
     }
 
@@ -527,7 +548,7 @@ class EasyAnnoContext {
   lineupCache;
   playerPawnManager;
   scheduler;
-  debugUIManager;
+  uiManager;
   chatCommandManager;
   storageManager;
   serverManager;
@@ -539,7 +560,7 @@ const context = new EasyAnnoContext();
 context.lineupCache = new LineupCache(context);
 context.playerPawnManager = new PlayerPawnManager(context);
 context.scheduler = new Scheduler(context);
-context.debugUIManager = new DebugUIManager(context);
+context.uiManager = new UIManager(context);
 context.chatCommandManager = new ChatCommandManager(context);
 context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
@@ -560,9 +581,10 @@ Instance.OnPlayerChat(
 );
 
 // Main loop
+// TODO: Split EasyAnno into AnnotationManager and Facade
 Instance.SetThink(() => {
   context.scheduler.tick();
-  context.debugUIManager.drawDebugMessages();
+  context.uiManager.draw();
 
   Instance.SetNextThink(Instance.GetGameTime());
 });
