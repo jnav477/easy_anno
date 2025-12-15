@@ -4,7 +4,10 @@ import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
 class LineupCache {
   grenade_type = null;
-  position = null;
+  position = {
+    location: null,
+    angles: null,
+  };
 
   constructor(context) {
     this.context = context;
@@ -22,7 +25,7 @@ class LineupCache {
   };
 
   isEmpty() {
-    return (!this.grenade_type) || (!this.position);
+    return (!this.grenade_type) || (!this.position.location) || (!this.position.angles);
   }
 
   // Helper function to extract grenade type flag value needed for annotations from projectile entity
@@ -209,7 +212,7 @@ const Color = {
 // TODO: Fade effect
 // TODO: Take window size into account
 class UIManager {
-  debug_mode = false;
+  debug_mode = true; // TODO: set false
   notification_message = "";
   error_message = "";
 
@@ -240,8 +243,8 @@ class UIManager {
   // TODO: Magic numbers
   drawStandardMessages() {
     Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
-    Instance.DebugScreenText(this.notification_message, 10, 320, 0.01, Color.WHITE);
-    Instance.DebugScreenText(this.error_message, 10, 340, 0.01, Color.RED);
+    Instance.DebugScreenText(this.notification_message, 10, 100, 0.01, Color.WHITE);
+    Instance.DebugScreenText(this.error_message, 10, 110, 0.01, Color.RED);
     this.showUnsavedChangesNotice();
   }
 
@@ -267,30 +270,37 @@ class UIManager {
   }
 
   showLastThrownGrenade() {
-    const message = `Last thrown grenade: ${this.context.lineupCache.grenade_type ?? 'None'}`;
-    Instance.DebugScreenText(message, 240, 10, 0.01, Color.WHITE);
+    const message = `lineupCache.grenade_type: ${this.context.lineupCache.grenade_type ?? "null"}`;
+    Instance.DebugScreenText(message, 10, 50, 0.01, Color.WHITE);
   }
 
   showLastThrowPosition() {
-    if (!this.context.lineupCache.position)
-      return;
-
     const { location, angles } = this.context.lineupCache.position;
 
-    const { x, y, z } = location;
-    const positionMessage = `Last throw location: ${x} ${y} ${z}`;
+    let positionMessage;
+    if (!location) {
+      positionMessage = `lineupCache.position.location: null`;
+    } else {
+      const { x, y, z } = location;
+      positionMessage = `lineupCache.position.location: { x:${x}, y:${y}, z:${z} }`;
+    }
 
-    const { pitch, yaw, roll } = angles;
-    const anglesMessage = `Last throw angles: ${pitch} ${yaw} ${roll}`;
+    let anglesMessage;
+    if (!angles) {
+      anglesMessage = `lineupCache.position.angles: null`;
+    } else {
+      const { pitch, yaw, roll } = angles;
+      anglesMessage = `lineupCache.position.angles: { pitch:${pitch} yaw:${yaw} roll:${roll} }`;
+    }
 
-    Instance.DebugScreenText(positionMessage, 240, 20, 0.01, Color.WHITE);
-    Instance.DebugScreenText(anglesMessage, 240, 30, 0.01, Color.WHITE);
+    Instance.DebugScreenText(positionMessage, 10, 60, 0.01, Color.WHITE);
+    Instance.DebugScreenText(anglesMessage, 10, 70, 0.01, Color.WHITE);
   }
 
   showIsCrouching() {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
-    Instance.DebugScreenText(message, 240, 40, 0.01, Color.WHITE);
+    Instance.DebugScreenText(message, 10, 80, 0.01, Color.WHITE);
   }
 }
 
