@@ -1,5 +1,7 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
+// TODO: CustomError class
+
 class LineupCache {
   grenade_type = null;
   position = null;
@@ -291,35 +293,44 @@ class ChatCommandManager {
     const { cmd, args } = this.parseCommand(text);
 
     // this.context.debugUIManager.setNotificationMessage(`${cmd} ${args[0]}`);
+    try {
+      switch (cmd) {
+        case "add":
+          return this.context.easyAnno.createStationaryAnnotation(args[0]);
 
-    switch (cmd) {
-      case "add":
-        return this.context.easyAnno.createStationaryAnnotation(args[0]);
+        case "addm":
+          return this.context.easyAnno.createMovingAnnotation(args[0]);
 
-      case "addm":
-        return this.context.easyAnno.createMovingAnnotation(args[0]);
+        case "addspot":
+          return this.context.easyAnno.addSpot();
 
-      case "addspot":
-        return this.context.easyAnno.addSpot();
+        case "addtext":
+          return this.context.easyAnno.addText(args[0], args[1]);
 
-      case "undo":
-        return this.context.easyAnno.undoLastAnnotation();
+        case "undo":
+          return this.context.easyAnno.undoLastAnnotation();
 
-      case "restart":
-        return this.context.serverManager.restart();
+        case "restart":
+          return this.context.serverManager.restart();
 
-      case "save":
-        return this.context.storageManager.saveAnnotations();
+        case "save":
+          return this.context.storageManager.saveAnnotations();
 
-      case "append":
-        return this.context.storageManager.appendAnnotations(args[0]);
+        case "append":
+          return this.context.storageManager.appendAnnotations(args[0]);
 
-      case "reload":
-        return this.context.storageManager.loadAnnotations();
+        case "reload":
+          return this.context.storageManager.loadAnnotations();
+
+        default:
+          throw new Error("Command not recognized.");
+
+      }
+    } catch {
+      this.displayChatCommandError(cmd);
     }
   }
 
-  // TODO: Add error printing for not enough parameters
   // First word is command name, then parameters are wrapped in square brackets
   // Example: text = "commandName [Parameter value 1] [Parameter value 2]"
   parseCommand(text) {
@@ -331,6 +342,11 @@ class ChatCommandManager {
     const args = [...text.matchAll(argsRegex)].map(m => m[1]);
 
     return { cmd, args };
+  }
+
+  displayChatCommandError(command) {
+    const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.`;
+    this.context.debugUIManager.setNotificationMessage(message);
   }
 }
 
@@ -439,6 +455,26 @@ class EasyAnno {
     this.context.debugUIManager.setNotificationMessage("Removed last annotation");
   }
 
+  addSpot() {
+    Instance.ServerCommand("annotation_create spot");
+    this.context.storageManager.has_unsaved_changes = true;
+  }
+
+  addText(title, description) {
+    if (!title && !description)
+      throw new Error("You may omit title OR description, but not both.");
+
+    if (!title)
+      title = "";
+
+    if (!description)
+      description = "";
+
+    Instance.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
+
+    this.context.storageManager.has_unsaved_changes = true;
+  }
+
   createStationaryAnnotation(label) {
     if (this.context.lineupCache.isEmpty()) {
       this.context.debugUIManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
@@ -490,11 +526,6 @@ class EasyAnno {
 
     annotation_job.run();
 
-    this.context.storageManager.has_unsaved_changes = true;
-  }
-
-  addSpot() {
-    Instance.ServerCommand("annotation_create spot");
     this.context.storageManager.has_unsaved_changes = true;
   }
 }
