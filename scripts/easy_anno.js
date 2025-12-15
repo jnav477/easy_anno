@@ -179,10 +179,11 @@ class Scheduler {
 };
 
 class AnnotationJob {
-  constructor({ context, grenade_type, label }) {
+  constructor({ context, grenade_type, label, movingThrow }) {
     this.context = context;
     this.grenade_type = grenade_type;
     this.label = label ?? "";
+    this.mode = movingThrow ? "moving" : "stationary";
   }
 
   run() {
@@ -191,7 +192,7 @@ class AnnotationJob {
     Instance.ServerCommand(annotation_command);
 
     // TODO: Created annotation for moving/stationary molotov throw
-    this.context.uiManager.setNotificationMessage(`Created ${this.grenade_type} annotation`);
+    this.context.uiManager.setNotificationMessage(`Created annotation for ${this.mode} ${this.grenade_type} throw`);
   }
 
   getAnnotationCommand() {
@@ -528,6 +529,7 @@ class EasyAnno {
       context: this.context,
       grenade_type: grenade_type,
       label: label,
+      movingThrow: false,
     });
 
     this.context.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
@@ -546,6 +548,7 @@ class EasyAnno {
       context: this.context,
       grenade_type: this.context.lineupCache.grenade_type,
       label: label,
+      movingThrow: true,
     });
 
     annotation_job.run();
