@@ -213,7 +213,7 @@ const Color = {
 // TODO: Fade effect
 // TODO: Take window size into account
 class UIManager {
-  debug_mode = true; // TODO: set false
+  debug_mode = false;
   notification_message = "";
   error_message = "";
 
@@ -305,6 +305,279 @@ class UIManager {
   }
 }
 
+class HelpMenu {
+  help_table_2d_array = [
+    [
+      "Command",
+      "Example usage",
+      "Description"
+    ],
+    [
+      "help",
+      "help",
+      `Prints this command help menu in console.`
+    ],
+    [
+      "demo",
+      "demo",
+      `Prints a link to the easy_anno demonstration YouTube video.`
+    ],
+    [
+      "add [<label>]",
+      "add [Connector smoke]",
+      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
+
+      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
+
+Parameters:
+- label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+    ],
+    [
+      "addm [<label>]",
+      "addm [Window smoke]",
+      `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first perform the grenade throw. Then, go back to the original lineup position, stand still, and execute the addm command.
+
+      Parameters:
+- label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+    ],
+    [
+      "addspot",
+      "addspot",
+      `Creates a floating spot where your crosshair is currently aiming.
+
+      Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
+    ],
+    [
+      "addtext [<title>] [<description>]",
+      "addtext [This text will be large] [This text will be small]",
+      `Creates a floating text annotation that faces the player.
+
+      Note: You may omit title OR description, but not both.`
+    ],
+    [
+      "undo",
+      "undo",
+      `Deletes the last annotation created.`
+    ],
+    [
+      "save",
+      "save",
+      `Saves all annotations currently existing in the level to persistent storage.`
+    ],
+    [
+      "append [<filename>]",
+      "append [ancient_nades]",
+      `Adds all annotations from the specified annotation file without deleting existing ones.
+
+      Note: Remember to use save after appending. Appended annotations are not automatically saved.`
+    ],
+    [
+      "reload",
+      "reload",
+      `Reloads annotations from save file, discarding all unsaved annotations.
+
+      WARNING: Any annotations that have not been saved will be permanently lost.`
+    ],
+    [
+      "files",
+      "files",
+      `Prints the path to the folder where annotation files are saved by default.
+
+      Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
+    ]
+  ];
+  NUM_OF_COLUMNS = 3;
+  MAX_COLUMN_WIDTH = 48;
+
+  constructor(context) {
+    this.context = context;
+
+    this.table_printer = new TablePrinter(this.NUM_OF_COLUMNS, this.MAX_COLUMN_WIDTH);
+    this.table_printer.from2DArray(this.help_table_2d_array);
+  }
+
+  print() {
+    const table_string = this.table_printer.getTableString();
+
+    for (const line of table_string.split("\n"))
+      Instance.Msg(line);
+
+    this.context.uiManager.setNotificationMessage("Open your console for a detailed list of commands.");
+  }
+}
+
+class TablePrinter {
+  cell_array;
+  column_count;
+  max_cell_width;
+  column_widths;
+  table_string;
+
+  constructor(column_count, max_cell_width) {
+    this.column_count = column_count;
+    this.max_cell_width = max_cell_width;
+  }
+
+  from2DArray(array) {
+    this.cell_array = array;
+    this.normalizeRows();
+    this.wrapCellContent();
+    this.buildColumnWidths();
+    this.buildTableString();
+  }
+
+  getTableString() {
+    return this.table_string;
+  }
+
+  wrapCellContent() {
+    this.cell_array = this.cell_array.map(row =>
+      row.map(cell =>
+        this.getCellLines(cell)
+      )
+    );
+  }
+
+  // Breaks up long string into array of strings shorter than this.max_cell_width
+  getCellLines(cell_content) {
+    const input_lines = cell_content.split("\n");
+    const output_lines = [];
+
+    for (let input_line of input_lines) {
+      input_line = input_line.trimEnd();
+
+      if (!input_line) {
+        output_lines.push("");
+        continue;
+      }
+
+      const words = input_line.split(/\s+/);
+
+      let line = "";
+
+      for (let word of words) {
+
+        // Encountered word longer than line limit by itself
+        while (word.length > this.max_cell_width) {
+          if (line) {
+            // Add the currently-built line to lines
+            output_lines.push(line);
+            line = "";
+          }
+
+          // Take first `max_cell_width` characters of the word, treat it as one word, push it to lines.
+          output_lines.push(word.slice(0, this.max_cell_width));
+
+          // Next word is the rest of the original word. Re-evaluate from top of the while loop
+          word = word.slice(this.max_cell_width);
+        }
+
+        // Verified that word is less than `max_cell_width`
+        const is_first_word_of_line = (!line);
+        const adding_word_would_exceed_max_cell_width = (line + " " + word).length > this.max_cell_width;
+
+        if (is_first_word_of_line)
+          line = word;
+
+        else if (!adding_word_would_exceed_max_cell_width)
+          line += " " + word;
+
+        else {
+          // Push current line. Current word will be the first word of the NEXT line
+          output_lines.push(line);
+          line = word;
+        }
+      }
+
+      // Once there are no words left, add remaining line to lines
+      if (line)
+        output_lines.push(line);
+    }
+
+    if (output_lines.length > 0)
+      return output_lines;
+    else
+      return [""];
+  }
+
+  // Builds array such that nth element is character width of nth column after wrapping
+  buildColumnWidths() {
+    const col_widths = Array(this.column_count).fill(0);
+
+    for (const row of this.cell_array) {
+      row.forEach((cell, column_index) => {
+
+        let longest_line_length = 0;
+
+        cell.forEach(line => {
+          if (line.length > longest_line_length)
+            longest_line_length = line.length;
+        });
+
+        if (longest_line_length > col_widths[column_index])
+          col_widths[column_index] = longest_line_length;
+      });
+    }
+
+    this.column_widths = col_widths;
+  }
+
+  buildTableString() {
+    const horizontal_divider = this.buildHorizontalDivider();
+
+    let output = "";
+
+    // Top edge
+    output += horizontal_divider + "\n";
+
+    for (const row of this.cell_array) {
+      const row_height = Math.max(...row.map(c => c.length));
+
+      for (let row_line = 0; row_line < row_height; row_line++) {
+        // Start with left edge, then the cells tile
+        output += "|";
+
+        for (let column_index = 0; column_index < this.column_count; column_index++) {
+          const line = row[column_index][row_line] ?? "";
+          output += " " + this.pad(line, this.column_widths[column_index]) + " |";
+        }
+        output += "\n";
+      }
+
+      // Bottom edge
+      output += horizontal_divider + "\n";
+    }
+
+    this.table_string = output;
+  }
+
+  buildHorizontalDivider() {
+    const dashes = this.column_widths.map(width => "-".repeat(width + 2));
+    return "+" + dashes.join("+") + "+";
+  }
+
+  // Ensures every row has `column_count` amount of columns, truncating or padding with empty cells where necessary
+  normalizeRows() {
+    this.cell_array = this.cell_array.map(oldRow => {
+
+      const newRow = oldRow.slice(0, this.column_count); // Truncate
+
+      while (newRow.length < this.column_count)
+        newRow.push(""); // Right-pad with empty cells
+
+      return newRow;
+    });
+  }
+
+  pad(text, width) {
+    if (text.length >= width)
+      return text.slice(0, width);
+
+    else
+      return text + " ".repeat(width - text.length);
+  }
+}
+
 class ChatCommandManager {
   constructor(context) {
     this.context = context;
@@ -345,12 +618,15 @@ class ChatCommandManager {
         case "debug":
           return this.context.uiManager.toggleDebugMode();
 
+        case "help":
+          return this.context.helpMenu.print();
+
         default:
           throw new Error("Command not recognized.");
 
       }
-    } catch {
-      this.displayChatCommandError(cmd);
+    } catch (error) {
+      this.displayChatCommandError(error.message);
     }
   }
 
@@ -360,9 +636,9 @@ class ChatCommandManager {
     const cmd = text.trim().split(/\s+/)[0];
 
     // Double-quotes ("") are auto-removed by the game :(
-    const argsRegex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
+    const args_regex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
 
-    const args = [...text.matchAll(argsRegex)].map(m => m[1]);
+    const args = [...text.matchAll(args_regex)].map(m => m[1]);
 
     return { cmd, args };
   }
@@ -455,20 +731,6 @@ class ServerManager {
     this.setupServer();
   }
 }
-
-// TODO: HelpMenu
-class HelpMenu {
-  isOpen = false;
-
-  open() {
-
-  }
-
-  close() {
-
-  }
-}
-
 class EasyAnno {
   constructor(context) {
     this.context = context;
@@ -562,6 +824,7 @@ class EasyAnnoContext {
   playerPawnManager;
   scheduler;
   uiManager;
+  helpMenu;
   chatCommandManager;
   storageManager;
   serverManager;
@@ -574,6 +837,7 @@ context.lineupCache = new LineupCache(context);
 context.playerPawnManager = new PlayerPawnManager(context);
 context.scheduler = new Scheduler(context);
 context.uiManager = new UIManager(context);
+context.helpMenu = new HelpMenu(context);
 context.chatCommandManager = new ChatCommandManager(context);
 context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
