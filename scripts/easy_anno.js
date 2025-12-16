@@ -456,6 +456,7 @@ class TablePrinter {
     for (let input_line of input_lines) {
       input_line = input_line.trimEnd();
 
+      // Preserve blank lines by insta-pushing them
       if (!input_line) {
         output_lines.push("");
         continue;
@@ -467,22 +468,12 @@ class TablePrinter {
 
       for (let word of words) {
 
-        // Encountered word longer than line limit by itself
-        while (word.length > this.max_cell_width) {
-          if (line) {
-            // Add the currently-built line to lines
-            output_lines.push(line);
-            line = "";
-          }
-
-          // Take first `max_cell_width` characters of the word, treat it as one word, push it to lines.
-          output_lines.push(word.slice(0, this.max_cell_width));
-
-          // Next word is the rest of the original word. Re-evaluate from top of the while loop
-          word = word.slice(this.max_cell_width);
+        if (word.length > this.max_cell_width) {
+          const { chunks, remainder } = this.splitLongWord(word);
+          output_lines.push(...chunks);
+          word = remainder;
         }
 
-        // Verified that word is less than `max_cell_width`
         const is_first_word_of_line = (!line);
         const word_fits_on_line = (line + " " + word).length <= this.max_cell_width;
 
@@ -499,7 +490,7 @@ class TablePrinter {
         }
       }
 
-      // Once there are no words left, add remaining line to lines
+      // Once there are no words left, add any remaining words to output
       if (line)
         output_lines.push(line);
     }
@@ -508,6 +499,19 @@ class TablePrinter {
       return output_lines;
     else
       return [""];
+  }
+
+  // Split word into chunks of length `this.max_cell_width`
+  splitLongWord(word) {
+    const chunks = [];
+
+    while (word.length > this.max_cell_width) {
+      const chunk = word.slice(0, this.max_cell_width);
+      output_lines.push(chunk);
+      word = word.slice(this.max_cell_width);
+    }
+
+    return { chunks, remainder: word };
   }
 
   // Builds array such that nth element is character width of nth column after wrapping
