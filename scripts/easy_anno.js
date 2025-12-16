@@ -687,7 +687,7 @@ class ChatManager {
         case "undo":
           return this.context.easyAnno.undoLastAnnotation();
 
-        case "restart":
+        case "restartserver":
           return this.context.serverManager.restart();
 
         case "save":
@@ -742,33 +742,41 @@ class StorageManager {
     this.context = context;
   }
 
+  getDefaultAnnotationFilename() {
+    const map_name = Instance.GetMapName();
+    const default_annotation_filename = map_name.replace("de_", "easy_anno_");
+
+    return default_annotation_filename;
+  }
+
   autoloadAnnotations() {
     // Load annotation file or create one if it doesn't exist yet
-    context.easyAnno.loadAnnotations();
-    context.easyAnno.saveAnnotations();
+    this.loadAnnotations();
+    this.saveAnnotations();
 
     Instance.Msg(`Auto-loaded annotations`);
     this.context.uiManager.setNotificationMessage("Auto-loaded annotations");
   }
 
-  // TODO: Annotation files need to be prefixed
+  // Save annotations to default save location
   saveAnnotations() {
-    const map_name = Instance.GetMapName();
-    Instance.ServerCommand(`annotation_save ${map_name}`);
+    const filename = this.getDefaultAnnotationFilename();
+    Instance.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
-    this.context.uiManager.setNotificationMessage(`Saved annotations to ${map_name}.txt`);
+    this.context.uiManager.setNotificationMessage(`Saved annotations to ${filename}.txt`);
   }
 
+  // Load annotations from default save location
   loadAnnotations() {
-    const map_name = Instance.GetMapName();
-    Instance.ServerCommand(`annotation_load ${map_name}`);
+    const filename = this.getDefaultAnnotationFilename();
+    Instance.ServerCommand(`annotation_load ${filename}`);
     this.has_unsaved_changes = false;
-    this.context.uiManager.setNotificationMessage(`Loaded annotations from ${map_name}.txt`);
+    this.context.uiManager.setNotificationMessage(`Loaded annotations from ${filename}.txt`);
   }
 
   appendAnnotations(filename) {
     Instance.ServerCommand(`annotation_append ${filename}`);
-    this.context.storageManager.has_unsaved_changes = true; // TODO: Reduce duplication of this line
+    this.context.storageManager.has_unsaved_changes = true;
     this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
   }
 
@@ -813,7 +821,7 @@ class ServerManager {
 
     Instance.ServerCommand(server_setup_commands);
 
-    this.context.uiManager.showWelcomeMessage();
+    // this.context.uiManager.showWelcomeMessage(); TODO: unhide
   }
 
   restart() {
