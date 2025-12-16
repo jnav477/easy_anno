@@ -2,6 +2,8 @@ import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
 // TODO: CustomError class
 
+const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
+
 class LineupCache {
   grenade_type = null;
   position = {
@@ -59,7 +61,6 @@ class PlayerPawnManager {
   }
 
   getPawnPosition(pawn) {
-    const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
     return {
       location: pawn.GetAbsOrigin(),
