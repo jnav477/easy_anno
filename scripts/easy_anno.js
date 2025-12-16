@@ -408,8 +408,10 @@ class HelpMenu {
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ]
   ];
+  table_printer;
   NUM_OF_COLUMNS = 3;
   MAX_COLUMN_WIDTH = 48;
+
 
   constructor(context) {
     this.context = context;
@@ -418,19 +420,41 @@ class HelpMenu {
     this.table_printer.from2DArray(this.help_table_2d_array);
   }
 
-  print() {
-    const note =
-      "\n" +
-      "=== easy_anno v1.0 help menu ===\n" +
-      "\n" +
-      "Note: Execute these commands by typing in game (NOT in the developer console), and\n" +
-      "make sure to INCLUDE the square brackets `[]` if you are trying to pass parameters to a command.";
+  printHeader() {
+    Instance.Msg("");
+    Instance.Msg("=== easy_anno v1.0 ===");
+    Instance.Msg("");
+  }
 
-    Instance.Msg(note);
+  printAnnotationFolderPath() {
+    this.printHeader();
 
+    const folder_path = "C:\Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
+    const message = `Default save location for annotation files: ${folder_path}`;
+
+    Instance.Msg(message);
+
+    this.context.scheduler.addTask(32, () => Instance.ServerCommand(`say ${message}`));
+  }
+
+  printHelp() {
+    this.printHeader();
+
+    // Print note
+    const note_lines =
+      [
+        "Note: Execute these commands by typing in game (NOT in the developer console), and," +
+        "make sure to INCLUDE the square brackets `[]` if you are trying to pass parameters to a command."
+      ];
+
+    for (line in note_lines)
+      Instance.Msg(line);
+
+    // Print help table
     const table_string = this.table_printer.toString();
+    const table_lines = table_string.split("\n");
 
-    for (const line of table_string.split("\n"))
+    for (const line of table_lines)
       Instance.Msg(line);
 
     this.context.uiManager.setNotificationMessage("Open your console for a detailed list of commands.");
@@ -656,7 +680,10 @@ class ChatCommandManager {
           return this.context.uiManager.toggleDebugMode();
 
         case "help":
-          return this.context.helpMenu.print();
+          return this.context.helpMenu.printHelp();
+
+        case "files":
+          return this.context.helpMenu.printAnnotationFolderPath();
 
         default:
           this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
@@ -700,7 +727,7 @@ class StorageManager {
     this.context.uiManager.setNotificationMessage("Auto-loaded annotations");
   }
 
-  // TODO: Map files will probably need to be prefixed eventually
+  // TODO: Annotation files need to be prefixed
   saveAnnotations() {
     const map_name = Instance.GetMapName();
     Instance.ServerCommand(`annotation_save ${map_name}`);
