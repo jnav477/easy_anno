@@ -397,7 +397,7 @@ Parameters:
   }
 
   print() {
-    const table_string = this.table_printer.getTableString();
+    const table_string = this.table_printer.toString();
 
     for (const line of table_string.split("\n"))
       Instance.Msg(line);
@@ -407,10 +407,8 @@ Parameters:
 }
 
 class TablePrinter {
-  cell_array;
   column_count;
   max_cell_width;
-  column_widths;
   table_string;
 
   constructor(column_count, max_cell_width) {
@@ -418,20 +416,32 @@ class TablePrinter {
     this.max_cell_width = max_cell_width;
   }
 
-  from2DArray(array) {
-    this.cell_array = array;
-    this.normalizeRows();
-    this.wrapCellContent();
-    this.buildColumnWidths();
-    this.buildTableString();
+  from2DArray(cell_array) {
+    const normalized = this.normalizeRows(cell_array);
+    const wrapped = this.wrapCellContent(normalized);
+    const column_widths = this.getColumnWidths(wrapped);
+    this.table_string = this.renderTableString(wrapped, column_widths);
   }
 
-  getTableString() {
+  toString() {
     return this.table_string;
   }
 
-  wrapCellContent() {
-    this.cell_array = this.cell_array.map(row =>
+  // Ensures every row has `column_count` amount of columns, truncating or padding with empty cells where necessary
+  normalizeRows(cell_array) {
+    return cell_array.map(oldRow => {
+
+      const newRow = oldRow.slice(0, this.column_count); // Truncate if too long
+
+      while (newRow.length < this.column_count)
+        newRow.push(""); // Right-pad with empty cells if too short
+
+      return newRow;
+    });
+  }
+
+  wrapCellContent(normalized_cell_array) {
+    return normalized_cell_array.map(row =>
       row.map(cell =>
         this.getCellLines(cell)
       )
@@ -501,10 +511,10 @@ class TablePrinter {
   }
 
   // Builds array such that nth element is character width of nth column after wrapping
-  buildColumnWidths() {
-    const col_widths = Array(this.column_count).fill(0);
+  getColumnWidths(wrapped_cell_array) {
+    const column_widths = Array(this.column_count).fill(0);
 
-    for (const row of this.cell_array) {
+    for (const row of wrapped_cell_array) {
       row.forEach((cell, column_index) => {
 
         let longest_line_length = 0;
@@ -514,32 +524,32 @@ class TablePrinter {
             longest_line_length = line.length;
         });
 
-        if (longest_line_length > col_widths[column_index])
-          col_widths[column_index] = longest_line_length;
+        if (longest_line_length > column_widths[column_index])
+          column_widths[column_index] = longest_line_length;
       });
     }
 
-    this.column_widths = col_widths;
+    return column_widths;
   }
 
-  buildTableString() {
-    const horizontal_divider = this.buildHorizontalDivider();
+  renderTableString(cell_array, column_widths) {
+    const horizontal_divider = this.buildHorizontalDivider(column_widths);
 
     let output = "";
 
     // Top edge
     output += horizontal_divider + "\n";
 
-    for (const row of this.cell_array) {
+    for (const row of cell_array) {
       const row_height = Math.max(...row.map(c => c.length));
 
       for (let row_line = 0; row_line < row_height; row_line++) {
-        // Start with left edge, then the cells tile
+
         output += "|";
 
         for (let column_index = 0; column_index < this.column_count; column_index++) {
           const line = row[column_index][row_line] ?? "";
-          output += " " + this.pad(line, this.column_widths[column_index]) + " |";
+          output += " " + this.pad(line, column_widths[column_index]) + " |";
         }
         output += "\n";
       }
@@ -548,25 +558,12 @@ class TablePrinter {
       output += horizontal_divider + "\n";
     }
 
-    this.table_string = output;
+    return output;
   }
 
-  buildHorizontalDivider() {
-    const dashes = this.column_widths.map(width => "-".repeat(width + 2));
+  buildHorizontalDivider(column_widths) {
+    const dashes = column_widths.map(width => "-".repeat(width + 2));
     return "+" + dashes.join("+") + "+";
-  }
-
-  // Ensures every row has `column_count` amount of columns, truncating or padding with empty cells where necessary
-  normalizeRows() {
-    this.cell_array = this.cell_array.map(oldRow => {
-
-      const newRow = oldRow.slice(0, this.column_count); // Truncate
-
-      while (newRow.length < this.column_count)
-        newRow.push(""); // Right-pad with empty cells
-
-      return newRow;
-    });
   }
 
   pad(text, width) {
