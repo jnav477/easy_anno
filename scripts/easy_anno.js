@@ -191,7 +191,6 @@ class AnnotationJob {
     Instance.Msg(`annotation_command = ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
-    // TODO: Created annotation for moving/stationary molotov throw
     this.context.uiManager.setNotificationMessage(`Created annotation for ${this.mode} ${this.grenade_type} throw`);
   }
 
@@ -209,7 +208,6 @@ const Color = {
   WHITE: { r: 255, g: 255, b: 255 },
 };
 
-// TODO: Take window size into account
 class UIManager {
   debug_mode = false;
   notification_message = "";
@@ -255,7 +253,6 @@ class UIManager {
       this.drawDebugMessages();
   }
 
-  // TODO: Magic numbers
   drawStandardMessages() {
     Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
     Instance.DebugScreenText(this.notification_message, 10, 110, 0.01, Color.WHITE);
@@ -821,7 +818,7 @@ class ServerManager {
 
     Instance.ServerCommand(server_setup_commands);
 
-    // this.context.uiManager.showWelcomeMessage(); TODO: unhide
+    this.context.uiManager.showWelcomeMessage();
   }
 
   restart() {
@@ -940,7 +937,6 @@ context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
 context.easyAnno = new EasyAnno(context);
 
-// TODO: Try OnPlayerActivate
 Instance.OnActivate(() => {
   context.serverManager.setupServer();
   context.storageManager.autoloadAnnotations();
