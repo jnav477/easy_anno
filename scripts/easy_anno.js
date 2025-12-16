@@ -209,13 +209,12 @@ const Color = {
   WHITE: { r: 255, g: 255, b: 255 },
 };
 
-// TODO: Ordered notification queue, render using loop
-// TODO: Fade effect
 // TODO: Take window size into account
 class UIManager {
   debug_mode = false;
   notification_message = "";
   error_message = "";
+  detailed_error_message = "";
 
   constructor(context) {
     this.context = context;
@@ -223,15 +222,30 @@ class UIManager {
 
   setNotificationMessage(message) {
     this.notification_message = message;
+    this.error_message = "";
   }
 
   setErrorMessage(message) {
     this.error_message = message;
   }
 
+  setDetailedErrorMessage(message) {
+    this.detailed_error_message = message;
+  }
+
   toggleDebugMode() {
     this.debug_mode = !this.debug_mode;
     this.setNotificationMessage(`Debug values ${this.debug_mode ? "displayed" : "hidden"}`);
+  }
+
+  showWelcomeMessage() {
+    const welcome_message =
+      "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
+      "Type 'help' in chat for a list of available commands.\n" +
+      "Type 'demo' in chat for a link to the easy_anno demonstration video on YouTube.";
+    ;
+
+    this.setNotificationMessage(welcome_message);
   }
 
   draw() {
@@ -244,8 +258,8 @@ class UIManager {
   // TODO: Magic numbers
   drawStandardMessages() {
     Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
-    Instance.DebugScreenText(this.notification_message, 10, 100, 0.01, Color.WHITE);
-    Instance.DebugScreenText(this.error_message, 10, 110, 0.01, Color.RED);
+    Instance.DebugScreenText(this.notification_message, 10, 110, 0.01, Color.WHITE);
+    Instance.DebugScreenText(this.error_message, 10, 120, 0.01, Color.RED);
     this.showUnsavedChangesNotice();
   }
 
@@ -253,6 +267,7 @@ class UIManager {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
     this.showIsCrouching();
+    this.showDetailedErrorMessage();
   }
 
   showUnsavedChangesNotice() {
@@ -302,6 +317,13 @@ class UIManager {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     Instance.DebugScreenText(message, 10, 80, 0.01, Color.WHITE);
+  }
+
+  showDetailedErrorMessage() {
+    if (this.detailed_error_message) {
+      const message = `Detailed error message:${this.detailed_error_message}`;
+      Instance.DebugScreenText(message, 10, 90, 0.01, Color.RED);
+    }
   }
 }
 
@@ -628,11 +650,10 @@ class ChatCommandManager {
           return this.context.helpMenu.print();
 
         default:
-          throw new Error("Command not recognized.");
-
+          this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
       }
     } catch (error) {
-      this.displayChatCommandError(error.message);
+      this.context.uiManager.setErrorMessage(error.message);
     }
   }
 
@@ -731,6 +752,8 @@ class ServerManager {
     `;
 
     Instance.ServerCommand(server_setup_commands);
+
+    this.context.uiManager.showWelcomeMessage();
   }
 
   restart() {
@@ -770,7 +793,7 @@ class EasyAnno {
 
   createStationaryAnnotation(label) {
     if (this.context.lineupCache.isEmpty()) {
-      this.context.uiManager.setErrorMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
+      this.context.uiManager.setErrorMessage("You haven't thrown any grenades yet.\nThrow a grenade first, then use `add` or `addm` to annotate it.");
       return;
     }
 
