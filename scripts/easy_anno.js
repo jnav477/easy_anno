@@ -484,12 +484,12 @@ class TablePrinter {
 
         // Verified that word is less than `max_cell_width`
         const is_first_word_of_line = (!line);
-        const adding_word_would_exceed_max_cell_width = (line + " " + word).length > this.max_cell_width;
+        const word_fits_on_line = (line + " " + word).length <= this.max_cell_width;
 
         if (is_first_word_of_line)
           line = word;
 
-        else if (!adding_word_would_exceed_max_cell_width)
+        else if (word_fits_on_line)
           line += " " + word;
 
         else {
