@@ -432,9 +432,9 @@ class HelpMenu {
     const folder_path = "C:\Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
     const message = `Default save location for annotation files: ${folder_path}`;
 
+    // Print in console and in-game chat
     Instance.Msg(message);
-
-    this.context.scheduler.addTask(32, () => Instance.ServerCommand(`say ${message}`));
+    this.context.chatManager.sendChatMessage(message);
   }
 
   printHelp() {
@@ -639,12 +639,35 @@ class TablePrinter {
   }
 }
 
-class ChatCommandManager {
+class ChatManager {
+  // Chat messages with this prefix will be ignored by command parser
+  ignore_prefix = "[easy_anno]";
+
   constructor(context) {
     this.context = context;
   }
 
+  // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
+  sendChatMessage(message) {
+    const copy_tip = "(Tip) To copy text from chat: Left-click & drag to highlight, then right-click and select 'Copy highlighted text'.";
+
+    this.context.scheduler.addTask(16,
+      () => Instance.ServerCommand(`say "${this.ignore_prefix} ${copy_tip}"`)
+    );
+
+    this.context.scheduler.addTask(48,
+      () => Instance.ServerCommand(`say "${this.ignore_prefix} ${message}"`)
+    );
+  }
+
   handlePlayerChat({ text }) {
+    if (text.startsWith(this.ignore_prefix))
+      return;
+
+    this.handleChatCommand(text);
+  }
+
+  handleChatCommand(text) {
     const { cmd, args } = this.parseCommand(text);
 
     try {
@@ -724,6 +747,7 @@ class StorageManager {
     context.easyAnno.loadAnnotations();
     context.easyAnno.saveAnnotations();
 
+    Instance.Msg(`Auto-loaded annotations`);
     this.context.uiManager.setNotificationMessage("Auto-loaded annotations");
   }
 
@@ -890,7 +914,7 @@ class EasyAnnoContext {
   scheduler;
   uiManager;
   helpMenu;
-  chatCommandManager;
+  chatManager;
   storageManager;
   serverManager;
   easyAnno;
@@ -903,7 +927,7 @@ context.playerPawnManager = new PlayerPawnManager(context);
 context.scheduler = new Scheduler(context);
 context.uiManager = new UIManager(context);
 context.helpMenu = new HelpMenu(context);
-context.chatCommandManager = new ChatCommandManager(context);
+context.chatManager = new ChatManager(context);
 context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
 context.easyAnno = new EasyAnno(context);
@@ -919,7 +943,7 @@ Instance.OnGrenadeThrow(
 );
 
 Instance.OnPlayerChat(
-  (e) => context.chatCommandManager.handlePlayerChat(e)
+  (e) => context.chatManager.handlePlayerChat(e)
 );
 
 // Main loop
