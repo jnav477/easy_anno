@@ -351,8 +351,8 @@ class HelpMenu {
 
       Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
 
-Parameters:
-- label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+      Parameters:
+      - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
     ],
     [
       "addm [<label>]",
@@ -360,7 +360,7 @@ Parameters:
       `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first perform the grenade throw. Then, go back to the original lineup position, stand still, and execute the addm command.
 
       Parameters:
-- label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+      - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
     ],
     [
       "addspot",
@@ -391,7 +391,7 @@ Parameters:
       "append [ancient_nades]",
       `Adds all annotations from the specified annotation file without deleting existing ones.
 
-      Note: Remember to use save after appending. Appended annotations are not automatically saved.`
+      Note: Remember to save after appending. Appended annotations are not automatically saved.`
     ],
     [
       "reload",
@@ -419,6 +419,15 @@ Parameters:
   }
 
   print() {
+    const note =
+      "\n" +
+      "=== easy_anno v1.0 help menu ===\n" +
+      "\n" +
+      "Note: Execute these commands by typing in game (NOT in the developer console), and\n" +
+      "make sure to INCLUDE the square brackets `[]` if you are trying to pass parameters to a command.";
+
+    Instance.Msg(note);
+
     const table_string = this.table_printer.toString();
 
     for (const line of table_string.split("\n"))
