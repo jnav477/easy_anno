@@ -537,37 +537,42 @@ class TablePrinter {
   }
 
   renderTableString(cell_array, column_widths) {
-    const horizontal_divider = this.buildHorizontalDivider(column_widths);
+    const horizontal_divider = this.getHorizontalDivider(column_widths);
 
     let output = "";
 
-    // Top edge
+    // Very top edge of table
     output += horizontal_divider + "\n";
 
     for (const row of cell_array) {
-      const row_height = Math.max(...row.map(c => c.length));
+      const row_height = this.getRowHeight(row);
 
       for (let row_line = 0; row_line < row_height; row_line++) {
 
-        output += "|";
+        output += "|"; // Very left edge of table
 
         for (let column_index = 0; column_index < this.column_count; column_index++) {
-          const line = row[column_index][row_line] ?? "";
-          output += " " + this.pad(line, column_widths[column_index]) + " |";
+          const cell_line = row[column_index][row_line] ?? "";
+          output += " " + this.pad(cell_line, column_widths[column_index]) + " |"; // Adds right edge of each column
         }
+
         output += "\n";
       }
 
-      // Bottom edge
+      // Bottom edge of each row
       output += horizontal_divider + "\n";
     }
 
     return output;
   }
 
-  buildHorizontalDivider(column_widths) {
+  getHorizontalDivider(column_widths) {
     const dashes = column_widths.map(width => "-".repeat(width + 2));
     return "+" + dashes.join("+") + "+";
+  }
+
+  getRowHeight(row) {
+    return Math.max(...row.map(c => c.length));
   }
 
   pad(text, width) {
