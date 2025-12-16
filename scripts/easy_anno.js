@@ -76,7 +76,10 @@ class PlayerPawnManager {
   }
 
   setLocation({ x, y, z }) {
-    const setpos_command = `setpos_exact ${x} ${y} ${z}`;
+    // Go up a few units to prevent player from clipping into the ground
+    z += 8;
+
+    const setpos_command = `setpos ${x} ${y} ${z}`;
     Instance.Msg(`setpos command: ${setpos_command}`);
     Instance.ServerCommand(setpos_command);
   }
@@ -210,7 +213,7 @@ const Color = {
 };
 
 class UIManager {
-  debug_mode = false;
+  debug_mode = true;
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
@@ -266,6 +269,15 @@ class UIManager {
     this.showLastThrowPosition();
     this.showIsCrouching();
     this.showDetailedErrorMessage();
+    this.showSpawnerButtonLocation();
+  }
+
+  showSpawnerButtonLocation() {
+    var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
+    Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 140, 0.01, Color.WHITE);
+
+    var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
+    Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 160, 0.01, Color.WHITE);
   }
 
   showUnsavedChangesNotice() {
@@ -826,6 +838,92 @@ class ServerManager {
     this.setupServer();
   }
 }
+
+class SpawnerManager {
+  // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
+
+  spawners;
+
+  spawnpoints = {
+    test_map: {
+      ct_1: { x: -34.819397, y: -418.104858, z: 64.031250 },
+      t_1: { x: 246.540939, y: -470.340454, z: 64.031250 },
+    },
+    de_nuke: {
+      ct_1: { x: 0, y: 0, z: 0 },
+      ct_2: { x: 2, y: 2, z: 2 },
+    },
+  };
+
+  constructor(context) {
+    this.context = context;
+  }
+
+  moveAllSpawnersToSpawns() {
+    this.spawners = this.getAllSpawners();
+
+    for (const spawn_id of Object.keys(this.spawners)) {
+      this.moveSpawnerToSpawn(spawn_id);
+    }
+  }
+
+  // TODO: Change to getEnoughSpawners based on how many spawnpoints there are (e.g. de_dust2 CT side only has 5)
+  // TODO: Name the spawners IN-SCRIPT instead of in Hammer
+  getAllSpawners() {
+    const ct_spawners = this.getSpawnersByTeam("ct");
+    const t_spawners = this.getSpawnersByTeam("t");
+    return { ...ct_spawners, ...t_spawners };
+  }
+
+  getSpawnersByTeam(team) {
+    const spawners = {};
+    let i = 1;
+    while (true) {
+      const spawner_button = Instance.FindEntityByName(`spawner_button_${team}_${i}`);
+
+      if (spawner_button)
+        spawners[`${team}_${i}`] = spawner_button;
+
+      else
+        break;
+
+      i++;
+    }
+
+    return spawners;
+  }
+
+  moveSpawnerToSpawn(spawn_id) {
+    const spawner = this.spawners[spawn_id];
+    const spawnpoint = this.getSpawnpoint(spawn_id);
+
+    spawner.Teleport({
+      position: spawnpoint,
+      velocity: ZERO_VELOCITY_VECTOR,
+    });
+
+    Instance.Msg(`Spawner ${spawn_id} goes to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+  }
+
+  handleSpawnerTriggered({ caller }) {
+    const spawn_id = this.getSpawnId(caller);
+    const spawnpoint = this.getSpawnpoint(spawn_id);
+    Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
+
+    this.context.playerPawnManager.setLocation(spawnpoint);
+  }
+
+  getSpawnId(spawner_button_entity) {
+    return spawner_button_entity.GetEntityName().replace("spawner_button_", "");
+  }
+
+  getSpawnpoint(spawn_id) {
+    const map = Instance.GetMapName();
+
+    return this.spawnpoints[map][spawn_id];
+  }
+}
+
 class EasyAnno {
   constructor(context) {
     this.context = context;
@@ -923,6 +1021,7 @@ class EasyAnnoContext {
   chatManager;
   storageManager;
   serverManager;
+  spawnerManager;
   easyAnno;
 }
 
@@ -936,12 +1035,8 @@ context.helpMenu = new HelpMenu(context);
 context.chatManager = new ChatManager(context);
 context.storageManager = new StorageManager(context);
 context.serverManager = new ServerManager(context);
+context.spawnerManager = new SpawnerManager(context);
 context.easyAnno = new EasyAnno(context);
-
-Instance.OnActivate(() => {
-  context.serverManager.setupServer();
-  context.storageManager.autoloadAnnotations();
-});
 
 Instance.OnGrenadeThrow(
   ({ projectile }) => context.lineupCache.setFromGrenadeProjectile(projectile)
@@ -950,6 +1045,26 @@ Instance.OnGrenadeThrow(
 Instance.OnPlayerChat(
   (e) => context.chatManager.handlePlayerChat(e)
 );
+
+Instance.OnScriptInput("spawner_triggered",
+  (e) => context.spawnerManager.handleSpawnerTriggered(e)
+);
+
+// Initial setup
+// TODO: Force team
+Instance.OnActivate(() => {
+  context.serverManager.setupServer();
+});
+
+Instance.OnRoundStart(() => {
+  // Note: Putting these actions here instead of OnActivate prevents bugs:
+  // - Annotation bullseye, spot, and standing circle not loading
+  // - Spawners don't move to positions (probably because entities don't exist yet at time of OnActivate)
+  if (Instance.GetRoundsPlayed() === 0) {
+    context.storageManager.autoloadAnnotations();
+    context.spawnerManager.moveAllSpawnersToSpawns();
+  }
+});
 
 // Main loop
 // TODO: Split EasyAnno into AnnotationManager and Facade
