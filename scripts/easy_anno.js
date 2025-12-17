@@ -1,6 +1,5 @@
 import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
-// TODO: CustomError class
 
 const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
@@ -331,8 +330,9 @@ class UIManager {
 
       var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
       Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 110, 0.01, Color.WHITE);
+
     } catch {
-      // TODO: Print "spawner not found yet"
+      Instance.Msg("spawner_button_t_1/spawner_model_t_1 not found");
     }
   }
 
@@ -841,6 +841,8 @@ class ServerManager {
       sv_disable_radar 1;
       mp_limitteams 0;
       mp_autoteambalance 0;
+      mp_match_end_changelevel 0;
+      mp_ignore_round_win_conditions 1;
       mp_roundtime 60;
       mp_roundtime_defuse 60;
       mp_maxmoney 60000;
@@ -848,7 +850,7 @@ class ServerManager {
       mp_freezetime 0;
       mp_buytime 9999;
       mp_buy_anywhere 1;
-      sv_infinite_ammo 1;
+      sv_infinite_ammo 2;
       ammo_grenade_limit_total 5;
       cl_versus_intro 0;
       mp_team_intro_time 0;
@@ -861,6 +863,7 @@ class ServerManager {
       buddha_reset_hp 100;
       sv_regeneration_force_on 1;
       sv_allow_annotations 1;
+      annotation_auto_load 0;
       mp_restartgame 1;
       mp_warmup_end;
     `;
@@ -1154,7 +1157,6 @@ class SpawnerManager {
     const spawner_button = spawner.getButton();
 
     // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
-    // TODO: Might make more logical sense for model and button to be siblings of a common parent entity
     spawner_button.Teleport({
       position: spawnpoint,
       velocity: ZERO_VELOCITY_VECTOR,
@@ -1318,7 +1320,6 @@ Instance.OnScriptInput("spawner_triggered",
 );
 
 // Initial setup
-// TODO: Force team
 Instance.OnActivate(() => {
   context.serverManager.setupServer();
 });
@@ -1335,7 +1336,6 @@ Instance.OnRoundStart(() => {
 });
 
 // Main loop
-// TODO: Split EasyAnno into AnnotationManager and Facade
 Instance.SetThink(() => {
   context.scheduler.tick();
   context.uiManager.draw();
