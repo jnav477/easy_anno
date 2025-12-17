@@ -273,11 +273,15 @@ class UIManager {
   }
 
   showSpawnerButtonLocation() {
-    var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
-    Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 140, 0.01, Color.WHITE);
+    try {
+      var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
+      Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 140, 0.01, Color.WHITE);
 
-    var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
-    Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 160, 0.01, Color.WHITE);
+      var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
+      Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 160, 0.01, Color.WHITE);
+    } catch {
+      // TODO: Print "spawner not found yet"
+    }
   }
 
   showUnsavedChangesNotice() {
@@ -710,6 +714,7 @@ class ChatManager {
           return this.context.storageManager.loadAnnotations();
 
         case "debug":
+          Instance.ServerCommand("map_showspawnpoints"); // TODO: Remove this line
           return this.context.uiManager.toggleDebugMode();
 
         case "help":
@@ -722,7 +727,7 @@ class ChatManager {
           this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
       }
     } catch (error) {
-      this.context.uiManager.setErrorMessage(error.message);
+      this.context.uiManager.setDetailedErrorMessage(error.message);
     }
   }
 
@@ -842,16 +847,36 @@ class ServerManager {
 class SpawnerManager {
   // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
 
-  spawners;
-
   spawnpoints = {
     test_map: {
       ct_1: { x: -34.819397, y: -418.104858, z: 64.031250 },
       t_1: { x: 246.540939, y: -470.340454, z: 64.031250 },
     },
     de_nuke: {
-      ct_1: { x: 0, y: 0, z: 0 },
-      ct_2: { x: 2, y: 2, z: 2 },
+      ct_1: { x: 2552.000000, y: -424.000000, z: -287.968750 },
+      t_1: { x: -1808.000000, y: -1089.000000, z: -351.968750 },
+    },
+    de_dust2: {
+      ct_1: { x: 351.392120, y: 2352.942383, z: -120.474915 },
+      ct_2: { x: 334.368744, y: 2433.733643, z: -120.362549 },
+      ct_3: { x: 258.159393, y: 2480.553711, z: -121.076660 },
+      ct_4: { x: 182.249908, y: 2439.011719, z: -120.968750 },
+      ct_5: { x: 160.122742, y: 2369.676270, z: -119.918701 },
+      t_1: { x: -332.000000, y: -754.000000, z: 78.877106 },
+      t_2: { x: -367.000000, y: -808.000000, z: 83.744965 },
+      t_3: { x: -428.000000, y: -843.000000, z: 156.245865 },
+      t_4: { x: -493.000000, y: -808.000000, z: 108.600000 },
+      t_5: { x: -533.000000, y: -754.000000, z: 113.848976 },
+      t_6: { x: -657.271362, y: -755.879639, z: 116.708206 },
+      t_7: { x: -696.844604, y: -806.623718, z: 116.708206 },
+      t_8: { x: -760.662964, y: -836.174011, z: 117.071777 },
+      t_9: { x: -822.365173, y: -795.642090, z: 117.264000 },
+      t_10: { x: -857.506531, y: -738.361328, z: 122.089119 },
+      t_11: { x: -980.764830, y: -754.000000, z: 150.709000 },
+      t_12: { x: -1015.000000, y: -808.000000, z: 116.082619 },
+      t_13: { x: -1076.000000, y: -843.000000, z: 116.789467 },
+      t_14: { x: -1141.000000, y: -808.000000, z: 116.685989 },
+      t_15: { x: -1181.000000, y: -754.000000, z: 120.181252 },
     },
   };
 
@@ -860,41 +885,79 @@ class SpawnerManager {
   }
 
   moveAllSpawnersToSpawns() {
-    this.spawners = this.getAllSpawners();
+    // Note: I refer to `spawner_button`s as simply `spawners` because they are the parent of the `spawner_model`. 
+    const spawners = this.getEnoughSpawners();
 
-    for (const spawn_id of Object.keys(this.spawners)) {
-      this.moveSpawnerToSpawn(spawn_id);
+    for (const spawn_id in spawners) {
+      const spawner = spawners[spawn_id];
+      Instance.Msg(`spawn_id is ${spawn_id}`);
+      Instance.Msg(`spawner is ${spawner}`);
+      Instance.Msg(`spawner is ${spawner}`);
+      this.moveSpawnerToSpawn(spawner);
     }
   }
 
   // TODO: Change to getEnoughSpawners based on how many spawnpoints there are (e.g. de_dust2 CT side only has 5)
   // TODO: Name the spawners IN-SCRIPT instead of in Hammer
-  getAllSpawners() {
-    const ct_spawners = this.getSpawnersByTeam("ct");
-    const t_spawners = this.getSpawnersByTeam("t");
-    return { ...ct_spawners, ...t_spawners };
-  }
-
-  getSpawnersByTeam(team) {
+  getEnoughSpawners() {
     const spawners = {};
-    let i = 1;
-    while (true) {
-      const spawner_button = Instance.FindEntityByName(`spawner_button_${team}_${i}`);
+    const map = Instance.GetMapName();
 
-      if (spawner_button)
-        spawners[`${team}_${i}`] = spawner_button;
+    const spawners_needed = Object.keys(this.spawnpoints[map]);
 
-      else
-        break;
-
-      i++;
+    for (const spawn_id of spawners_needed) {
+      const spawner = this.getSpawner(spawn_id);
+      spawners[spawn_id] = spawner;
     }
 
     return spawners;
   }
 
-  moveSpawnerToSpawn(spawn_id) {
-    const spawner = this.spawners[spawn_id];
+  getSpawner(spawn_id) {
+    const { team, number } = this.getTeamAndNumber(spawn_id);
+    const unnumbered_spawner_model = this.getUnnumberedSpawnerModel(team);
+
+    const {
+      spawner_model,
+      spawner_button,
+    } = this.numberSpawnerModelAndButton(unnumbered_spawner_model, number);
+
+    return spawner_button;
+  }
+
+  getTeamAndNumber(spawn_id) {
+    const [team, number] = spawn_id.split('_');
+    return { team, number };
+  }
+
+  // TODO: Switch model to parent and button to child
+
+  getUnnumberedSpawnerModel(team) {
+    const model = Instance.FindEntityByName(`spawner_model_${team}`);
+
+    if (!model) // TODO: Throw error if not found
+      return Instance.Msg(`Unnumbered spawner_model_${team} not found.`);
+
+    return model;
+  }
+
+  numberSpawnerModelAndButton(spawner_model, number) {
+    const spawner_button = spawner_model.GetParent();
+
+    // Number spawner button (model's parent)
+    const spawner_button_name = spawner_button.GetEntityName();
+    spawner_button.SetEntityName(`${spawner_button_name}_${number}`);
+
+    // Number spawner model
+    const spawner_model_name = spawner_model.GetEntityName();
+    spawner_model.SetEntityName(`${spawner_model_name}_${number}`);
+    spawner_model.SetParent(spawner_button); // Re-assign button to parent after name change
+
+    return { spawner_model, spawner_button };
+  }
+
+  moveSpawnerToSpawn(spawner) {
+    const spawn_id = this.getSpawnId(spawner);
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
     spawner.Teleport({
@@ -902,15 +965,7 @@ class SpawnerManager {
       velocity: ZERO_VELOCITY_VECTOR,
     });
 
-    Instance.Msg(`Spawner ${spawn_id} goes to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
-  }
-
-  handleSpawnerTriggered({ caller }) {
-    const spawn_id = this.getSpawnId(caller);
-    const spawnpoint = this.getSpawnpoint(spawn_id);
-    Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
-
-    this.context.playerPawnManager.setLocation(spawnpoint);
+    Instance.Msg(`spawnpoint: ${spawnpoint}`);
   }
 
   getSpawnId(spawner_button_entity) {
@@ -921,6 +976,14 @@ class SpawnerManager {
     const map = Instance.GetMapName();
 
     return this.spawnpoints[map][spawn_id];
+  }
+
+  handleSpawnerTriggered({ caller }) {
+    const spawn_id = this.getSpawnId(caller);
+    const spawnpoint = this.getSpawnpoint(spawn_id);
+    Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
+
+    this.context.playerPawnManager.setLocation(spawnpoint);
   }
 }
 
@@ -970,6 +1033,7 @@ class EasyAnno {
     const position = this.context.lineupCache.position;
     const grenade_type = this.context.lineupCache.grenade_type;
 
+    // TODO: Bind freeze to teleport
     playerPawnManager.teleport(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
     playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
