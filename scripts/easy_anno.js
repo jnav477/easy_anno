@@ -893,7 +893,6 @@ class SpawnerManager {
   // TODO: Hide spawns method
   // TODO: Add notification messages to everything
   spawners;
-  spawners_visible = true;
 
   spawnpoints = {
     test_map: {
@@ -1071,36 +1070,21 @@ class SpawnerManager {
   }
 
   hideAllSpawners() {
-    Instance.Msg(`Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
-    if (!this.spawners_visible)
-      return;
-
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
       const spawner_model = spawner.getModel();
       spawner_model.Unglow();
-      Instance.Msg(`Unglow ${spawn_id}`);
     }
-
-    this.spawners_visible = false;
   }
 
   showAllSpawners() {
-    Instance.Msg(`Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
-    if (this.spawners_visible)
-      return;
-
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
       const spawner_model = spawner.getModel();
 
       const glow_color = this.getGlowColor(spawn_id);
-
       spawner_model.Glow(glow_color);
-      Instance.Msg(`Glow ${spawn_id}`);
     }
-
-    this.spawners_visible = true;
   }
 
   getGlowColor(spawn_id) {
@@ -1120,6 +1104,8 @@ class SpawnerManager {
       const spawner = this.spawners[spawn_id];
       this.moveSpawnerToSpawnpoint(spawner);
     }
+
+    this.showAllSpawners();
   }
 
   getEnoughSpawners() {
