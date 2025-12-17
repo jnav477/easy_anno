@@ -192,7 +192,7 @@ class AnnotationJob {
 
   run() {
     const annotation_command = this.getAnnotationCommand();
-    Instance.Msg(`annotation_command = ${annotation_command}`);
+    Instance.Msg(`annotation_command: ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
     this.context.uiManager.setNotificationMessage(`Created annotation for ${this.mode} ${this.grenade_type} throw`);
@@ -215,7 +215,7 @@ const Color = {
 };
 
 class UIManager {
-  debug_mode = true;
+  debug_mode = true; // TODO: false
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
@@ -261,36 +261,9 @@ class UIManager {
 
   drawStandardMessages() {
     Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
-    Instance.DebugScreenText(this.notification_message, 10, 110, 0.01, Color.WHITE);
-    Instance.DebugScreenText(this.error_message, 10, 120, 0.01, Color.RED);
+    Instance.DebugScreenText(this.notification_message, 10, 140, 0.01, Color.WHITE);
+    Instance.DebugScreenText(this.error_message, 10, 160, 0.01, Color.RED);
     this.showUnsavedChangesNotice();
-  }
-
-  drawDebugMessages() {
-    this.showLastThrownGrenade();
-    this.showLastThrowPosition();
-    this.showIsCrouching();
-    this.showDetailedErrorMessage();
-    this.showSpawnerButtonLocation();
-    this.showSpawnerCount();
-  }
-
-  showSpawnerCount() {
-    const spawners = this.context.spawnerManager.spawners;
-    const count = Object.keys(spawners ?? {}).length;
-    Instance.DebugScreenText(`spawner count: ${count}`, 10, 180, 0.01, Color.WHITE);
-  }
-
-  showSpawnerButtonLocation() {
-    try {
-      var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
-      Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 140, 0.01, Color.WHITE);
-
-      var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
-      Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 160, 0.01, Color.WHITE);
-    } catch {
-      // TODO: Print "spawner not found yet"
-    }
   }
 
   showUnsavedChangesNotice() {
@@ -306,6 +279,15 @@ class UIManager {
     }
 
     Instance.DebugScreenText(message, 10, 30, 0.01, color);
+  }
+
+  drawDebugMessages() {
+    this.showLastThrownGrenade();
+    this.showLastThrowPosition();
+    this.showIsCrouching();
+    this.showDetailedErrorMessage();
+    this.showSpawnerLocation();
+    this.showSpawnerCount();
   }
 
   showLastThrownGrenade() {
@@ -342,10 +324,28 @@ class UIManager {
     Instance.DebugScreenText(message, 10, 80, 0.01, Color.WHITE);
   }
 
+  showSpawnerLocation() {
+    try {
+      var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
+      Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 100, 0.01, Color.WHITE);
+
+      var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
+      Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 110, 0.01, Color.WHITE);
+    } catch {
+      // TODO: Print "spawner not found yet"
+    }
+  }
+
+  showSpawnerCount() {
+    const spawners = this.context.spawnerManager.spawners;
+    const count = Object.keys(spawners ?? {}).length;
+    Instance.DebugScreenText(`spawner count: ${count}`, 10, 120, 0.01, Color.WHITE);
+  }
+
   showDetailedErrorMessage() {
     if (this.detailed_error_message) {
       const message = `Detailed error message:${this.detailed_error_message}`;
-      Instance.DebugScreenText(message, 10, 90, 0.01, Color.RED);
+      Instance.DebugScreenText(message, 10, 170, 0.01, Color.RED);
     }
   }
 }
@@ -417,16 +417,6 @@ class HelpMenu {
       Note: Remember to save after appending. Appended annotations are not automatically saved.`
     ],
     [
-      "hidespawns",
-      "hidespawns",
-      "Hide spawnpoint teleporters."
-    ],
-    [
-      "showspawns",
-      "hidespawns",
-      "Reveal spawnpoint teleporters."
-    ],
-    [
       "reload",
       "reload",
       `Reloads annotations from save file, discarding all unsaved annotations.
@@ -434,9 +424,24 @@ class HelpMenu {
       WARNING: Any annotations that have not been saved will be permanently lost.`
     ],
     [
+      "hidespawns",
+      "hidespawns",
+      "Hides spawnpoint teleporters."
+    ],
+    [
+      "showspawns",
+      "hidespawns",
+      "Reveals spawnpoint teleporters."
+    ],
+    [
+      "restartmatch",
+      "restartmatch",
+      "Restarts match. May be useful for fixing certain bugs that occur.",
+    ],
+    [
       "files",
       "files",
-      `Prints the path to the folder where annotation files are saved by default.
+      `Prints the path to the Windows folder where annotation files are saved by default.
 
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ]
@@ -462,10 +467,8 @@ class HelpMenu {
   printAnnotationFolderPath() {
     this.printHeader();
 
-    // TODO: Replace backslashes
-    // TODO: Mention it's WIndows only
-    const folder_path = "C:\Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
-    const message = `Default save location for annotation files: ${folder_path}`;
+    const FOLDER_PATH = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
+    const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
 
     // Print in console and in-game chat
     Instance.Msg(message);
@@ -725,7 +728,7 @@ class ChatManager {
         case "undo":
           return this.context.easyAnno.undoLastAnnotation();
 
-        case "restartserver":
+        case "restartmatch":
           return this.context.serverManager.restart();
 
         case "save":
@@ -737,7 +740,7 @@ class ChatManager {
         case "reload":
           return this.context.storageManager.loadAnnotations();
 
-        // TODO: case "clearall":
+        case "clearall":
 
         case "debug":
           return this.context.uiManager.toggleDebugMode();
@@ -863,13 +866,11 @@ class ServerManager {
     `;
 
     Instance.ServerCommand(server_setup_commands);
-
-    this.context.uiManager.showWelcomeMessage();
   }
 
   restart() {
     this.setupServer();
-    this.context.spawnerManager.moveEnoughSpawnersToSpawns(); // Useful in dev environment to have a way to re-try teleporting spawners without reloading map
+    this.context.uiManager.setNotificationMessage("Restarting match...");
   }
 }
 
@@ -890,8 +891,6 @@ class Spawner {
 
 class SpawnerManager {
   // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
-  // TODO: Hide spawns method
-  // TODO: Add notification messages to everything
   spawners;
 
   spawnpoints = {
@@ -1075,6 +1074,8 @@ class SpawnerManager {
       const spawner_model = spawner.getModel();
       spawner_model.Unglow();
     }
+
+    this.context.uiManager.setNotificationMessage("Spawnpoint teleporters hidden");
   }
 
   showAllSpawners() {
@@ -1085,20 +1086,21 @@ class SpawnerManager {
       const glow_color = this.getGlowColor(spawn_id);
       spawner_model.Glow(glow_color);
     }
+
+    this.context.uiManager.setNotificationMessage("Spawnpoint teleporters revealed");
   }
 
   getGlowColor(spawn_id) {
     const [team, number] = spawn_id.split("_");
 
     if (team === "ct")
-      return Color.LIGHT_BLUE; // TODO: Set glow color in .VMAP to same blue (currently default)
+      return Color.LIGHT_BLUE;
     else
       return Color.ORANGE;
   }
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
-    Instance.Msg(`MESTS: Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
@@ -1124,7 +1126,6 @@ class SpawnerManager {
       }
     }
 
-    Instance.Msg(`GES: spawner count: ${Object.keys(spawners ?? {}).length}`);
     return spawners;
   }
 
@@ -1178,7 +1179,6 @@ class SpawnerManager {
   handleSpawnerTriggered({ caller }) {
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id);
-    Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
 
     this.context.playerPawnManager.setLocation(spawnpoint);
     this.context.playerPawnManager.freezeAllPawnsForTicks(64);
@@ -1231,7 +1231,6 @@ class EasyAnno {
     const position = this.context.lineupCache.position;
     const grenade_type = this.context.lineupCache.grenade_type;
 
-    // TODO: Bind freeze to teleport
     playerPawnManager.setLocationAndAngles(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
     playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
@@ -1270,6 +1269,12 @@ class EasyAnno {
 
     annotation_job.run();
 
+    this.context.storageManager.has_unsaved_changes = true;
+  }
+
+  clearAllAnnotations() {
+    Instance.ServerCommand("annotation_clear");
+    this.context.uiManager.setNotificationMessage("Cleared all annotations.");
     this.context.storageManager.has_unsaved_changes = true;
   }
 }
@@ -1325,6 +1330,7 @@ Instance.OnRoundStart(() => {
   if (Instance.GetRoundsPlayed() === 0) {
     context.storageManager.autoloadAnnotations();
     context.spawnerManager.moveEnoughSpawnersToSpawns();
+    context.uiManager.showWelcomeMessage();
   }
 });
 
