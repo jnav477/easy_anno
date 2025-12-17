@@ -70,7 +70,7 @@ class PlayerPawnManager {
     };
   };
 
-  teleport(position) {
+  setLocationAndAngles(position) {
     this.setLocation(position.location);
     this.setLookAngle(position.angles);
   }
@@ -1181,6 +1181,7 @@ class SpawnerManager {
     Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
 
     this.context.playerPawnManager.setLocation(spawnpoint);
+    this.context.playerPawnManager.freezeAllPawnsForTicks(64);
   }
 }
 
@@ -1231,7 +1232,7 @@ class EasyAnno {
     const grenade_type = this.context.lineupCache.grenade_type;
 
     // TODO: Bind freeze to teleport
-    playerPawnManager.teleport(position);
+    playerPawnManager.setLocationAndAngles(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
     playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
 
