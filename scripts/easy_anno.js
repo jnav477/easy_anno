@@ -688,6 +688,9 @@ class ChatManager {
 
     try {
       switch (cmd) {
+        case "help":
+          return this.context.helpMenu.printHelp();
+
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
 
@@ -715,11 +718,16 @@ class ChatManager {
         case "reload":
           return this.context.storageManager.loadAnnotations();
 
+        // TODO: case "clearall":
+
         case "debug":
           return this.context.uiManager.toggleDebugMode();
 
-        case "help":
-          return this.context.helpMenu.printHelp();
+        case "hidespawns":
+          return this.context.spawnerManager.hideAllSpawners();
+
+        case "showspawns":
+          return this.context.spawnerManager.showAllSpawners();
 
         case "files":
           return this.context.helpMenu.printAnnotationFolderPath();
@@ -842,12 +850,30 @@ class ServerManager {
 
   restart() {
     this.setupServer();
+    this.context.spawnerManager.moveEnoughSpawnersToSpawns(); // Useful in dev environment to have a way to re-try teleporting spawners without reloading map
+  }
+}
+
+class Spawner {
+  constructor(button, model) {
+    this.button = button;
+    this.model = model;
+  }
+
+  getButton() {
+    return this.button;
+  }
+
+  getModel() {
+    return this.model;
   }
 }
 
 class SpawnerManager {
   // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
   // TODO: Hide spawns method
+  spawners;
+  spawners_visible = true;
 
   spawnpoints = {
     test_map: {
@@ -1024,22 +1050,39 @@ class SpawnerManager {
     this.context = context;
   }
 
+  hideAllSpawners() {
+    if (!this.spawners_visible)
+      return;
 
+    for (const spawn_id in this.spawners) {
+      const spawner = this.spawners[spawn_id];
+      spawner.Unglow();
+    }
+
+    this.spawners_visible = false;
+  }
+
+  showAllSpawners() {
+    if (this.spawners_visible)
+      return;
+
+    for (const spawn_id in this.spawners) {
+      const spawner = this.spawners[spawn_id];
+      spawner.Glow();
+    }
+
+    this.spawners_visible = true;
+  }
 
   moveEnoughSpawnersToSpawns() {
-    // Note: I refer to `spawner_button`s as simply `spawners` because they are the parent of the `spawner_model`. 
-    const spawners = this.getEnoughSpawners();
+    this.spawners = this.getEnoughSpawners();
 
-    for (const spawn_id in spawners) {
-      const spawner = spawners[spawn_id];
-      Instance.Msg(`spawn_id is ${spawn_id}`);
-      Instance.Msg(`spawner is ${spawner}`);
+    for (const spawn_id in this.spawners) {
+      const spawner = this.spawners[spawn_id];
       this.moveSpawnerToSpawnpoint(spawner);
     }
   }
 
-  // TODO: Change to getEnoughSpawners based on how many spawnpoints there are (e.g. de_dust2 CT side only has 5)
-  // TODO: Name the spawners IN-SCRIPT instead of in Hammer
   getEnoughSpawners() {
     const spawners = {};
     const map = Instance.GetMapName();
@@ -1060,10 +1103,13 @@ class SpawnerManager {
   }
 
   getSpawner(spawn_id) {
-    const spawner = Instance.FindEntityByName(`spawner_button_${spawn_id}`);
+    const spawner_model = Instance.FindEntityByName(`spawner_model_${spawn_id}`);
+    const spawner_button = spawner_model.GetParent();
 
-    if (!spawner)
+    if (!spawner_model || !spawner_button)
       throw new Error("Ran out of spawners.");
+
+    const spawner = new Spawner(spawner_button, spawner_model);
 
     return spawner;
   }
@@ -1072,16 +1118,25 @@ class SpawnerManager {
     const spawn_id = this.getSpawnId(spawner);
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
-    spawner.Teleport({
+    this.teleportSpawner(spawner, spawnpoint);
+  }
+
+  teleportSpawner(spawner, spawnpoint) {
+    Instance.Msg(`Teleport spawner ${this.getSpawnId(spawner)} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+
+    const spawner_button = spawner.getButton();
+
+    // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
+    // TODO: Might make more logical sense for model and button to be siblings of a common parent entity
+    spawner_button.Teleport({
       position: spawnpoint,
       velocity: ZERO_VELOCITY_VECTOR,
     });
-
-    Instance.Msg(`spawnpoint: ${spawnpoint}`);
   }
 
-  getSpawnId(spawner_button_entity) {
-    return spawner_button_entity.GetEntityName().replace("spawner_button_", "");
+  getSpawnId(spawner) {
+    const spawner_button = spawner.getButton();
+    return spawner_button.GetEntityName().replace("spawner_button_", "");
   }
 
   getSpawnpoint(spawn_id) {
