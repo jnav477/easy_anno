@@ -206,8 +206,10 @@ class AnnotationJob {
 const Color = {
   YELLOW: { r: 255, g: 255, b: 0 },
   RED: { r: 255, g: 0, b: 0 },
+  ORANGE: { r: 255, g: 128, b: 0 },
   GREEN: { r: 0, g: 255, b: 0 },
   BLUE: { r: 0, g: 0, b: 255 },
+  LIGHT_BLUE: { r: 0, g: 128, b: 255 },
   BLACK: { r: 0, g: 0, b: 0 },
   WHITE: { r: 255, g: 255, b: 255 },
 };
@@ -270,6 +272,13 @@ class UIManager {
     this.showIsCrouching();
     this.showDetailedErrorMessage();
     this.showSpawnerButtonLocation();
+    this.showSpawnerCount();
+  }
+
+  showSpawnerCount() {
+    const spawners = this.context.spawnerManager.spawners;
+    const count = Object.keys(spawners ?? {}).length;
+    Instance.DebugScreenText(`spawner count: ${count}`, 10, 180, 0.01, Color.WHITE);
   }
 
   showSpawnerButtonLocation() {
@@ -408,6 +417,16 @@ class HelpMenu {
       Note: Remember to save after appending. Appended annotations are not automatically saved.`
     ],
     [
+      "hidespawns",
+      "hidespawns",
+      "Hide spawnpoint teleporters."
+    ],
+    [
+      "showspawns",
+      "hidespawns",
+      "Reveal spawnpoint teleporters."
+    ],
+    [
       "reload",
       "reload",
       `Reloads annotations from save file, discarding all unsaved annotations.
@@ -459,11 +478,11 @@ class HelpMenu {
     // Print note
     const note_lines =
       [
-        "Note: Execute these commands by typing in game (NOT in the developer console), and," +
+        "Note: Execute these commands by typing in game (NOT in the developer console), and\n" +
         "make sure to INCLUDE the square brackets `[]` if you are trying to pass parameters to a command."
       ];
 
-    for (line in note_lines)
+    for (const line of note_lines)
       Instance.Msg(line);
 
     // Print help table
@@ -578,7 +597,7 @@ class TablePrinter {
 
     while (word.length > this.max_cell_width) {
       const chunk = word.slice(0, this.max_cell_width);
-      output_lines.push(chunk);
+      chunks.push(chunk);
       word = word.slice(this.max_cell_width);
     }
 
@@ -872,6 +891,7 @@ class Spawner {
 class SpawnerManager {
   // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
   // TODO: Hide spawns method
+  // TODO: Add notification messages to everything
   spawners;
   spawners_visible = true;
 
@@ -1051,31 +1071,50 @@ class SpawnerManager {
   }
 
   hideAllSpawners() {
+    Instance.Msg(`Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
     if (!this.spawners_visible)
       return;
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
-      spawner.Unglow();
+      const spawner_model = spawner.getModel();
+      spawner_model.Unglow();
+      Instance.Msg(`Unglow ${spawn_id}`);
     }
 
     this.spawners_visible = false;
   }
 
   showAllSpawners() {
+    Instance.Msg(`Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
     if (this.spawners_visible)
       return;
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
-      spawner.Glow();
+      const spawner_model = spawner.getModel();
+
+      const glow_color = this.getGlowColor(spawn_id);
+
+      spawner_model.Glow(glow_color);
+      Instance.Msg(`Glow ${spawn_id}`);
     }
 
     this.spawners_visible = true;
   }
 
+  getGlowColor(spawn_id) {
+    const [team, number] = spawn_id.split("_");
+
+    if (team === "ct")
+      return Color.LIGHT_BLUE; // TODO: Set glow color in .VMAP to same blue (currently default)
+    else
+      return Color.ORANGE;
+  }
+
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
+    Instance.Msg(`MESTS: Spawner count: ${Object.keys(this.spawners ?? {}).length}`);
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
@@ -1099,6 +1138,7 @@ class SpawnerManager {
       }
     }
 
+    Instance.Msg(`GES: spawner count: ${Object.keys(spawners ?? {}).length}`);
     return spawners;
   }
 
@@ -1134,6 +1174,10 @@ class SpawnerManager {
     });
   }
 
+  getSpawnIdFromButtonEntity(button_entity) {
+    return button_entity.GetEntityName().replace("spawner_button_", "");
+  }
+
   getSpawnId(spawner) {
     const spawner_button = spawner.getButton();
     return spawner_button.GetEntityName().replace("spawner_button_", "");
@@ -1146,7 +1190,7 @@ class SpawnerManager {
   }
 
   handleSpawnerTriggered({ caller }) {
-    const spawn_id = this.getSpawnId(caller);
+    const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id);
     Instance.Msg(`handleSpawnerTriggered: ${spawn_id} - ${spawnpoint.x}`);
 
