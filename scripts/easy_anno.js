@@ -741,6 +741,7 @@ class ChatManager {
           return this.context.storageManager.loadAnnotations();
 
         case "clearall":
+          return this.easyAnno.clearAllAnnotations();
 
         case "debug":
           return this.context.uiManager.toggleDebugMode();
