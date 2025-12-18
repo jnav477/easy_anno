@@ -77,7 +77,7 @@ class PlayerPawnManager {
     };
   };
 
-  setLocationAndAngles(position) {
+  setPosition(position) {
     this.setLocation(position.location);
     this.setLookAngle(position.angles);
   }
@@ -86,10 +86,17 @@ class PlayerPawnManager {
     // Go up a few units to prevent player from clipping into the ground
     z += 8;
 
+    this.removeMomentum();
+
     const setpos_command = `setpos ${x} ${y} ${z}`;
     Instance.ServerCommand(setpos_command);
 
     this.context.soundEffectPlayer.play(SoundEffect.TELEPORT);
+  }
+
+  removeMomentum() {
+    const player_pawn = this.getPlayerZeroPawn();
+    player_pawn.Teleport({ velocity: ZERO_VELOCITY_VECTOR });
   }
 
   setLookAngle({ pitch, yaw, roll }) {
@@ -1403,7 +1410,7 @@ class EasyAnno {
     const position = this.context.lineupCache.position;
     const grenade_type = this.context.lineupCache.grenade_type;
 
-    playerPawnManager.setLocationAndAngles(position);
+    playerPawnManager.setPosition(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles);
     playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
 
