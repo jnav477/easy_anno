@@ -87,7 +87,6 @@ class PlayerPawnManager {
     z += 8;
 
     const setpos_command = `setpos ${x} ${y} ${z}`;
-    Instance.Msg(`setpos command: ${setpos_command}`);
     Instance.ServerCommand(setpos_command);
 
     this.context.soundEffectPlayer.play(SoundEffect.TELEPORT);
@@ -95,7 +94,6 @@ class PlayerPawnManager {
 
   setLookAngle({ pitch, yaw, roll }) {
     const setang_command = `setang ${pitch} ${yaw} ${roll}`;
-    Instance.Msg(`setang command: ${setang_command}`);
     Instance.ServerCommand(setang_command);
   }
 
@@ -369,7 +367,7 @@ class UIManager {
       this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
 
     } catch {
-      Instance.Msg("spawner_button_t_1/spawner_model_t_1 not found");
+      this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found: ${x} ${y} ${z}`, 12, Color.WHITE);
     }
   }
 
