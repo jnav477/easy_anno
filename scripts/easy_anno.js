@@ -3,6 +3,14 @@ import { Instance, CSPlayerPawn } from "cs_script/point_script";
 
 const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
+class CustomError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = this.constructor.name;
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
 class LineupCache {
   grenade_type = null;
   position = {
@@ -268,7 +276,7 @@ class UIManager {
 
     this.drawOnRow(watermark, 1, Color.YELLOW);
     this.drawOnRow(this.notification_message, 16, Color.WHITE);
-    this.drawOnRow(this.error_message, 18, Color.RED);
+    this.drawOnRow(this.error_message, 22, Color.RED);
   }
 
   drawOnRow(message, row, color) {
@@ -794,6 +802,7 @@ class ChatManager {
           return this.context.easyAnno.addSpot();
 
         case "addtext":
+          this.validateParameterCount(1, args);
           return this.context.easyAnno.addText(args[0], args[1]);
 
         case "undo":
@@ -806,18 +815,21 @@ class ChatManager {
           return this.context.storageManager.saveCurrentlyLoadedFile();
 
         case "saveas":
+          this.validateParameterCount(1, args);
           return this.context.storageManager.saveAnnotations(args[0]);
 
         case "loaddefault":
           return this.context.storageManager.loadDefaultAnnotationFile();
 
         case "load":
+          this.validateParameterCount(1, args);
           return this.context.storageManager.loadAnnotations(args[0]);
 
         case "reload":
           return this.context.storageManager.reloadCurrentAnnotations();
 
         case "append":
+          this.validateParameterCount(1, args);
           return this.context.storageManager.appendAnnotations(args[0]);
 
         case "discard":
@@ -842,7 +854,11 @@ class ChatManager {
           this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
       }
     } catch (error) {
-      this.context.uiManager.setDetailedErrorMessage(error.message);
+      if (error instanceof CustomError)
+        this.displayChatCommandError(cmd, error.message);
+
+      else
+        this.context.uiManager.setDetailedErrorMessage(error.message);
     }
   }
 
@@ -859,9 +875,14 @@ class ChatManager {
     return { cmd, args };
   }
 
-  displayChatCommandError(command) {
-    const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.`;
+  displayChatCommandError(command, error_details) {
+    const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.\n${error_details}`;
     this.context.uiManager.setErrorMessage(message);
+  }
+
+  validateParameterCount(args_needed, args) {
+    if (args.length < args_needed)
+      throw new CustomError('Missing required parameter(s). Remember to include square brackets []');
   }
 }
 
@@ -1270,7 +1291,7 @@ class SpawnerManager {
     const spawner_button = spawner_model.GetParent();
 
     if (!spawner_model || !spawner_button)
-      throw new Error("Ran out of spawners.");
+      throw new CustomError("Ran out of spawners.");
 
     const spawner = new Spawner(spawner_button, spawner_model);
 
@@ -1338,7 +1359,7 @@ class EasyAnno {
 
   addText(title, description) {
     if (!title && !description)
-      throw new Error("You may omit title OR description, but not both.");
+      throw new CustomError("You may omit title OR description, but not both.");
 
     if (!title)
       title = "";
