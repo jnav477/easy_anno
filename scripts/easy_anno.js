@@ -407,14 +407,21 @@ class HelpMenu {
     [
       "clearall",
       "clearall",
-      `Clears all currently active annotations. (Does not automatically override save file).
+      `Clears all currently loaded annotations. (Does not automatically override save file).
       
       WARNING: Annotations cannot be restored.`
     ],
     [
       "save",
       "save",
-      `Saves all annotations currently existing in the level to persistent storage.`
+      `Saves all changes to the currently loaded file.`
+    ],
+    [
+      "saveas [<filename>]",
+      "saveas []",
+      `Saves all currently loaded annotations to a new file.
+      
+      WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     [
       "append [<filename>]",
@@ -456,6 +463,11 @@ class HelpMenu {
       `Prints the path to the Windows folder where annotation files are saved by default.
 
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
+    ],
+    [
+      "redraw",
+      "redraw",
+      "Re-draws currently loaded annotations. Fixes bug where certain annotations elements are not showing properly."
     ]
   ];
   table_printer;
@@ -725,6 +737,9 @@ class ChatManager {
         case "help":
           return this.context.helpMenu.printHelp();
 
+        case "demo":
+          return;
+
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
 
@@ -740,11 +755,20 @@ class ChatManager {
         case "undo":
           return this.context.easyAnno.undoLastAnnotation();
 
-        case "restartmatch":
-          return this.context.serverManager.restart();
+        case "clearall":
+          return this.easyAnno.clearAllAnnotations();
+
+        case "redraw":
+          return this.easyAnno.redrawAnnotations();
 
         case "save":
           return this.context.storageManager.saveAnnotations();
+
+        // TODO: saveas
+
+        // TODO: add load. prevent if unsaved changes
+
+        // TODO: rework file system
 
         case "append":
           return this.context.storageManager.appendAnnotations(args[0]);
@@ -752,11 +776,8 @@ class ChatManager {
         case "reload":
           return this.context.storageManager.loadAnnotations();
 
-        case "clearall":
-          return this.easyAnno.clearAllAnnotations();
-
-        case "debug":
-          return this.context.uiManager.toggleDebugMode();
+        case "files":
+          return this.context.helpMenu.printAnnotationFolderPath();
 
         case "hidespawns":
           return this.context.spawnerManager.hideAllSpawners();
@@ -764,8 +785,11 @@ class ChatManager {
         case "showspawns":
           return this.context.spawnerManager.showAllSpawners();
 
-        case "files":
-          return this.context.helpMenu.printAnnotationFolderPath();
+        case "restartmatch":
+          return this.context.serverManager.restart();
+
+        case "debug":
+          return this.context.uiManager.toggleDebugMode();
 
         default:
           this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
@@ -808,34 +832,35 @@ class StorageManager {
     return default_annotation_filename;
   }
 
-  autoloadAnnotations() {
-    // Load annotation file or create one if it doesn't exist yet
-    this.loadAnnotations();
-    this.saveAnnotations();
+  loadDefaultAnnotationFile() {
+    const filename = this.getDefaultAnnotationFilename();
 
-    Instance.Msg(`Auto-loaded annotations`);
-    this.context.uiManager.setNotificationMessage("Auto-loaded annotations");
+    // Load annotation file or create one if it doesn't exist yet
+    this.loadAnnotations(filename);
   }
 
-  // Save annotations to default save location
   saveAnnotations() {
-    const filename = this.getDefaultAnnotationFilename();
-    Instance.ServerCommand(`annotation_save ${filename}`);
+    // TODO: Parameterize and hold current_filename state
+    const default_filename = this.getDefaultAnnotationFilename();
+    Instance.ServerCommand(`annotation_save ${default_filename}`);
     this.has_unsaved_changes = false;
-    this.context.uiManager.setNotificationMessage(`Saved annotations to ${filename}.txt`);
+    this.context.uiManager.setNotificationMessage(`Saved annotations to ${default_filename}.txt`);
   }
 
   // Load annotations from default save location
-  loadAnnotations() {
-    const filename = this.getDefaultAnnotationFilename();
+  loadAnnotations(filename) {
     Instance.ServerCommand(`annotation_load ${filename}`);
     this.has_unsaved_changes = false;
+    this.context.easyAnno.redrawAnnotations();
+
     this.context.uiManager.setNotificationMessage(`Loaded annotations from ${filename}.txt`);
   }
 
   appendAnnotations(filename) {
     Instance.ServerCommand(`annotation_append ${filename}`);
     this.context.storageManager.has_unsaved_changes = true;
+    this.context.easyAnno.redrawAnnotations();
+
     this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
   }
 
@@ -1201,8 +1226,15 @@ class SpawnerManager {
 }
 
 class EasyAnno {
+  player_has_spawned_before = false;
+
   constructor(context) {
     this.context = context;
+  }
+
+  // Fixes bug where annotation bullseye, spot, and standing circle not showing
+  redrawAnnotations() {
+    Instance.ServerCommand("annotation_reload");
   }
 
   undoLastAnnotation() {
@@ -1338,15 +1370,35 @@ Instance.OnActivate(() => {
 });
 
 Instance.OnRoundStart(() => {
-  // Note: Putting these actions here instead of OnActivate prevents bugs:
-  // - Annotation bullseye, spot, and standing circle not loading
-  // - Spawners don't move to positions (probably because entities don't exist yet at time of OnActivate)
-  if (Instance.GetRoundsPlayed() === 0) {
-    context.storageManager.autoloadAnnotations();
-    context.spawnerManager.moveEnoughSpawnersToSpawns();
-    context.uiManager.showWelcomeMessage();
-  }
+  // Note: Putting this here instead of OnActivate prevents bug where spawners don't
+  // move to positions (probably because entities don't exist yet at time of OnActivate)
+  context.spawnerManager.moveEnoughSpawnersToSpawns();
+
+  loadDefaultAnnotationsOnFirstSpawn();
+  showWelcomeMessageOnStartOrRestart();
 });
+
+function loadDefaultAnnotationsOnFirstSpawn() {
+  if (!context.easyAnno.player_has_spawned_before) {
+    Instance.Msg("First spawn, loading default annotations.");
+    context.storageManager.loadDefaultAnnotationFile();
+    context.easyAnno.player_has_spawned_before = true;
+  }
+
+  else {
+    // Don't reload default annotations on "restartmatch"
+    // Note: After restart, bullseye and standing circle not drawn properly so need to be redrawn.
+    Instance.Msg("Not first spawn, redrawing currently active annotations.");
+    context.easyAnno.redrawAnnotations();
+  }
+}
+
+function showWelcomeMessageOnStartOrRestart() {
+  const is_first_round = Instance.GetRoundsPlayed() === 0;
+
+  if (is_first_round)
+    context.uiManager.showWelcomeMessage();
+}
 
 // Main loop
 Instance.SetThink(() => {
