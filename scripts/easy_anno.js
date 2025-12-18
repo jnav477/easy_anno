@@ -494,7 +494,7 @@ class HelpMenu {
     [
       "reload",
       "reload",
-      "Re-loads currently loaded annotations. Fixes bug where certain annotations elements are not showing properly."
+      "Re-loads currently loaded annotations. Can fix bug where certain annotations elements are not showing properly."
     ],
     [
       "append [<filename>]",
@@ -509,6 +509,13 @@ class HelpMenu {
       `Reloads currently loaded annotation file, discarding all unsaved annotations.
 
       WARNING: Any annotations that have not been saved will be permanently lost.`
+    ],
+    [
+      "files",
+      "files",
+      `Prints the path to the Windows folder where annotation files are saved by default.
+
+      Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
     [
       "hidespawns",
@@ -532,13 +539,6 @@ class HelpMenu {
       "debug",
       "debug",
       "Toggle hide/show debug message display"
-    ],
-    [
-      "files",
-      "files",
-      `Prints the path to the Windows folder where annotation files are saved by default.
-
-      Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
   ];
   table_printer;
@@ -808,8 +808,8 @@ class ChatManager {
         case "help":
           return this.context.helpMenu.printHelp();
 
-        case "demo":
-          return;
+        case "demo": // TODO
+          return this.context.uiManager.setNotificationMessage("Demo video in production...");
 
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
