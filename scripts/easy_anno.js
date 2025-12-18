@@ -223,6 +223,8 @@ class UIManager {
     this.context = context;
   }
 
+  // TODO: help function row-based
+
   setNotificationMessage(message) {
     this.notification_message = message;
     this.error_message = "";
@@ -263,6 +265,7 @@ class UIManager {
     Instance.DebugScreenText(this.notification_message, 10, 140, 0.01, Color.WHITE);
     Instance.DebugScreenText(this.error_message, 10, 160, 0.01, Color.RED);
     this.showUnsavedChangesNotice();
+    this.showCurrentlyLoadedFileNotice();
   }
 
   showUnsavedChangesNotice() {
@@ -277,7 +280,17 @@ class UIManager {
       color = Color.GREEN;
     }
 
-    Instance.DebugScreenText(message, 10, 30, 0.01, color);
+    Instance.DebugScreenText(message, 10, 50, 0.01, color);
+  }
+
+  showCurrentlyLoadedFileNotice() {
+    const storageManager = this.context.storageManager;
+
+    const currently_loaded_file = storageManager.currently_loaded_file;
+    const formatted = storageManager.getFormattedFilename(currently_loaded_file);
+
+    const message = `Currently loaded annotation file: ${formatted}`;
+    Instance.DebugScreenText(message, 10, 30, 0.01, Color.WHITE);
   }
 
   drawDebugMessages() {
@@ -820,6 +833,7 @@ class ChatManager {
 
 class StorageManager {
   has_unsaved_changes = false;
+  currently_loaded_file;
 
   constructor(context) {
     this.context = context;
@@ -832,6 +846,7 @@ class StorageManager {
     return default_annotation_filename;
   }
 
+  // TODO: add chat command for this
   loadDefaultAnnotationFile() {
     const filename = this.getDefaultAnnotationFilename();
 
@@ -839,21 +854,42 @@ class StorageManager {
     this.loadAnnotations(filename);
   }
 
+  isDefaultFilename(filename) {
+    return filename === this.getDefaultAnnotationFilename();
+  }
+
+  getFormattedFilename(filename) {
+    // Adds .txt and "(Default file)" if appropriate
+    let formatted = `${filename}.txt`;
+
+    if (this.isDefaultFilename(filename))
+      formatted = `${formatted} (Default file)`;
+
+    return formatted;
+  }
+
   saveAnnotations() {
-    // TODO: Parameterize and hold current_filename state
-    const default_filename = this.getDefaultAnnotationFilename();
-    Instance.ServerCommand(`annotation_save ${default_filename}`);
+    Instance.ServerCommand(`annotation_save ${this.currently_loaded_file}`);
     this.has_unsaved_changes = false;
-    this.context.uiManager.setNotificationMessage(`Saved annotations to ${default_filename}.txt`);
+
+    const formatted = this.getFormattedFilename(this.currently_loaded_file);
+    let message = `Saved annotations to ${formatted}`;
+
+    this.context.uiManager.setNotificationMessage(message);
   }
 
   // Load annotations from default save location
   loadAnnotations(filename) {
     Instance.ServerCommand(`annotation_load ${filename}`);
-    this.has_unsaved_changes = false;
     this.context.easyAnno.redrawAnnotations();
 
-    this.context.uiManager.setNotificationMessage(`Loaded annotations from ${filename}.txt`);
+    this.currently_loaded_file = filename;
+    this.has_unsaved_changes = false;
+
+    const formatted = this.getFormattedFilename(filename);
+    let message = `Loaded annotations from ${formatted}`;
+
+    this.context.uiManager.setNotificationMessage(message);
   }
 
   appendAnnotations(filename) {
