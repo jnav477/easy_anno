@@ -261,11 +261,32 @@ class UIManager {
   }
 
   drawStandardMessages() {
-    Instance.DebugScreenText("easy_anno v1.0 by jnav.exe", 10, 10, 0.01, Color.YELLOW);
-    Instance.DebugScreenText(this.notification_message, 10, 140, 0.01, Color.WHITE);
-    Instance.DebugScreenText(this.error_message, 10, 160, 0.01, Color.RED);
+    const watermark = "easy_anno v1.0 by jnav.exe";
+
     this.showUnsavedChangesNotice();
     this.showCurrentlyLoadedFileNotice();
+
+    this.drawOnRow(watermark, 1, Color.YELLOW);
+    this.drawOnRow(this.notification_message, 16, Color.WHITE);
+    this.drawOnRow(this.error_message, 18, Color.RED);
+  }
+
+  drawOnRow(message, row, color) {
+    const X = 10;
+    const DURATION = 0.01;
+    const y = row * 10;
+
+    Instance.DebugScreenText(message, X, y, DURATION, color);
+  }
+
+  showCurrentlyLoadedFileNotice() {
+    const storageManager = this.context.storageManager;
+
+    const currently_loaded_file = storageManager.currently_loaded_file;
+    const formatted = storageManager.getFormattedFilename(currently_loaded_file);
+    const message = `Currently loaded annotation file: ${formatted}`;
+
+    this.drawOnRow(message, 3, Color.WHITE);
   }
 
   showUnsavedChangesNotice() {
@@ -280,17 +301,7 @@ class UIManager {
       color = Color.GREEN;
     }
 
-    Instance.DebugScreenText(message, 10, 50, 0.01, color);
-  }
-
-  showCurrentlyLoadedFileNotice() {
-    const storageManager = this.context.storageManager;
-
-    const currently_loaded_file = storageManager.currently_loaded_file;
-    const formatted = storageManager.getFormattedFilename(currently_loaded_file);
-
-    const message = `Currently loaded annotation file: ${formatted}`;
-    Instance.DebugScreenText(message, 10, 30, 0.01, Color.WHITE);
+    this.drawOnRow(message, 5, color);
   }
 
   drawDebugMessages() {
@@ -304,45 +315,48 @@ class UIManager {
 
   showLastThrownGrenade() {
     const message = `lineupCache.grenade_type: ${this.context.lineupCache.grenade_type ?? "null"}`;
-    Instance.DebugScreenText(message, 10, 50, 0.01, Color.WHITE);
+    this.drawOnRow(message, 7, Color.WHITE);
   }
 
   showLastThrowPosition() {
     const { location, angles } = this.context.lineupCache.position;
 
     let positionMessage;
-    if (!location) {
+
+    if (!location)
       positionMessage = `lineupCache.position.location: null`;
-    } else {
+
+    else {
       const { x, y, z } = location;
       positionMessage = `lineupCache.position.location: { x:${x}, y:${y}, z:${z} }`;
     }
 
     let anglesMessage;
-    if (!angles) {
+
+    if (!angles)
       anglesMessage = `lineupCache.position.angles: null`;
-    } else {
+    else {
       const { pitch, yaw, roll } = angles;
       anglesMessage = `lineupCache.position.angles: { pitch:${pitch} yaw:${yaw} roll:${roll} }`;
     }
 
-    Instance.DebugScreenText(positionMessage, 10, 60, 0.01, Color.WHITE);
-    Instance.DebugScreenText(anglesMessage, 10, 70, 0.01, Color.WHITE);
+    this.drawOnRow(positionMessage, 8, Color.WHITE);
+    this.drawOnRow(anglesMessage, 9, Color.WHITE);
   }
 
   showIsCrouching() {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
-    Instance.DebugScreenText(message, 10, 80, 0.01, Color.WHITE);
+    this.drawOnRow(message, 10, Color.WHITE);
   }
 
   showSpawnerLocation() {
     try {
       var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
-      Instance.DebugScreenText(`spawner_button_t_1: ${x} ${y} ${z}`, 10, 100, 0.01, Color.WHITE);
+      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 12, Color.WHITE);
 
       var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
-      Instance.DebugScreenText(`spawner_model_t_1: ${x} ${y} ${z}`, 10, 110, 0.01, Color.WHITE);
+      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
 
     } catch {
       Instance.Msg("spawner_button_t_1/spawner_model_t_1 not found");
@@ -352,13 +366,13 @@ class UIManager {
   showSpawnerCount() {
     const spawners = this.context.spawnerManager.spawners;
     const count = Object.keys(spawners ?? {}).length;
-    Instance.DebugScreenText(`spawner count: ${count}`, 10, 120, 0.01, Color.WHITE);
+    this.drawOnRow(`spawner count: ${count}`, 14, Color.WHITE);
   }
 
   showDetailedErrorMessage() {
     if (this.detailed_error_message) {
       const message = `Detailed error message:${this.detailed_error_message}`;
-      Instance.DebugScreenText(message, 10, 170, 0.01, Color.RED);
+      this.drawOnRow(message, 20, Color.RED);
     }
   }
 }
