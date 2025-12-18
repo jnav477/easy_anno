@@ -823,7 +823,7 @@ class ChatManager {
           return this.context.easyAnno.undoLastAnnotation();
 
         case "clearall":
-          return this.easyAnno.clearAllAnnotations();
+          return this.context.easyAnno.clearAllAnnotations();
 
         case "save":
           return this.context.storageManager.saveCurrentlyLoadedFile();
