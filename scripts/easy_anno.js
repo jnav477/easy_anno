@@ -214,7 +214,7 @@ const Color = {
 };
 
 class UIManager {
-  debug_mode = true; // TODO: false
+  debug_mode = false;
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
@@ -405,6 +405,13 @@ class HelpMenu {
       `Deletes the last annotation created.`
     ],
     [
+      "clearall",
+      "clearall",
+      `Clears all currently active annotations. (Does not automatically override save file).
+      
+      WARNING: Annotations cannot be restored.`
+    ],
+    [
       "save",
       "save",
       `Saves all annotations currently existing in the level to persistent storage.`
@@ -437,6 +444,11 @@ class HelpMenu {
       "restartmatch",
       "restartmatch",
       "Restarts match. May be useful for fixing certain bugs that occur.",
+    ],
+    [
+      "debug",
+      "debug",
+      "Toggle hide/show debug message display"
     ],
     [
       "files",
