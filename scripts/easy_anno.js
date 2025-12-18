@@ -436,7 +436,7 @@ class HelpMenu {
       "clearall",
       `Clears all currently loaded annotations. (Does not automatically override save file).
       
-      WARNING: Annotations cannot be restored.`
+      WARNING: Cleared annotations cannot be restored.`
     ],
     [
       "save",
@@ -445,22 +445,39 @@ class HelpMenu {
     ],
     [
       "saveas [<filename>]",
-      "saveas []",
-      `Saves all currently loaded annotations to a new file.
+      "saveas [new_nuke_nades]",
+      `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default
       
       WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     [
+      "loaddefault",
+      "loaddefault",
+      "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
+    ],
+    [
+      "load [<filename>]",
+      "load [new_nuke_nades]",
+      `Loads annotations from the specified file.
+      
+      Note: If specified file does not exist, it will be created when you use 'save'.`
+    ],
+    [
+      "reload",
+      "reload",
+      "Re-loads currently loaded annotations. Fixes bug where certain annotations elements are not showing properly."
+    ],
+    [
       "append [<filename>]",
-      "append [ancient_nades]",
+      "append [other_ancient_nades]",
       `Adds all annotations from the specified annotation file without deleting existing ones.
 
       Note: Remember to save after appending. Appended annotations are not automatically saved.`
     ],
     [
-      "reload",
-      "reload",
-      `Reloads annotations from save file, discarding all unsaved annotations.
+      "discard",
+      "discard",
+      `Reloads currently loaded annotation file, discarding all unsaved annotations.
 
       WARNING: Any annotations that have not been saved will be permanently lost.`
     ],
@@ -475,9 +492,12 @@ class HelpMenu {
       "Reveals spawnpoint teleporters."
     ],
     [
-      "restartmatch",
-      "restartmatch",
-      "Restarts match. May be useful for fixing certain bugs that occur.",
+      "restart",
+      "restart",
+      `Restarts match. May be useful for fixing certain bugs that occur.
+      
+      WARNING: Any unsaved changes will be lost.
+      `,
     ],
     [
       "debug",
@@ -491,11 +511,6 @@ class HelpMenu {
 
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
-    [
-      "redraw",
-      "redraw",
-      "Re-draws currently loaded annotations. Fixes bug where certain annotations elements are not showing properly."
-    ]
   ];
   table_printer;
   NUM_OF_COLUMNS = 3;
@@ -756,6 +771,8 @@ class ChatManager {
     this.handleChatCommand(text);
   }
 
+  // TODO: handle not enough params
+
   handleChatCommand(text) {
     const { cmd, args } = this.parseCommand(text);
 
@@ -785,23 +802,26 @@ class ChatManager {
         case "clearall":
           return this.easyAnno.clearAllAnnotations();
 
-        case "redraw":
-          return this.easyAnno.redrawAnnotations();
-
         case "save":
-          return this.context.storageManager.saveAnnotations();
+          return this.context.storageManager.saveCurrentlyLoadedFile();
 
-        // TODO: saveas
+        case "saveas":
+          return this.context.storageManager.saveAnnotations(args[0]);
 
-        // TODO: add load. prevent if unsaved changes
+        case "loaddefault":
+          return this.context.storageManager.loadDefaultAnnotationFile();
 
-        // TODO: rework file system
+        case "load":
+          return this.context.storageManager.loadAnnotations(args[0]);
+
+        case "reload":
+          return this.context.storageManager.reloadCurrentAnnotations();
 
         case "append":
           return this.context.storageManager.appendAnnotations(args[0]);
 
-        case "reload":
-          return this.context.storageManager.loadAnnotations();
+        case "discard":
+          return this.context.storageManager.discardUnsavedChanges();
 
         case "files":
           return this.context.helpMenu.printAnnotationFolderPath();
@@ -812,7 +832,7 @@ class ChatManager {
         case "showspawns":
           return this.context.spawnerManager.showAllSpawners();
 
-        case "restartmatch":
+        case "restart":
           return this.context.serverManager.restart();
 
         case "debug":
@@ -855,17 +875,12 @@ class StorageManager {
 
   getDefaultAnnotationFilename() {
     const map_name = Instance.GetMapName();
-    const default_annotation_filename = map_name.replace("de_", "easy_anno_");
+    let default_annotation_filename = map_name.replace("de_", "easy_anno_");
+
+    if (default_annotation_filename === map_name)
+      default_annotation_filename = `easy_anno_${default_annotation_filename}`;
 
     return default_annotation_filename;
-  }
-
-  // TODO: add chat command for this
-  loadDefaultAnnotationFile() {
-    const filename = this.getDefaultAnnotationFilename();
-
-    // Load annotation file or create one if it doesn't exist yet
-    this.loadAnnotations(filename);
   }
 
   isDefaultFilename(filename) {
@@ -882,20 +897,38 @@ class StorageManager {
     return formatted;
   }
 
-  saveAnnotations() {
-    Instance.ServerCommand(`annotation_save ${this.currently_loaded_file}`);
+  saveCurrentlyLoadedFile() {
+    this.saveAnnotations(this.currently_loaded_file);
+  }
+
+  saveAnnotations(filename) {
+    Instance.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
 
-    const formatted = this.getFormattedFilename(this.currently_loaded_file);
+    const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
 
     this.context.uiManager.setNotificationMessage(message);
   }
 
-  // Load annotations from default save location
+  loadDefaultAnnotationFile() {
+    const filename = this.getDefaultAnnotationFilename();
+
+    // Load annotation file or create one if it doesn't exist yet
+    this.loadAnnotations(filename);
+  }
+
   loadAnnotations(filename) {
+    const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
+      "Use 'save' or 'saveas' to if you don't want to lose them.\n" +
+      "Use 'discard' to permanently remove them.";
+
+    if (this.has_unsaved_changes) {
+      this.context.uiManager.setErrorMessage(UNSAVED_CHANGES_WARNING);
+      return;
+    }
+
     Instance.ServerCommand(`annotation_load ${filename}`);
-    this.context.easyAnno.redrawAnnotations();
 
     this.currently_loaded_file = filename;
     this.has_unsaved_changes = false;
@@ -906,12 +939,24 @@ class StorageManager {
     this.context.uiManager.setNotificationMessage(message);
   }
 
+  reloadCurrentAnnotations() {
+    this.loadAnnotations(this.currently_loaded_file);
+  }
+
   appendAnnotations(filename) {
     Instance.ServerCommand(`annotation_append ${filename}`);
     this.context.storageManager.has_unsaved_changes = true;
-    this.context.easyAnno.redrawAnnotations();
 
     this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+  }
+
+  discardUnsavedChanges() {
+    this.has_unsaved_changes = false;
+    this.loadAnnotations(this.currently_loaded_file);
+
+    const formatted = this.getFormattedFilename(this.currently_loaded_file);
+
+    this.context.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
   }
 
   // TODO: Jet's annotations
@@ -1276,15 +1321,8 @@ class SpawnerManager {
 }
 
 class EasyAnno {
-  player_has_spawned_before = false;
-
   constructor(context) {
     this.context = context;
-  }
-
-  // Fixes bug where annotation bullseye, spot, and standing circle not showing
-  redrawAnnotations() {
-    Instance.ServerCommand("annotation_reload");
   }
 
   undoLastAnnotation() {
@@ -1424,23 +1462,13 @@ Instance.OnRoundStart(() => {
   // move to positions (probably because entities don't exist yet at time of OnActivate)
   context.spawnerManager.moveEnoughSpawnersToSpawns();
 
-  loadDefaultAnnotationsOnFirstSpawn();
+  loadDefaultAnnotationsOnStartOrRestart();
   showWelcomeMessageOnStartOrRestart();
 });
 
-function loadDefaultAnnotationsOnFirstSpawn() {
-  if (!context.easyAnno.player_has_spawned_before) {
-    Instance.Msg("First spawn, loading default annotations.");
-    context.storageManager.loadDefaultAnnotationFile();
-    context.easyAnno.player_has_spawned_before = true;
-  }
-
-  else {
-    // Don't reload default annotations on "restartmatch"
-    // Note: After restart, bullseye and standing circle not drawn properly so need to be redrawn.
-    Instance.Msg("Not first spawn, redrawing currently active annotations.");
-    context.easyAnno.redrawAnnotations();
-  }
+function loadDefaultAnnotationsOnStartOrRestart() {
+  Instance.Msg("Loading default annotations.");
+  context.storageManager.loadDefaultAnnotationFile();
 }
 
 function showWelcomeMessageOnStartOrRestart() {
