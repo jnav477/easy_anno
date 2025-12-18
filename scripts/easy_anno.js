@@ -89,6 +89,8 @@ class PlayerPawnManager {
     const setpos_command = `setpos ${x} ${y} ${z}`;
     Instance.Msg(`setpos command: ${setpos_command}`);
     Instance.ServerCommand(setpos_command);
+
+    this.context.soundEffectPlayer.play(SoundEffect.TELEPORT);
   }
 
   setLookAngle({ pitch, yaw, roll }) {
@@ -203,6 +205,7 @@ class AnnotationJob {
     Instance.ServerCommand(annotation_command);
 
     this.context.uiManager.setNotificationMessage(`Created annotation for ${this.mode} ${this.grenade_type} throw`);
+    this.context.soundEffectPlayer.play(SoundEffect.CREATE_ANNOTATION);
   }
 
   getAnnotationCommand() {
@@ -231,8 +234,6 @@ class UIManager {
     this.context = context;
   }
 
-  // TODO: help function row-based
-
   setNotificationMessage(message) {
     this.notification_message = message;
     this.error_message = "";
@@ -240,6 +241,7 @@ class UIManager {
 
   setErrorMessage(message) {
     this.error_message = message;
+    this.context.soundEffectPlayer.play(SoundEffect.ERROR);
   }
 
   setDetailedErrorMessage(message) {
@@ -382,6 +384,20 @@ class UIManager {
       const message = `Detailed error message:${this.detailed_error_message}`;
       this.drawOnRow(message, 20, Color.RED);
     }
+  }
+}
+
+const SoundEffect = {
+  TELEPORT: "\\sounds\\ui\\eom_cardreveal_01",
+  CREATE_ANNOTATION: "\\sounds\\ui\\beepclear",
+  LOAD: "\\sounds\\ui\\armsrace_level_up_e",
+  SAVE: "\\sounds\\buttons\\blip1",
+  REMOVE_ANNOTATION: "\\sounds\\ui\\armsrace_level_down",
+  ERROR: "\\sounds\\ui\\weapon_cant_buy",
+};
+class SoundEffectPlayer {
+  play(sound_effect) {
+    Instance.ServerCommand(`play ${sound_effect}`);
   }
 }
 
@@ -779,8 +795,6 @@ class ChatManager {
     this.handleChatCommand(text);
   }
 
-  // TODO: handle not enough params
-
   handleChatCommand(text) {
     const { cmd, args } = this.parseCommand(text);
 
@@ -823,7 +837,7 @@ class ChatManager {
 
         case "load":
           this.validateParameterCount(1, args);
-          return this.context.storageManager.loadAnnotations(args[0]);
+          return this.context.storageManager.loadAnnotationFile(args[0]);
 
         case "reload":
           return this.context.storageManager.reloadCurrentAnnotations();
@@ -930,16 +944,17 @@ class StorageManager {
     let message = `Saved annotations to ${formatted}`;
 
     this.context.uiManager.setNotificationMessage(message);
+    this.context.soundEffectPlayer.play(SoundEffect.SAVE);
   }
 
   loadDefaultAnnotationFile() {
     const filename = this.getDefaultAnnotationFilename();
 
     // Load annotation file or create one if it doesn't exist yet
-    this.loadAnnotations(filename);
+    this.loadAnnotationFile(filename);
   }
 
-  loadAnnotations(filename) {
+  loadAnnotationFile(filename) {
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
       "Use 'save' or 'saveas' to if you don't want to lose them.\n" +
       "Use 'discard' to permanently remove them.";
@@ -958,10 +973,11 @@ class StorageManager {
     let message = `Loaded annotations from ${formatted}`;
 
     this.context.uiManager.setNotificationMessage(message);
+    this.context.soundEffectPlayer.play(SoundEffect.LOAD);
   }
 
   reloadCurrentAnnotations() {
-    this.loadAnnotations(this.currently_loaded_file);
+    this.loadAnnotationFile(this.currently_loaded_file);
   }
 
   appendAnnotations(filename) {
@@ -973,11 +989,12 @@ class StorageManager {
 
   discardUnsavedChanges() {
     this.has_unsaved_changes = false;
-    this.loadAnnotations(this.currently_loaded_file);
+    this.loadAnnotationFile(this.currently_loaded_file);
 
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
     this.context.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
+    this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 
   // TODO: Jet's annotations
@@ -1350,6 +1367,7 @@ class EasyAnno {
     Instance.ServerCommand("annotation_delete_previous_node_set");
     this.context.storageManager.has_unsaved_changes = true;
     this.context.uiManager.setNotificationMessage("Removed last annotation");
+    this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
@@ -1432,6 +1450,7 @@ class EasyAnno {
     Instance.ServerCommand("annotation_clear");
     this.context.uiManager.setNotificationMessage("Cleared all annotations.");
     this.context.storageManager.has_unsaved_changes = true;
+    this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 }
 
@@ -1454,6 +1473,7 @@ context.lineupCache = new LineupCache(context);
 context.playerPawnManager = new PlayerPawnManager(context);
 context.scheduler = new Scheduler(context);
 context.uiManager = new UIManager(context);
+context.soundEffectPlayer = new SoundEffectPlayer(context);
 context.helpMenu = new HelpMenu(context);
 context.chatManager = new ChatManager(context);
 context.storageManager = new StorageManager(context);
