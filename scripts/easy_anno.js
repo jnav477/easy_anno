@@ -916,8 +916,10 @@ class ChatManager {
       if (error instanceof CustomError)
         this.displayChatCommandError(cmd, error.message);
 
-      else
+      else {
+        Instance.Msg(error.message);
         this.context.uiManager.setDetailedErrorMessage(error.message);
+      }
     }
   }
 
