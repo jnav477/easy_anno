@@ -416,23 +416,23 @@ class HelpMenu {
       "Description"
     ],
     [
-      "help",
-      "help",
+      "/help",
+      "/help",
       `Prints this command help menu in console.`
     ],
     [
-      "demo",
-      "demo",
+      "/demo",
+      "/demo",
       `Prints a link to the easy_anno demonstration YouTube video.`
     ],
     [
-      "cleanup",
-      "cleanup",
+      "/cleanup",
+      "/cleanup",
       `Kills live grenades (e.g. bloomed smokes and burning mollies).`
     ],
     [
-      "add [<label>]",
-      "add [Connector smoke]",
+      "/add <label>",
+      "/add Connector smoke",
       `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
 
       Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
@@ -441,117 +441,120 @@ class HelpMenu {
       - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
     ],
     [
-      "addm [<label>]",
-      "addm [Window smoke]",
+      "/addm <label>",
+      "/addm Window smoke",
       `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first perform the grenade throw. Then, go back to the original lineup position, stand still, and execute the addm command.
 
       Parameters:
       - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
     ],
     [
-      "addspot",
-      "addspot",
+      "/addspot",
+      "/addspot",
       `Creates a floating spot where your crosshair is currently aiming.
 
       Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
     ],
     [
-      "addtext [<title>] [<description>]",
-      "addtext [This text will be large] [This text will be small]",
+      "/addtext [<title>] [<description>]",
+      "/addtext [This text will be large] [This text will be small]",
       `Creates a floating text annotation that faces the player.
+Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
 
-      Note: You may omit title OR description, but not both.`
+      Note:
+      - You may omit title OR description, but not both.`
     ],
     [
-      "undo",
-      "undo",
+      "/undo",
+      "/undo",
       `Deletes the last annotation created.`
     ],
     [
-      "clearall",
-      "clearall",
+      "/clearall",
+      "/clearall",
       `Clears all currently loaded annotations. (Does not automatically override save file).
       
       WARNING: Cleared annotations cannot be restored.`
     ],
     [
-      "save",
-      "save",
+      "/save",
+      "/save",
       `Saves all changes to the currently loaded file.`
     ],
     [
-      "saveas [<filename>]",
-      "saveas [new_nuke_nades]",
+      "/saveas <filename>",
+      "saveas new_nuke_nades",
       `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default
+Important: Filename cannot contain spaces.
       
       WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     [
-      "loaddefault",
-      "loaddefault",
+      "/loaddefault",
+      "/loaddefault",
       "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
     ],
     [
-      "load [<filename>]",
-      "load [new_nuke_nades]",
+      "/load <filename>",
+      "load new_nuke_nades",
       `Loads annotations from the specified file.
       
       Note: If specified file does not exist, it will be created when you use 'save'.`
     ],
     [
-      "reload",
-      "reload",
+      "/reload",
+      "/reload",
       "Re-loads currently loaded annotations. Can fix bug where certain annotation elements are not showing properly."
     ],
     [
-      "append [<filename>]",
-      "append [other_ancient_nades]",
+      "/append <filename>",
+      "/append other_ancient_nades",
       `Adds all annotations from the specified annotation file without deleting existing ones.
 
       Note: Remember to save after appending. Appended annotations are not automatically saved.`
     ],
     [
-      "discard",
-      "discard",
+      "/discard",
+      "/discard",
       `Reloads currently loaded annotation file, discarding all unsaved annotations.
 
       WARNING: Any annotations that have not been saved will be permanently lost.`
     ],
     [
-      "files",
-      "files",
+      "/files",
+      "/files",
       `Prints the path to the Windows folder where annotation files are saved by default.
 
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
     [
-      "hidespawns",
-      "hidespawns",
+      "/hidespawns",
+      "/hidespawns",
       "Hides spawnpoint teleporters."
     ],
     [
-      "showspawns",
-      "showspawns",
+      "/showspawns",
+      "/showspawns",
       "Reveals spawnpoint teleporters."
     ],
     [
-      "toggleradar",
-      "toggleradar",
+      "/toggleradar",
+      "/toggleradar",
       `Hides/reveals radar.
       
       Note: Radar is disabled by default to not cover UI messages.`
     ],
     [
-      "restart",
-      "restart",
+      "/restart",
+      "/restart",
       `Restarts match. May be useful for fixing certain bugs that occur.
       
       WARNING: Any unsaved changes will be lost.
       `,
     ],
     [
-      "debug",
-      "debug",
+      "/debug",
+      "/debug",
       "Toggle hide/show debug message display"
     ],
   ];
@@ -812,15 +815,13 @@ class ChatManager {
   }
 
   handlePlayerChat({ text }) {
-    if (text.startsWith(this.ignore_prefix))
-      return;
-
-    this.handleChatCommand(text);
+    if (text.trim().startsWith("/")) {
+      const { cmd, args } = this.parseCommand(text);
+      this.handleChatCommand(cmd, args, text);
+    }
   }
 
-  handleChatCommand(text) {
-    const { cmd, args } = this.parseCommand(text);
-
+  handleChatCommand(cmd, args, text) {
     try {
       switch (cmd) {
         case "help":
@@ -852,9 +853,10 @@ class ChatManager {
           return this.context.easyAnno.clearAllAnnotations();
 
         case "save":
-          // TODO: Mark destructive commands somehow
-          // TODO: Breaks pattern. Maybe extend validateParameterCount to take custom messages
-          if (text.trim() !== "save") {
+          // Note: Reject if the typed command contained any more than "/save" (in case user meant to use 'saveas')
+          // TODO: This one check makes this method require text even though none of the other commands need it
+          // Maybe rework so this check is reusable for other destructive commands
+          if (text.replace(/\s/g, "") !== "/save") {
             const message = "Command 'save' does not take any parameters. Did you mean to use 'saveas'?";
             throw new CustomError(message);
           }
@@ -915,12 +917,29 @@ class ChatManager {
   // First word is command name, then parameters are wrapped in square brackets
   // Example: text = "commandName [Parameter value 1] [Parameter value 2]"
   parseCommand(text) {
-    const cmd = text.trim().split(/\s+/)[0];
+    text = text.trim();
 
-    // Double-quotes ("") are auto-removed by the game :(
-    const args_regex = /\[([^\]]*)\]/g; // Match strings in square brackets: [Parameter 1]
+    // Remove leading slash
+    if (text.startsWith("/"))
+      text = text.slice(1);
 
-    const args = [...text.matchAll(args_regex)].map(m => m[1]);
+    text = text.trim(); // Handles errant space after slash (e.g. / add)
+
+    // cmd = First word
+    const cmd = text.split(/\s+/)[0];
+    let rest_of_text = text.slice(cmd.length).trim();
+
+    // Would've preferred double-quotes ("") but they're auto-removed by the game :(
+    const in_square_brackets = /\[([^\]]*)\]/g; // Match strings in square brackets e.g. [Parameter 1]
+    const matches_iterator = rest_of_text.matchAll(in_square_brackets);
+    const matches_array = [...matches_iterator]; // Shorthand for converting iterator to array
+    let args = matches_array.map(m => m[1]); // Each match is an array where [1] is the matched string itself
+
+
+    if (args.length === 0) { // No bracketed params
+      if (rest_of_text.length > 1) // One unbracketed param
+        args = [rest_of_text];
+    }
 
     return { cmd, args };
   }
