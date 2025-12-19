@@ -575,11 +575,15 @@ class HelpMenu {
     this.printHeader();
 
     const FOLDER_PATH = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
-    const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
+    const message = `Default Windows save location for annotation files:${FOLDER_PATH}`;
 
     // Print in console and in-game chat
     Instance.Msg(message);
     this.context.chatManager.sendChatMessage(message);
+
+    this.context.uiManager.setNotificationMessage(
+      "Check console or in-game chat for default annotation folder location"
+    );
   }
 
   printHelp() {
@@ -821,7 +825,7 @@ class ChatManager {
           return this.context.helpMenu.printHelp();
 
         case "demo": // TODO
-          return this.context.uiManager.setNotificationMessage("Demo video in production...");
+          return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this message will be updated with the link.");
 
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
