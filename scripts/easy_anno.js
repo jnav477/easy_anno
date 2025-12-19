@@ -459,8 +459,8 @@ class HelpMenu {
       "/addtext [<title>] [<description>]",
       "/addtext [This text will be large] [This text will be small]",
       `Creates a floating text annotation that faces the player.
-Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
-
+      Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
+      
       Note:
       - You may omit title OR description, but not both.`
     ],
@@ -485,8 +485,8 @@ Important: Whenever passing more than one parameter, remember to wrap them in sq
       "/saveas <filename>",
       "saveas new_nuke_nades",
       `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default
-Important: Filename cannot contain spaces.
-      
+      Important: Filename cannot contain spaces.
+
       WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     [
@@ -598,7 +598,7 @@ Important: Filename cannot contain spaces.
     const note_lines =
       [
         "Note: Execute these commands by typing in game (NOT in the developer console), and\n" +
-        "make sure to INCLUDE the square brackets `[]` if you are trying to pass parameters to a command."
+        "make sure to INCLUDE the square brackets '[]' if you are trying to pass more than one parameter to a command."
       ];
 
     for (const line of note_lines)
@@ -987,11 +987,21 @@ class StorageManager {
     return formatted;
   }
 
+  validateFilename(filename) {
+    if (filename.includes(" "))
+      throw new CustomError("Filename cannot contain spaces.");
+
+    if (filename.includes("."))
+      throw new CustomError("Filename should not contain extensions (.txt, .cfg). The extension .txt will be added automatically.");
+  }
+
   saveCurrentlyLoadedFile() {
     this.saveAnnotations(this.currently_loaded_file);
   }
 
   saveAnnotations(filename) {
+    this.validateFilename(filename);
+
     Instance.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
     this.currently_loaded_file = filename;
@@ -1011,6 +1021,8 @@ class StorageManager {
   }
 
   loadAnnotationFile(filename) {
+    this.validateFilename(filename);
+
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
       "Use 'save' or 'saveas' to if you don't want to lose them.\n" +
       "Use 'append' to load annotations without clearing currently existing ones.\n" +
