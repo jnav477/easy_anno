@@ -429,6 +429,11 @@ class HelpMenu {
       `Prints a link to the easy_anno demonstration YouTube video.`
     ],
     [
+      "cleanup",
+      "cleanup",
+      `Kills live grenades (e.g. bloomed smokes and burning mollies).`
+    ],
+    [
       "add [<label>]",
       "add [Connector smoke]",
       `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
@@ -826,6 +831,9 @@ class ChatManager {
 
         case "demo": // TODO
           return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this message will be updated with the link.");
+
+        case "cleanup":
+          return this.context.easyAnno.cleanup();
 
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
@@ -1466,6 +1474,22 @@ class CoordinateManager {
 class EasyAnno {
   constructor(context) {
     this.context = context;
+  }
+
+  cleanup() {
+    const cleanup_command = `
+      ent_fire smokegrenade_projectile kill;
+      ent_fire molotov_projectile kill;
+      ent_fire inferno kill;
+      ent_fire flashbang_projectile kill;
+      ent_fire hegrenade_projectile kill;
+      ent_fire decoy_projectile kill;
+      stopsound
+      `;
+
+    Instance.ServerCommand(cleanup_command);
+
+    this.context.uiManager.setNotificationMessage("Cleaned up live grenades.");
   }
 
   undoLastAnnotation() {
