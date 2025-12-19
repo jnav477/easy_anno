@@ -253,6 +253,11 @@ class UIManager {
     this.detailed_error_message = message;
   }
 
+  toggleRadar() {
+    Instance.ServerCommand("toggle sv_disable_radar 1 0");
+    this.setNotificationMessage("Toggled radar visibility.");
+  }
+
   toggleDebugMode() {
     this.debug_mode = !this.debug_mode;
     this.setNotificationMessage(`Debug values ${this.debug_mode ? "displayed" : "hidden"}`);
@@ -524,8 +529,15 @@ class HelpMenu {
     ],
     [
       "showspawns",
-      "hidespawns",
+      "showspawns",
       "Reveals spawnpoint teleporters."
+    ],
+    [
+      "toggleradar",
+      "toggleradar",
+      `Hides/reveals radar.
+      
+      Note: Radar is disabled by default to not cover UI messages.`
     ],
     [
       "restart",
@@ -862,6 +874,9 @@ class ChatManager {
 
         case "showspawns":
           return this.context.spawnerManager.showAllSpawners();
+
+        case "toggleradar":
+          return this.context.uiManager.toggleRadar();
 
         case "restart":
           return this.context.serverManager.restart();
