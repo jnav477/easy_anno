@@ -1082,7 +1082,7 @@ class ServerManager {
       mp_limitteams 0;
       mp_autoteambalance 0;
       mp_match_end_changelevel 0;
-      mp_ignore_round_win_conditions 1;
+      mp_ignore_round_win_conditions 0;
       mp_roundtime 60;
       mp_roundtime_defuse 60;
       mp_maxmoney 60000;
@@ -1104,6 +1104,7 @@ class ServerManager {
       sv_regeneration_force_on 1;
       sv_allow_annotations 1;
       annotation_auto_load 0;
+      mp_round_restart_delay 1;
       mp_restartgame 1;
       mp_warmup_end;
     `;
