@@ -83,9 +83,6 @@ class PlayerPawnManager {
   }
 
   setLocation({ x, y, z }) {
-    // Go up a few units to prevent player from clipping into the ground
-    z += 8;
-
     this.removeMomentum();
 
     const setpos_command = `setpos ${x} ${y} ${z}`;
