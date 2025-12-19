@@ -216,7 +216,7 @@ class AnnotationJob {
 }
 
 const Color = {
-  YELLOW: { r: 255, g: 255, b: 0 },
+  GOLD: { r: 247, g: 209, b: 16 },
   RED: { r: 255, g: 0, b: 0 },
   ORANGE: { r: 255, g: 128, b: 0 },
   GREEN: { r: 0, g: 255, b: 0 },
@@ -283,7 +283,7 @@ class UIManager {
     this.showUnsavedChangesNotice();
     this.showCurrentlyLoadedFileNotice();
 
-    this.drawOnRow(watermark, 1, Color.YELLOW);
+    this.drawOnRow(watermark, 1, Color.GOLD);
     this.drawOnRow(this.notification_message, 16, Color.WHITE);
     this.drawOnRow(this.error_message, 22, Color.RED);
   }
