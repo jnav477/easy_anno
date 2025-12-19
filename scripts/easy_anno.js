@@ -837,7 +837,7 @@ class ChatManager {
           return this.context.easyAnno.addSpot();
 
         case "addtext":
-          this.validateParameterCount(1, args);
+          this.validateParameterCount(cmd, 1, args);
           return this.context.easyAnno.addText(args[0], args[1]);
 
         case "undo":
@@ -847,24 +847,31 @@ class ChatManager {
           return this.context.easyAnno.clearAllAnnotations();
 
         case "save":
+          // TODO: Mark destructive commands somehow
+          // TODO: Breaks pattern. Maybe extend validateParameterCount to take custom messages
+          if (text.trim() !== "save") {
+            const message = "Command 'save' does not take any parameters. Did you mean to use 'saveas'?";
+            throw new CustomError(message);
+          }
+
           return this.context.storageManager.saveCurrentlyLoadedFile();
 
         case "saveas":
-          this.validateParameterCount(1, args);
+          this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.saveAnnotations(args[0]);
 
         case "loaddefault":
           return this.context.storageManager.loadDefaultAnnotationFile();
 
         case "load":
-          this.validateParameterCount(1, args);
+          this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.loadAnnotationFile(args[0]);
 
         case "reload":
           return this.context.storageManager.reloadCurrentAnnotations();
 
         case "append":
-          this.validateParameterCount(1, args);
+          this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.appendAnnotations(args[0]);
 
         case "discard":
@@ -918,9 +925,9 @@ class ChatManager {
     this.context.uiManager.setErrorMessage(message);
   }
 
-  validateParameterCount(args_needed, args) {
-    if (args.length < args_needed)
-      throw new CustomError('Missing required parameter(s). Remember to include square brackets []');
+  validateParameterCount(cmd, min_args, args) {
+    if (args.length < min_args)
+      throw new CustomError(`Command '${cmd}' requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
   }
 }
 
@@ -963,6 +970,7 @@ class StorageManager {
   saveAnnotations(filename) {
     Instance.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
+    this.currently_loaded_file = filename;
 
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
