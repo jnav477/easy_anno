@@ -310,7 +310,7 @@ class UIManager {
     let message, color;
 
     if (this.context.storageManager.has_unsaved_changes) {
-      message = "You have unsaved changes. Use the `save` command before exiting map or they will be lost.";
+      message = "You have unsaved changes. Use 'save'/'saveas' before exiting map or they will be lost.";
       color = Color.RED;
 
     } else {
@@ -501,7 +501,7 @@ class HelpMenu {
     [
       "reload",
       "reload",
-      "Re-loads currently loaded annotations. Can fix bug where certain annotations elements are not showing properly."
+      "Re-loads currently loaded annotations. Can fix bug where certain annotation elements are not showing properly."
     ],
     [
       "append [<filename>]",
@@ -994,6 +994,7 @@ class StorageManager {
   loadAnnotationFile(filename) {
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
       "Use 'save' or 'saveas' to if you don't want to lose them.\n" +
+      "Use 'append' to load annotations without clearing currently existing ones.\n" +
       "Use 'discard' to permanently remove them.";
 
     if (this.has_unsaved_changes) {
