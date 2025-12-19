@@ -580,11 +580,11 @@ class HelpMenu {
     this.printHeader();
 
     const FOLDER_PATH = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
-    const message = `Default Windows save location for annotation files:${FOLDER_PATH}`;
+    const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
 
     // Print in console and in-game chat
     Instance.Msg(message);
-    this.context.chatManager.sendChatMessage(message);
+    this.context.chatManager.sendChatMessage(message, true);
 
     this.context.uiManager.setNotificationMessage(
       "Check console or in-game chat for default annotation folder location"
@@ -795,23 +795,30 @@ class TablePrinter {
 
 class ChatManager {
   // Chat messages with this prefix will be ignored by command parser
-  ignore_prefix = "[easy_anno]";
+  prefix = "[easy_anno]";
 
   constructor(context) {
     this.context = context;
   }
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
-  sendChatMessage(message) {
+  sendChatMessage(message, include_copy_tip) {
     const copy_tip = "(Tip) To copy text from chat: Left-click & drag to highlight, then right-click and select 'Copy highlighted text'.";
 
-    this.context.scheduler.addTask(16,
-      () => Instance.ServerCommand(`say "${this.ignore_prefix} ${copy_tip}"`)
-    );
+    if (include_copy_tip) {
+      this.context.scheduler.addTask(16,
+        () => Instance.ServerCommand(`say "${this.prefix} ${copy_tip}"`)
+      );
+    }
 
     this.context.scheduler.addTask(48,
-      () => Instance.ServerCommand(`say "${this.ignore_prefix} ${message}"`)
+      () => Instance.ServerCommand(`say "${this.prefix} ${message}"`)
     );
+  }
+
+  showReloadTip() {
+    const message = "Tip: Use 'reload' if annotation elements aren't rendering properly (common after respawning).";
+    this.sendChatMessage(message, false);
   }
 
   handlePlayerChat({ text }) {
@@ -1650,6 +1657,10 @@ Instance.OnPlayerChat(
 
 Instance.OnScriptInput("spawner_triggered",
   (e) => context.spawnerManager.handleSpawnerTriggered(e)
+);
+
+Instance.OnPlayerKill(
+  (e) => context.chatManager.showReloadTip()
 );
 
 // Initial setup
