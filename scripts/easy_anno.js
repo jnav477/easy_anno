@@ -938,7 +938,7 @@ class ChatManager {
 
 class StorageManager {
   has_unsaved_changes = false;
-  currently_loaded_file;
+  currently_loaded_file = this.getDefaultAnnotationFilename();
 
   constructor(context) {
     this.context = context;
