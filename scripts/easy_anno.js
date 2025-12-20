@@ -263,8 +263,8 @@ class UIManager {
   showWelcomeMessage() {
     const welcome_message =
       "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
-      "Type 'help' in chat for a list of available commands.\n" +
-      "Type 'demo' in chat for a link to the easy_anno demonstration video on YouTube.";
+      "Type /help in chat for a list of available commands.\n" +
+      "Type /demo in chat for a link to the easy_anno demonstration video on YouTube.";
     ;
 
     this.setNotificationMessage(welcome_message);
@@ -310,7 +310,7 @@ class UIManager {
     let message, color;
 
     if (this.context.storageManager.has_unsaved_changes) {
-      message = "You have unsaved changes. Use 'save'/'saveas' before exiting map or they will be lost.";
+      message = "You have unsaved changes. Use /save or /saveas before exiting map or they will be lost.";
       color = Color.RED;
 
     } else {
@@ -497,9 +497,12 @@ class HelpMenu {
     [
       "/load <filename>",
       "load new_nuke_nades",
-      `Loads annotations from the specified file.
+      `Loads annotations from the specified file. 
       
-      Note: If specified file does not exist, it will be created when you use 'save'.`
+      Note:
+      - Annotation file must be in the default save location (You can use /files to get the path to this folder).
+      - See /demo for instructions for loading annotations downloaded from the Steam Workshop.
+      - If specified file does not exist, it will be created when you use /save.`
     ],
     [
       "/reload",
@@ -817,7 +820,7 @@ class ChatManager {
   }
 
   showReloadTip() {
-    const message = "Tip: Use 'reload' if annotation elements aren't rendering properly (common after respawning).";
+    const message = "Tip: Use /reload if annotation elements aren't rendering properly (common after respawning).";
     this.sendChatMessage(message, false);
   }
 
@@ -860,11 +863,11 @@ class ChatManager {
           return this.context.easyAnno.clearAllAnnotations();
 
         case "save":
-          // Note: Reject if the typed command contained any more than "/save" (in case user meant to use 'saveas')
+          // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
           // TODO: This one check makes this method require text even though none of the other commands need it
           // Maybe rework so this check is reusable for other destructive commands
           if (text.replace(/\s/g, "") !== "/save") {
-            const message = "Command 'save' does not take any parameters. Did you mean to use 'saveas'?";
+            const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
             throw new CustomError(message);
           }
 
@@ -910,8 +913,9 @@ class ChatManager {
           return this.context.uiManager.toggleDebugMode();
 
         default:
-          this.context.uiManager.setErrorMessage(`Command '${cmd}' not recognized. Type 'help' in chat for a detailed list of commands.`);
+          this.context.uiManager.setErrorMessage(`Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`);
       }
+
     } catch (error) {
       if (error instanceof CustomError)
         this.displayChatCommandError(cmd, error.message);
@@ -954,13 +958,13 @@ class ChatManager {
   }
 
   displayChatCommandError(command, error_details) {
-    const message = `Failed to execute command '${command}'. Type 'help' in chat for command usage details.\n${error_details}`;
+    const message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
     this.context.uiManager.setErrorMessage(message);
   }
 
   validateParameterCount(cmd, min_args, args) {
     if (args.length < min_args)
-      throw new CustomError(`Command '${cmd}' requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
+      throw new CustomError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
   }
 }
 
@@ -1033,9 +1037,9 @@ class StorageManager {
     this.validateFilename(filename);
 
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
-      "Use 'save' or 'saveas' to if you don't want to lose them.\n" +
-      "Use 'append' to load annotations without clearing currently existing ones.\n" +
-      "Use 'discard' to permanently remove them.";
+      "Use /save or /saveas to if you don't want to lose them.\n" +
+      "Use /append to load annotations without clearing currently existing ones.\n" +
+      "Use /discard to permanently remove them.";
 
     if (this.has_unsaved_changes) {
       this.context.uiManager.setErrorMessage(UNSAVED_CHANGES_WARNING);
