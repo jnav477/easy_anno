@@ -19,6 +19,10 @@ class LineupCache {
     angles: null,
   };
 
+  // These properties are only used by /addnextshot command
+  saved_label = null;
+  waiting_for_gunshot = false;
+
   constructor(context) {
     this.context = context;
   }
@@ -461,19 +465,31 @@ class HelpMenu {
     [
       "/add <label (Optional)>",
       "/add Window smoke",
-      `Annotates your last-thrown grenade using your current position (works for all throws).
+      `Annotates your last-thrown grenade using your current position.
       
       To use:
       1. Throw a grenade
       2. Go back to the original lineup position
-      3. Stand still and use the /add command`
+      3. Stand still and use the /add command
+      4. The annotation will be created where your crosshair was aiming`
     ],
     [
       "/autoadd <label (Optional)>",
-      "/autoadd Connector smoke",
+      "/autoadd Monster smoke",
       `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
 
       Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the regular /add command instead.`
+    ],
+    [
+      "/addnextshot <label (Optional)>",
+      "/addnextshot Connector smoke",
+      `Annotates your last grenade using the position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
+      
+      To use:
+      1. Throw a grenade
+      2. Use the /addnextshot command (you'll be notified that the command is "primed")
+      3. Return to the original lineup position and fire any weapon
+      4. The annotation will be created where your crosshair was aiming`
     ],
     [
       "/addspot",
@@ -878,6 +894,9 @@ class ChatManager {
 
         case "autoadd":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
+
+        case "addnextshot":
+          return this.context.easyAnno.primeAddNextShot(args[0]);
 
         case "addspot":
           return this.context.easyAnno.addSpot();
@@ -1653,13 +1672,31 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
+  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
+  createMovingAnnotation(label) {
+    this.validateGrenadeHasBeenCached();
+
+    // Create annotation without teleporting to last throw position
+    const annotation_job = new AnnotationJob({
+      context: this.context,
+      grenade_type: this.context.lineupCache.grenade_type,
+      label: label,
+      movingThrow: true, // TODO: remove this property
+    });
+
+    annotation_job.run();
+
+    this.context.storageManager.has_unsaved_changes = true;
+  }
+
   // Teleport to position of last-thrown grenade and create annotations
   // Only meant to be used for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
+  // TODO: change name of function
   createStationaryAnnotation(label) {
     this.validateGrenadeHasBeenCached();
 
     if (this.context.lineupCache.was_moving)
-      throw new CustomError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry using /add instead (works for all throws).");
+      throw new CustomError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry using the regular /add command instead.");
 
     this.context.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
@@ -1692,21 +1729,19 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
-  createMovingAnnotation(label) {
-    this.validateGrenadeHasBeenCached();
+  primeAddNextShot(label) {
+    this.context.lineupCache.saved_label = label;
+    this.context.lineupCache.waiting_for_gunshot = true;
 
-    // Create annotation without teleporting to last throw position
-    const annotation_job = new AnnotationJob({
-      context: this.context,
-      grenade_type: this.context.lineupCache.grenade_type,
-      label: label,
-      movingThrow: true,
-    });
+    const message = "/addnextshot has been primed.\nReturn the the original lineup position, then fire any weapon to create an annotation.";
+    this.context.uiManager.setNotificationMessage(message);
+  }
 
-    annotation_job.run();
-
-    this.context.storageManager.has_unsaved_changes = true;
+  handleGunfire() {
+    if (this.context.lineupCache.waiting_for_gunshot) {
+      this.createMovingAnnotation(this.context.lineupCache.saved_label);
+      this.context.lineupCache.waiting_for_gunshot = false;
+    }
   }
 
   clearAllAnnotations() {
@@ -1746,6 +1781,10 @@ context.easyAnno = new EasyAnno(context);
 
 Instance.OnGrenadeThrow(
   ({ projectile }) => context.lineupCache.setFromGrenadeProjectile(projectile)
+);
+
+Instance.OnGunFire(
+  (e) => context.easyAnno.handleGunfire()
 );
 
 Instance.OnPlayerChat(
