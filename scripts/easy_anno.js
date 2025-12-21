@@ -490,7 +490,7 @@ class HelpMenu {
     ],
     [
       "/saveas <filename>",
-      "saveas new_nuke_nades",
+      "/saveas new_nuke_nades",
       `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default
       Important: Filename cannot contain spaces.
 
@@ -498,7 +498,7 @@ class HelpMenu {
     ],
     [
       "/load <filename>",
-      "load new_nuke_nades",
+      "/load new_nuke_nades",
       `Loads annotations from the specified file. 
       
       Note:
