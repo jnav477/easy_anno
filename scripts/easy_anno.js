@@ -67,6 +67,14 @@ class PlayerPawnManager {
     return this.getPawnPosition(player_zero_pawn);
   }
 
+  playerZeroIsMovingHorizontally() {
+    const player_zero_pawn = this.getPlayerZeroPawn();
+    const { x, y, z } = player_zero_pawn.GetAbsVelocity();
+
+    // Ignore movement along the vertical z-axis (jumping)
+    return (x !== 0) || (y !== 0);
+  }
+
   getPawnPosition(pawn) {
 
     return {
@@ -228,7 +236,7 @@ const Color = {
 };
 
 class UIManager {
-  debug_mode = false;
+  debug_mode = true;
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
@@ -328,8 +336,9 @@ class UIManager {
     this.showLastThrowPosition();
     this.showIsCrouching();
     this.showDetailedErrorMessage();
-    this.showSpawnerLocation();
-    this.showSpawnerCount();
+    this.showPlayerZeroIsMovingHorizontally();
+    // this.showSpawnerLocation();
+    // this.showSpawnerCount();
   }
 
   showLastThrownGrenade() {
@@ -367,6 +376,11 @@ class UIManager {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     this.drawOnRow(message, 10, Color.WHITE);
+  }
+
+  showPlayerZeroIsMovingHorizontally() {
+    const is_moving_horizontally = this.context.playerPawnManager.playerZeroIsMovingHorizontally();
+    this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 11, Color.WHITE);
   }
 
   showSpawnerLocation() {
