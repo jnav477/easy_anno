@@ -13,6 +13,7 @@ class CustomError extends Error {
 
 class LineupCache {
   grenade_type = null;
+  was_moving = null;
   position = {
     location: null,
     angles: null,
@@ -31,6 +32,7 @@ class LineupCache {
   set(grenade_projectile, position) {
     this.grenade_type = this.getGrenadeType(grenade_projectile);
     this.position = position;
+    this.was_moving = this.context.playerPawnManager.playerZeroIsMovingHorizontally();
   };
 
   isEmpty() {
@@ -334,9 +336,10 @@ class UIManager {
   drawDebugMessages() {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
-    this.showIsCrouching();
-    this.showDetailedErrorMessage();
+    this.showWasMovingDuringLastThrow();
+    // this.showIsCrouching();
     this.showPlayerZeroIsMovingHorizontally();
+    this.showDetailedErrorMessage();
     // this.showSpawnerLocation();
     // this.showSpawnerCount();
   }
@@ -370,6 +373,10 @@ class UIManager {
 
     this.drawOnRow(positionMessage, 8, Color.WHITE);
     this.drawOnRow(anglesMessage, 9, Color.WHITE);
+  }
+
+  showWasMovingDuringLastThrow() {
+    this.drawOnRow(`lineupCache.was_moving: ${this.context.lineupCache.was_moving}`, 10, Color.WHITE);
   }
 
   showIsCrouching() {
