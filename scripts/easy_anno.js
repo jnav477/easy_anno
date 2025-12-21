@@ -537,14 +537,9 @@ class HelpMenu {
       Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
     [
-      "/hidespawns",
-      "/hidespawns",
-      "Hides spawnpoint teleporters."
-    ],
-    [
-      "/showspawns",
-      "/showspawns",
-      "Reveals spawnpoint teleporters."
+      "/spawns",
+      "/spawns",
+      "Toggles visibility of spawnpoint teleporters."
     ],
     [
       "/radar",
@@ -906,11 +901,8 @@ class ChatManager {
         case "files":
           return this.context.helpMenu.printAnnotationFolderPath();
 
-        case "hidespawns":
-          return this.context.spawnerManager.hideAllSpawners();
-
-        case "showspawns":
-          return this.context.spawnerManager.showAllSpawners();
+        case "spawns":
+          return this.context.spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
           return this.context.uiManager.toggleRadar();
@@ -1167,7 +1159,10 @@ class Spawner {
 }
 
 class SpawnerManager {
-  // Note: spawn_id means a value like ct_1, ct_2, t_1, t_2
+  // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
+  spawners_visible = false;
+
+  // Note: Keys are <spawn_id>s, meaning a value like ct_1, ct_2, t_1, t_2
   spawners;
 
   spawnpoints = {
@@ -1345,17 +1340,34 @@ class SpawnerManager {
     this.context = context;
   }
 
+  toggleSpawnerVisibility() {
+    if (this.spawners_visible)
+      this.hideAllSpawners();
+
+    else
+      this.showAllSpawners();
+  }
+
+
   hideAllSpawners() {
+    if (!this.spawners_visible)
+      return;
+
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
       const spawner_model = spawner.getModel();
       spawner_model.Unglow();
     }
 
+    this.spawners_visible = false;
+
     this.context.uiManager.setNotificationMessage("Spawnpoint teleporters hidden");
   }
 
   showAllSpawners() {
+    if (this.spawners_visible)
+      return;
+
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id];
       const spawner_model = spawner.getModel();
@@ -1363,6 +1375,8 @@ class SpawnerManager {
       const glow_color = this.getGlowColor(spawn_id);
       spawner_model.Glow(glow_color);
     }
+
+    this.spawners_visible = true;
 
     this.context.uiManager.setNotificationMessage("Spawnpoint teleporters revealed");
   }
