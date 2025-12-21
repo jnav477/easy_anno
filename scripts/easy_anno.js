@@ -999,7 +999,7 @@ class ChatManager {
 
 
     if (args.length === 0) { // No bracketed params
-      if (rest_of_text.length > 1) // One unbracketed param
+      if (rest_of_text.length > 0) // One unbracketed param
         args = [rest_of_text];
     }
 
