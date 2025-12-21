@@ -1010,16 +1010,16 @@ class StorageManager {
     return formatted;
   }
 
-  validateFilename(filename) {
+  validateFilename(filename, attempting_to_save) {
     if (filename.includes(" "))
       throw new CustomError("Filename cannot contain spaces.");
 
     if (filename.includes("."))
-      throw new CustomError("Filename should not contain extensions (.txt, .cfg).\nThe extension .txt will be added automatically.");
+      throw new CustomError("Filename should not contain extensions (e.g. '.txt').\nThe extension .txt will be added automatically.");
 
-    if (filename.startsWith("easy_anno_preset_"))
-      Instance.Msg("Error should be thrown here, currently disabled");
-    // TODO: re-enable throw new CustomError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
+    // Allow LOADING from preset file, but NOT saving (overwriting) it
+    if (attempting_to_save && filename.startsWith("easy_anno_preset_"))
+      throw new CustomError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
   }
 
   saveCurrentlyLoadedFile() {
@@ -1027,7 +1027,7 @@ class StorageManager {
   }
 
   saveAnnotations(filename) {
-    this.validateFilename(filename);
+    this.validateFilename(filename, true);
 
     Instance.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
@@ -1048,7 +1048,7 @@ class StorageManager {
   }
 
   loadAnnotationFile(filename) {
-    this.validateFilename(filename);
+    this.validateFilename(filename, false);
 
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
       "Use /save or /saveas to if you don't want to lose them.\n" +
