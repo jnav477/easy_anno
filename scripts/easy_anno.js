@@ -1573,7 +1573,7 @@ class EasyAnno {
 
   validateGrenadeHasBeenCached() {
     if (this.context.lineupCache.isEmpty())
-      throw new CustomError("You haven't thrown any grenades yet.\nThrow a grenade first, then use `add` or `addm` to annotate it.");
+      throw new CustomError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /add or /addm to annotate it.");
   }
 
   cleanup() {
