@@ -890,10 +890,10 @@ class ChatManager {
           return this.context.easyAnno.rethrow();
 
         case "add":
-          return this.context.easyAnno.createMovingAnnotation(args[0]);
+          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
 
         case "autoadd":
-          return this.context.easyAnno.createStationaryAnnotation(args[0]);
+          return this.context.easyAnno.createAnnotationFromLastThrowPosition(args[0]);
 
         case "addnextshot":
           return this.context.easyAnno.primeAddNextShot(args[0]);
@@ -1673,7 +1673,7 @@ class EasyAnno {
   }
 
   // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
-  createMovingAnnotation(label) {
+  createAnnotationUsingCurrentPosition(label) {
     this.validateGrenadeHasBeenCached();
 
     // Create annotation without teleporting to last throw position
@@ -1689,10 +1689,9 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  // Teleport to position of last-thrown grenade and create annotations
-  // Only meant to be used for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
-  // TODO: change name of function
-  createStationaryAnnotation(label) {
+  // Teleport to position of last-thrown grenade and create annotation
+  // Only works properly for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
+  createAnnotationFromLastThrowPosition(label) {
     this.validateGrenadeHasBeenCached();
 
     if (this.context.lineupCache.was_moving)
@@ -1739,7 +1738,7 @@ class EasyAnno {
 
   handleGunfire() {
     if (this.context.lineupCache.waiting_for_gunshot) {
-      this.createMovingAnnotation(this.context.lineupCache.saved_label);
+      this.createAnnotationUsingCurrentPosition(this.context.lineupCache.saved_label);
       this.context.lineupCache.waiting_for_gunshot = false;
     }
   }
