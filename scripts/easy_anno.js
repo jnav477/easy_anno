@@ -84,6 +84,7 @@ class PlayerPawnManager {
 
   setLocation({ x, y, z }) {
     this.removeMomentum();
+    Instance.ServerCommand("noclip 0");
 
     const setpos_command = `setpos ${x} ${y} ${z}`;
     Instance.ServerCommand(setpos_command);
