@@ -453,18 +453,18 @@ class HelpMenu {
     ],
     [
       "/add <label>",
-      "/add Connector smoke",
-      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
-
-      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
+      "/add Window smoke",
+      `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first throw a grenade. Then, go back to the original lineup position, stand still, and use the /add command.
 
       Parameters:
       - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
     ],
     [
-      "/addm <label>",
-      "/addm Window smoke",
-      `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first perform the grenade throw. Then, go back to the original lineup position, stand still, and execute the addm command.
+      "/autoadd <label>",
+      "/autoadd Connector smoke",
+      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
+
+      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
 
       Parameters:
       - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
@@ -868,10 +868,10 @@ class ChatManager {
           return this.context.easyAnno.rethrow();
 
         case "add":
-          return this.context.easyAnno.createStationaryAnnotation(args[0]);
-
-        case "addm":
           return this.context.easyAnno.createMovingAnnotation(args[0]);
+
+        case "autoadd":
+          return this.context.easyAnno.createStationaryAnnotation(args[0]);
 
         case "addspot":
           return this.context.easyAnno.addSpot();
@@ -1647,6 +1647,8 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
+  // Teleport to position of last-thrown grenade and create annotations
+  // Only meant to be used for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
   createStationaryAnnotation(label) {
     this.validateGrenadeHasBeenCached();
 
@@ -1681,6 +1683,7 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
+  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
   createMovingAnnotation(label) {
     this.validateGrenadeHasBeenCached();
 
