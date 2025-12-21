@@ -547,9 +547,9 @@ class HelpMenu {
       "Reveals spawnpoint teleporters."
     ],
     [
-      "/toggleradar",
-      "/toggleradar",
-      `Hides/reveals radar.
+      "/radar",
+      "/radar",
+      `Toggles visibility of radar.
       
       Note: Radar is disabled by default to not cover UI messages.`
     ],
@@ -912,7 +912,7 @@ class ChatManager {
         case "showspawns":
           return this.context.spawnerManager.showAllSpawners();
 
-        case "toggleradar":
+        case "radar":
           return this.context.uiManager.toggleRadar();
 
         case "restart":
