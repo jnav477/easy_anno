@@ -433,6 +433,11 @@ class HelpMenu {
       `Kills live grenades (e.g. bloomed smokes and burning mollies).`
     ],
     [
+      "/rethrow",
+      "/rethrow",
+      "Re-throws the last grenade you threw"
+    ],
+    [
       "/add <label>",
       "/add Connector smoke",
       `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
@@ -844,6 +849,9 @@ class ChatManager {
 
         case "cleanup":
           return this.context.easyAnno.cleanup();
+
+        case "rethrow":
+          return this.context.easyAnno.rethrow();
 
         case "add":
           return this.context.easyAnno.createStationaryAnnotation(args[0]);
@@ -1563,6 +1571,11 @@ class EasyAnno {
     this.context = context;
   }
 
+  validateGrenadeHasBeenCached() {
+    if (this.context.lineupCache.isEmpty())
+      throw new CustomError("You haven't thrown any grenades yet.\nThrow a grenade first, then use `add` or `addm` to annotate it.");
+  }
+
   cleanup() {
     const cleanup_command = `
       ent_fire smokegrenade_projectile kill;
@@ -1577,6 +1590,12 @@ class EasyAnno {
     Instance.ServerCommand(cleanup_command);
 
     this.context.uiManager.setNotificationMessage("Cleaned up live grenades.");
+  }
+
+  rethrow() {
+    this.validateGrenadeHasBeenCached();
+    Instance.ServerCommand("sv_rethrow_last_grenade ");
+    this.context.uiManager.setNotificationMessage("Re-throwing last grenade you threw");
   }
 
   undoLastAnnotation() {
@@ -1607,10 +1626,7 @@ class EasyAnno {
   }
 
   createStationaryAnnotation(label) {
-    if (this.context.lineupCache.isEmpty()) {
-      this.context.uiManager.setErrorMessage("You haven't thrown any grenades yet.\nThrow a grenade first, then use `add` or `addm` to annotate it.");
-      return;
-    }
+    this.validateGrenadeHasBeenCached();
 
     this.context.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
@@ -1644,10 +1660,7 @@ class EasyAnno {
   }
 
   createMovingAnnotation(label) {
-    if (this.context.lineupCache.isEmpty()) {
-      this.context.uiManager.setNotificationMessage("You haven't thrown any grenades yet. Throw a grenade first, then use `add` or `addm` to annotate it.");
-      return;
-    }
+    this.validateGrenadeHasBeenCached();
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
