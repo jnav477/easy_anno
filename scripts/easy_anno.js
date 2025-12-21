@@ -1138,6 +1138,8 @@ class ServerManager {
       mp_freezetime 0;
       mp_buytime 9999;
       mp_buy_anywhere 1;
+      mp_ct_default_grenades weapon_smokegrenade weapon_flashbang weapon_hegrenade weapon_incgrenade
+      mp_t_default_grenades weapon_smokegrenade weapon_flashbang weapon_hegrenade weapon_molotov
       sv_infinite_ammo 2;
       ammo_grenade_limit_total 5;
       cl_versus_intro 0;
