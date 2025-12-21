@@ -263,9 +263,10 @@ class UIManager {
   showWelcomeMessage() {
     const welcome_message =
       "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
-      "Type /help in chat for a list of available commands.\n" +
-      "Type /demo in chat for a link to the easy_anno demonstration video on YouTube.";
-    ;
+      "Use /help for a list of available commands.\n" +
+      "Use /demo for a link to the easy_anno demonstration video on YouTube.\n" +
+      "Use /preset to load a set of annotations for utility used by easy_anno's creator."
+      ;
 
     this.setNotificationMessage(welcome_message);
   }
@@ -490,11 +491,6 @@ class HelpMenu {
       WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     [
-      "/loaddefault",
-      "/loaddefault",
-      "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
-    ],
-    [
       "/load <filename>",
       "load new_nuke_nades",
       `Loads annotations from the specified file. 
@@ -503,6 +499,16 @@ class HelpMenu {
       - Annotation file must be in the default save location (You can use /files to get the path to this folder).
       - See /demo for instructions for loading annotations downloaded from the Steam Workshop.
       - If specified file does not exist, it will be created when you use /save.`
+    ],
+    [
+      "/loaddefault",
+      "/loaddefault",
+      "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
+    ],
+    [
+      "/preset",
+      "/preset",
+      "Appends a set of pre-loaded annotations for utility used by easy_anno's creator."
     ],
     [
       "/reload",
@@ -877,12 +883,15 @@ class ChatManager {
           this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.saveAnnotations(args[0]);
 
-        case "loaddefault":
-          return this.context.storageManager.loadDefaultAnnotationFile();
-
         case "load":
           this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.loadAnnotationFile(args[0]);
+
+        case "loaddefault":
+          return this.context.storageManager.loadDefaultAnnotationFile();
+
+        case "preset":
+          return this.context.storageManager.appendPresetAnnotations();
 
         case "reload":
           return this.context.storageManager.reloadCurrentAnnotations();
@@ -986,15 +995,16 @@ class StorageManager {
     return default_annotation_filename;
   }
 
-  isDefaultFilename(filename) {
-    return filename === this.getDefaultAnnotationFilename();
+  getPresetAnnotationsFilename() {
+    const map_name = Instance.GetMapName();
+    return map_name.replace("de_", "easy_anno_preset_");
   }
 
   getFormattedFilename(filename) {
     // Adds .txt and "(Default file)" if appropriate
     let formatted = `${filename}.txt`;
 
-    if (this.isDefaultFilename(filename))
+    if (filename === this.getDefaultAnnotationFilename())
       formatted = `${formatted} (Default file)`;
 
     return formatted;
@@ -1005,7 +1015,11 @@ class StorageManager {
       throw new CustomError("Filename cannot contain spaces.");
 
     if (filename.includes("."))
-      throw new CustomError("Filename should not contain extensions (.txt, .cfg). The extension .txt will be added automatically.");
+      throw new CustomError("Filename should not contain extensions (.txt, .cfg).\nThe extension .txt will be added automatically.");
+
+    if (filename.startsWith("easy_anno_preset_"))
+      Instance.Msg("Error should be thrown here, currently disabled");
+    // TODO: re-enable throw new CustomError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
   }
 
   saveCurrentlyLoadedFile() {
@@ -1067,6 +1081,12 @@ class StorageManager {
     this.context.storageManager.has_unsaved_changes = true;
 
     this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+  }
+
+  appendPresetAnnotations() {
+    const preset_annotations_filename = this.getPresetAnnotationsFilename();
+    this.appendAnnotations(preset_annotations_filename);
+    this.context.uiManager.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
   }
 
   discardUnsavedChanges() {
