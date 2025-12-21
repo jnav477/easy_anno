@@ -1552,6 +1552,9 @@ class SpawnerManager {
   }
 
   handleSpawnerTriggered({ caller }) {
+    if (!this.spawners_visible)
+      return;
+
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
