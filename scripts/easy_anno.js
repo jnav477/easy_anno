@@ -209,11 +209,11 @@ class Scheduler {
 };
 
 class AnnotationJob {
-  constructor({ context, grenade_type, label, movingThrow }) {
+  constructor({ context, grenade_type, label, message }) {
     this.context = context;
     this.grenade_type = grenade_type;
     this.label = label ?? "";
-    this.mode = movingThrow ? "moving" : "stationary";
+    this.message = message;
   }
 
   run() {
@@ -221,7 +221,7 @@ class AnnotationJob {
     Instance.Msg(`annotation_command: ${annotation_command}`);
     Instance.ServerCommand(annotation_command);
 
-    this.context.uiManager.setNotificationMessage(`Created annotation for ${this.mode} ${this.grenade_type} throw`);
+    this.context.uiManager.setNotificationMessage(this.message);
     this.context.soundEffectPlayer.play(SoundEffect.CREATE_ANNOTATION);
   }
 
@@ -1673,15 +1673,19 @@ class EasyAnno {
   }
 
   // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
-  createAnnotationUsingCurrentPosition(label) {
+  createAnnotationUsingCurrentPosition(label, message = null) {
     this.validateGrenadeHasBeenCached();
+
+    // Allow #handleGunfire to override message (created using /addnextshot), otherwise use default message (regular /add command)
+    if (!message)
+      message = "Annotated last-thrown grenade using current position";
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
       context: this.context,
       grenade_type: this.context.lineupCache.grenade_type,
       label: label,
-      movingThrow: true, // TODO: remove this property
+      message: message,
     });
 
     annotation_job.run();
@@ -1720,7 +1724,7 @@ class EasyAnno {
       context: this.context,
       grenade_type: grenade_type,
       label: label,
-      movingThrow: false,
+      message: "Auto-annotated last-thrown grenade",
     });
 
     this.context.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
@@ -1729,6 +1733,8 @@ class EasyAnno {
   }
 
   primeAddNextShot(label) {
+    this.validateGrenadeHasBeenCached();
+
     this.context.lineupCache.saved_label = label;
     this.context.lineupCache.waiting_for_gunshot = true;
 
@@ -1738,7 +1744,11 @@ class EasyAnno {
 
   handleGunfire() {
     if (this.context.lineupCache.waiting_for_gunshot) {
-      this.createAnnotationUsingCurrentPosition(this.context.lineupCache.saved_label);
+      this.createAnnotationUsingCurrentPosition(
+        this.context.lineupCache.saved_label,
+        "Annotated last-thrown grenade using gunshot direction"
+      );
+
       this.context.lineupCache.waiting_for_gunshot = false;
     }
   }
