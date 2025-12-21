@@ -1032,6 +1032,16 @@ class StorageManager {
       throw new CustomError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
   }
 
+  validateNoUnsavedChanges() {
+    const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
+      "Use /save or /saveas to if you don't want to lose them.\n" +
+      "Use /append to load annotations without clearing currently existing ones.\n" +
+      "Use /discard to permanently remove them.";
+
+    if (this.has_unsaved_changes)
+      throw new CustomError(UNSAVED_CHANGES_WARNING);
+  }
+
   saveCurrentlyLoadedFile() {
     this.saveAnnotations(this.currently_loaded_file);
   }
@@ -1059,16 +1069,7 @@ class StorageManager {
 
   loadAnnotationFile(filename) {
     this.validateFilename(filename, false);
-
-    const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
-      "Use /save or /saveas to if you don't want to lose them.\n" +
-      "Use /append to load annotations without clearing currently existing ones.\n" +
-      "Use /discard to permanently remove them.";
-
-    if (this.has_unsaved_changes) {
-      this.context.uiManager.setErrorMessage(UNSAVED_CHANGES_WARNING);
-      return;
-    }
+    this.validateNoUnsavedChanges();
 
     Instance.ServerCommand(`annotation_load ${filename}`);
 
@@ -1087,6 +1088,12 @@ class StorageManager {
   }
 
   appendAnnotations(filename) {
+    this.validateFilename(filename, false);
+
+    // Note: Use of /append is prevented if there are unsaved changes because undoing append requires doing /undo for every annotation appended
+    // If in future `annotation_append` was made reversible with one command this check could be removed.
+    this.validateNoUnsavedChanges();
+
     Instance.ServerCommand(`annotation_append ${filename}`);
     this.context.storageManager.has_unsaved_changes = true;
 
@@ -1108,8 +1115,6 @@ class StorageManager {
     this.context.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
     this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
-
-  // TODO: Jet's annotations
 }
 
 class ServerManager {
