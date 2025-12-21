@@ -459,22 +459,21 @@ class HelpMenu {
       "Re-throws the last grenade you threw"
     ],
     [
-      "/add <label>",
+      "/add <label (Optional)>",
       "/add Window smoke",
-      `Annotates your last-thrown grenade using your current position. Intended to be used for MOVING throws. To use, first throw a grenade. Then, go back to the original lineup position, stand still, and use the /add command.
-
-      Parameters:
-      - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+      `Annotates your last-thrown grenade using your current position (works for all throws).
+      
+      To use:
+      1. Throw a grenade
+      2. Go back to the original lineup position
+      3. Stand still and use the /add command`
     ],
     [
-      "/autoadd <label>",
+      "/autoadd <label (Optional)>",
       "/autoadd Connector smoke",
       `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
 
-      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the addm command instead.
-
-      Parameters:
-      - label (Optional): Sets the text that will be shown in the floating label above the standing and aiming annotations. If left blank, these labels will be hidden.`
+      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the regular /add command instead.`
     ],
     [
       "/addspot",
@@ -484,7 +483,7 @@ class HelpMenu {
       Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
     ],
     [
-      "/addtext [<title>] [<description>]",
+      "/addtext [<title (Optional)>] [<description (Optional)>]",
       "/addtext [This text will be large] [This text will be small]",
       `Creates a floating text annotation that faces the player.
       Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
@@ -1658,6 +1657,9 @@ class EasyAnno {
   // Only meant to be used for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
   createStationaryAnnotation(label) {
     this.validateGrenadeHasBeenCached();
+
+    if (this.context.lineupCache.was_moving)
+      throw new CustomError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry using /add instead (works for all throws).");
 
     this.context.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
