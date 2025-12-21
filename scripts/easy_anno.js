@@ -845,7 +845,7 @@ class ChatManager {
           return this.context.helpMenu.printHelp();
 
         case "demo": // TODO
-          return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this message will be updated with the link.");
+          return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this command will be updated to return the link.");
 
         case "cleanup":
           return this.context.easyAnno.cleanup();
