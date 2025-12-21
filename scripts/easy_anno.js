@@ -989,7 +989,16 @@ class StorageManager {
   }
 
   getPresetAnnotationsFilename() {
+    const NO_PRESET_ANNOTATIONS = [
+      "de_vertigo",
+      "de_train",
+    ];
+
     const map_name = Instance.GetMapName();
+
+    if (NO_PRESET_ANNOTATIONS.includes(map_name))
+      throw new CustomError(`Map creator doesn't know any grenades on Vertigo or Train (xD)`);
+
     return map_name.replace("de_", "easy_anno_preset_");
   }
 
