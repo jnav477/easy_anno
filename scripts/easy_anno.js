@@ -462,14 +462,18 @@ class HelpMenu {
       `Prints a link to the easy_anno demonstration YouTube video.`
     ],
     [
-      "/cleanup",
-      "/cleanup",
+      `/cleanup
+      /cu`,
+      `/cleanup
+      /cu`,
       `Kills live grenades (e.g. bloomed smokes and burning mollies).`
     ],
     [
-      "/rethrow",
-      "/rethrow",
-      "Re-throws the last grenade you threw"
+      `/rethrow
+      /rt`,
+      `/rethrow
+      /rt`,
+      "Re-throws the last grenade you threw."
     ],
     [
       `/crouch
@@ -926,9 +930,11 @@ class ChatManager {
           return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this command will be updated to return the link.");
 
         case "cleanup":
+        case "cu":
           return this.context.easyAnno.cleanup();
 
         case "rethrow":
+        case "rt":
           return this.context.easyAnno.rethrow();
 
         case "crouch":
