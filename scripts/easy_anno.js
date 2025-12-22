@@ -19,7 +19,7 @@ class LineupCache {
     angles: null,
   };
 
-  // These properties are only used by /addnextshot command
+  // These properties are only used by /addshot command
   saved_label = null;
   waiting_for_gunshot = false;
 
@@ -28,14 +28,11 @@ class LineupCache {
   }
 
   setFromGrenadeProjectile(projectile) {
-    const thrower_pawn = projectile.GetOwner();
-    const position = this.context.playerPawnManager.getPawnPosition(thrower_pawn);
-    this.set(projectile, position);
+    this.grenade_type = this.getGrenadeType(projectile);
   }
 
-  set(grenade_projectile, position) {
-    this.grenade_type = this.getGrenadeType(grenade_projectile);
-    this.position = position;
+  setPosition() {
+    this.position = this.context.playerPawnManager.getPlayerZeroPosition();
     this.was_moving = this.context.playerPawnManager.playerZeroIsMovingHorizontally();
   };
 
@@ -918,7 +915,7 @@ class ChatManager {
 
         case "autoadd":
         case "a":
-          return this.context.easyAnno.createAnnotationFromLastThrowPosition(args[0]);
+          return this.context.easyAnno.createAnnotationFromCachedThrowPosition(args[0]);
 
         case "addlastthrow":
         case "alt":
@@ -926,7 +923,7 @@ class ChatManager {
 
         case "addnextthrow":
         case "ant":
-          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
+          return this.context.easyAnno.primeAddNextThrow(args[0]);
 
         case "addshot":
         case "as":
@@ -1711,9 +1708,8 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  // Teleport to position of last-thrown grenade and create annotation
-  // Only works properly for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
-  createAnnotationFromLastThrowPosition(label) {
+  // Teleport to lineupcache.position and create annotation
+  createAnnotationFromCachedThrowPosition(label) {
     this.validateGrenadeHasBeenCached();
 
     if (this.context.lineupCache.was_moving)
@@ -1750,7 +1746,7 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
+  // Create annotation using player's CURRENT position (without teleporting), but LAST-THROWN grenade's DESTINATION
   createAnnotationUsingCurrentPosition(label, message = null) {
     this.validateGrenadeHasBeenCached();
 
@@ -1771,6 +1767,33 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
+  primeAddNextThrow() {
+    this.context.lineupCache.setPosition();
+    this.context.lineupCache.waiting_for_throw = true;
+
+    const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
+    this.context.uiManager.setNotificationMessage(message);
+  }
+
+  handleGrenadeThrow({ projectile }) {
+    const lineupCache = this.context.lineupCache;
+
+    // /addnextthrow has been primed
+    if (lineupCache.waiting_for_throw) {
+      lineupCache.waiting_for_throw = false;
+      lineupCache.setFromGrenadeProjectile(projectile);
+
+      this.context.uiManager.setNotificationMessage("Grenade thrown, creating annotation...");
+      this.context.scheduler.addTask(64,
+        () => this.createAnnotationFromCachedThrowPosition()
+      );
+
+    } else {
+      lineupCache.setFromGrenadeProjectile(projectile);
+      lineupCache.setPosition();
+    }
+  }
+
   primeAddNextShot(label) {
     this.validateGrenadeHasBeenCached();
 
@@ -1782,6 +1805,7 @@ class EasyAnno {
   }
 
   handleGunfire() {
+    // /addshot has been primed
     if (this.context.lineupCache.waiting_for_gunshot) {
       this.createAnnotationUsingCurrentPosition(
         this.context.lineupCache.saved_label,
@@ -1828,7 +1852,7 @@ context.spawnerManager = new SpawnerManager(context);
 context.easyAnno = new EasyAnno(context);
 
 Instance.OnGrenadeThrow(
-  ({ projectile }) => context.lineupCache.setFromGrenadeProjectile(projectile)
+  (e) => context.easyAnno.handleGrenadeThrow(e)
 );
 
 Instance.OnGunFire(
