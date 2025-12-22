@@ -241,6 +241,7 @@ const Color = {
   WHITE: { r: 255, g: 255, b: 255 },
 };
 
+// TODO: fix debug line rows
 class UIManager {
   debug_mode = true;
   notification_message = "";
@@ -463,45 +464,71 @@ class HelpMenu {
       "Re-throws the last grenade you threw"
     ],
     [
-      "/add <label (Optional)>",
-      "/add Window smoke",
+      `/autoadd <label (Optional)>
+      /a <label (Optional)>`,
+      `/autoadd Monster smoke
+      /a Monster smoke`,
+      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
+
+      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use /addnextthrow or /addlastthrow instead.`
+    ],
+    [
+      `/addlastthrow <label (Optional)>
+      /alt <label (Optional)>`,
+      `/addlastthrow Window smoke
+      /alt <label (Optional)>`,
       `Annotates your last-thrown grenade using your current position.
       
       To use:
       1. Throw a grenade
       2. Go back to the original lineup position
-      3. Stand still and use the /add command
+      3. Stand still and use the /alt command
       4. The annotation will be created where your crosshair was aiming`
     ],
     [
-      "/autoadd <label (Optional)>",
-      "/autoadd Monster smoke",
-      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
-
-      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use the regular /add command instead.`
+      `/addnextthrow <label (Optional)>
+      /ant <label (Optional)>`,
+      `/addnextthrow Window smoke
+      /ant <label (Optional)>`,
+      `Annotates the next grenade you throw using your current position.
+      
+      To use:
+      1. Stand in the lineup position
+      2. Stand still and use the /ant command (you'll be notified that the command is "primed")
+      3. Throw the grenade
+      4. The annotation will be created where your crosshair was aiming when you executed the /ant command`
     ],
     [
-      "/addnextshot <label (Optional)>",
-      "/addnextshot Connector smoke",
-      `Annotates your last grenade using the position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
+      `/addshot <label (Optional)>
+      /as <label (Optional)>`,
+      `/addnextshot Connector smoke
+      /as Connector smoke`,
+      `Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
       
       To use:
       1. Throw a grenade
-      2. Use the /addnextshot command (you'll be notified that the command is "primed")
+      2. Use the /addshot or /as command (you'll be notified that the command has been "primed")
       3. Return to the original lineup position and fire any weapon
-      4. The annotation will be created where your crosshair was aiming`
+      4. The annotation will be created where your crosshair was aiming aiming when you executed the /ans command`
     ],
     [
-      "/addspot",
-      "/addspot",
+      `/addspot
+      /spot`,
+      `/addspot
+      /spot`,
       `Creates a floating spot where your crosshair is currently aiming.
 
       Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
     ],
     [
-      "/addtext [<title (Optional)>] [<description (Optional)>]",
-      "/addtext [This text will be large] [This text will be small]",
+      `/addtext [<title (Optional)>] [<description (Optional)>]
+
+      /text [<title (Optional)>] [<description (Optional)>]`,
+      `/addtext [This text will be large] [This text will be small]
+
+      /text [This text will be large] [This text will be small]`,
       `Creates a floating text annotation that faces the player.
+
       Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
       
       Note:
@@ -889,19 +916,28 @@ class ChatManager {
         case "rethrow":
           return this.context.easyAnno.rethrow();
 
-        case "add":
-          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
-
         case "autoadd":
+        case "a":
           return this.context.easyAnno.createAnnotationFromLastThrowPosition(args[0]);
 
-        case "addnextshot":
+        case "addlastthrow":
+        case "alt":
+          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
+
+        case "addnextthrow":
+        case "ant":
+          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
+
+        case "addshot":
+        case "as":
           return this.context.easyAnno.primeAddNextShot(args[0]);
 
         case "addspot":
+        case "spot":
           return this.context.easyAnno.addSpot();
 
         case "addtext":
+        case "text":
           this.validateParameterCount(cmd, 1, args);
           return this.context.easyAnno.addText(args[0], args[1]);
 
@@ -1675,34 +1711,13 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
-  createAnnotationUsingCurrentPosition(label, message = null) {
-    this.validateGrenadeHasBeenCached();
-
-    // Allow #handleGunfire to override message (created using /addnextshot), otherwise use default message (regular /add command)
-    if (!message)
-      message = "Annotated last-thrown grenade using current position";
-
-    // Create annotation without teleporting to last throw position
-    const annotation_job = new AnnotationJob({
-      context: this.context,
-      grenade_type: this.context.lineupCache.grenade_type,
-      label: label,
-      message: message,
-    });
-
-    annotation_job.run();
-
-    this.context.storageManager.has_unsaved_changes = true;
-  }
-
   // Teleport to position of last-thrown grenade and create annotation
   // Only works properly for lineups where the player does not move HORIZONTALLY (jumping/crouching is okay)
   createAnnotationFromLastThrowPosition(label) {
     this.validateGrenadeHasBeenCached();
 
     if (this.context.lineupCache.was_moving)
-      throw new CustomError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry using the regular /add command instead.");
+      throw new CustomError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
     this.context.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
 
@@ -1731,6 +1746,27 @@ class EasyAnno {
     });
 
     this.context.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+
+    this.context.storageManager.has_unsaved_changes = true;
+  }
+
+  // Create annotation using player's CURRENT position, but LAST-THROWN grenade's DESTINATION
+  createAnnotationUsingCurrentPosition(label, message = null) {
+    this.validateGrenadeHasBeenCached();
+
+    // Allow #handleGunfire to override message (created using /addnextshot), otherwise use default message (regular /add command)
+    if (!message)
+      message = "Annotated last-thrown grenade using current position";
+
+    // Create annotation without teleporting to last throw position
+    const annotation_job = new AnnotationJob({
+      context: this.context,
+      grenade_type: this.context.lineupCache.grenade_type,
+      label: label,
+      message: message,
+    });
+
+    annotation_job.run();
 
     this.context.storageManager.has_unsaved_changes = true;
   }
