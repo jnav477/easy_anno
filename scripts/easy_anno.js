@@ -249,9 +249,8 @@ const Color = {
   WHITE: { r: 255, g: 255, b: 255 },
 };
 
-// TODO: fix debug line rows
 class UIManager {
-  debug_mode = true;
+  debug_mode = false;
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
@@ -349,12 +348,11 @@ class UIManager {
   drawDebugMessages() {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
-    // this.showWasMovingDuringLastThrow();
     this.showIsCrouching();
-    // this.showPlayerZeroIsMovingHorizontally();
-    // this.showDetailedErrorMessage();
-    // this.showSpawnerLocation();
-    // this.showSpawnerCount();
+    this.showPlayerZeroIsMovingHorizontally();
+    this.showDetailedErrorMessage();
+    this.showSpawnerLocation();
+    this.showSpawnerCount();
   }
 
   showLastThrownGrenade() {
@@ -386,33 +384,30 @@ class UIManager {
 
     this.drawOnRow(positionMessage, 8, Color.WHITE);
     this.drawOnRow(anglesMessage, 9, Color.WHITE);
-  }
-
-  showWasMovingDuringLastThrow() {
     this.drawOnRow(`lineupCache.was_moving: ${this.context.lineupCache.was_moving}`, 10, Color.WHITE);
   }
 
   showIsCrouching() {
     const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
-    this.drawOnRow(message, 10, Color.WHITE);
+    this.drawOnRow(message, 11, Color.WHITE);
   }
 
   showPlayerZeroIsMovingHorizontally() {
     const is_moving_horizontally = this.context.playerPawnManager.playerZeroIsMovingHorizontally();
-    this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 11, Color.WHITE);
+    this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, Color.WHITE);
   }
 
   showSpawnerLocation() {
     try {
       var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
-      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 12, Color.WHITE);
+      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
 
       var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
-      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
+      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 14, Color.WHITE);
 
     } catch {
-      this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found: ${x} ${y} ${z}`, 12, Color.WHITE);
+      this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found: ${x} ${y} ${z}`, 13, Color.WHITE);
     }
   }
 
@@ -502,7 +497,7 @@ class HelpMenu {
       1. Throw a grenade
       2. Go back to the original lineup position
       3. Stand still and use the /alt command
-      4. The annotation will be created where your crosshair was aiming`
+      4. The annotation will be created where your crosshair is aiming`
     ],
     [
       `/addnextthrow <label (Optional)>
@@ -513,7 +508,7 @@ class HelpMenu {
       
       To use:
       1. Stand in the lineup position
-      2. Stand still and use the /ant command (you'll be notified that the command is "primed")
+      2. Use the /ant command (you'll be notified that the command is "primed")
       3. Throw the grenade
       4. The annotation will be created where your crosshair was aiming when you executed the /ant command`
     ],
@@ -1684,7 +1679,7 @@ class EasyAnno {
 
   validateGrenadeHasBeenCached() {
     if (this.context.lineupCache.isEmpty())
-      throw new CustomError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /add or /addm to annotate it.");
+      throw new CustomError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /autoadd, /addlastthrow, or /addnextthrow to annotate it.");
   }
 
   cleanup() {
