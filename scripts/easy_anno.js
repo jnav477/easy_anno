@@ -126,6 +126,17 @@ class PlayerPawnManager {
     this.context.scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
   }
 
+  toggleCrouch() {
+    if (this.getPlayerZeroPawn().IsCrouched()) {
+      this.uncrouch();
+      this.context.uiManager.setNotificationMessage("Uncrouched");
+
+    } else {
+      this.crouch();
+      this.context.uiManager.setNotificationMessage("Crouched. Use /crouch (/c) to stand back up again");
+    }
+  }
+
   freezeAllPawns() {
     Instance.ServerCommand("sv_maxspeed 0");
   }
@@ -338,10 +349,10 @@ class UIManager {
   drawDebugMessages() {
     this.showLastThrownGrenade();
     this.showLastThrowPosition();
-    this.showWasMovingDuringLastThrow();
-    // this.showIsCrouching();
-    this.showPlayerZeroIsMovingHorizontally();
-    this.showDetailedErrorMessage();
+    // this.showWasMovingDuringLastThrow();
+    this.showIsCrouching();
+    // this.showPlayerZeroIsMovingHorizontally();
+    // this.showDetailedErrorMessage();
     // this.showSpawnerLocation();
     // this.showSpawnerCount();
   }
@@ -459,6 +470,13 @@ class HelpMenu {
       "/rethrow",
       "/rethrow",
       "Re-throws the last grenade you threw"
+    ],
+    [
+      `/crouch
+      /c`,
+      `/crouch
+      /c`,
+      `Toggles crouching state. Useful for annotation crouching AND moving (can't use /autoadd, but also can't type in chat without releasing CTRL).`
     ],
     [
       `/autoadd <label (Optional)>
@@ -912,6 +930,10 @@ class ChatManager {
 
         case "rethrow":
           return this.context.easyAnno.rethrow();
+
+        case "crouch":
+        case "c":
+          return this.context.playerPawnManager.toggleCrouch();
 
         case "autoadd":
         case "a":
