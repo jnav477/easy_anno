@@ -1222,6 +1222,7 @@ class ServerManager {
       gamemode_competitive;
       sv_cheats 1;
       sv_disable_radar 1;
+      mp_autokick 0;
       mp_limitteams 0;
       mp_autoteambalance 0;
       mp_match_end_changelevel 0;
