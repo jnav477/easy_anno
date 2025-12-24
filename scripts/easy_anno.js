@@ -133,7 +133,7 @@ class PlayerPawnManager {
 
     } else {
       this.crouch();
-      this.context.uiManager.setNotificationMessage("Crouched. Use /crouch (/c) to stand back up again");
+      this.context.uiManager.setNotificationMessage("Crouched. Repeat /crouch (/c) to stand back up again");
     }
   }
 
