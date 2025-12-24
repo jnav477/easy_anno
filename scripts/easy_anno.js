@@ -1791,8 +1791,9 @@ class EasyAnno {
     this.context.storageManager.has_unsaved_changes = true;
   }
 
-  primeAddNextThrow() {
+  primeAddNextThrow(label) {
     this.context.lineupCache.setPosition();
+    this.context.lineupCache.saved_label = label;
     this.context.lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
@@ -1809,7 +1810,7 @@ class EasyAnno {
 
       this.context.uiManager.setNotificationMessage("Grenade thrown, creating annotation...");
       this.context.scheduler.addTask(64,
-        () => this.createAnnotationFromCachedThrowPosition()
+        () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
 
     } else {
