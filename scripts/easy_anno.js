@@ -19,8 +19,9 @@ class LineupCache {
     angles: null,
   };
 
-  // These properties are only used by /addshot command
+  // Used by /addnextthrow and /addnextshot
   saved_label = null;
+  waiting_for_throw = false;
   waiting_for_gunshot = false;
 
   constructor(context) {
@@ -678,6 +679,21 @@ class HelpMenu {
     );
   }
 
+  printDemoLink() {
+    this.printHeader();
+
+    const VIDEO_LINK = "https://youtu.be/DPoonBCAjiw";
+    const message = `Watch the easy_anno demo video: ${VIDEO_LINK}`;
+
+    // Print in console and in-game chat
+    Instance.Msg(message);
+    this.context.chatManager.sendChatMessage(message, true);
+
+    this.context.uiManager.setNotificationMessage(
+      "Check console or in-game chat for link to easy_anno demo video."
+    );
+  }
+
   printHelp() {
     this.printHeader();
 
@@ -921,8 +937,8 @@ class ChatManager {
         case "help":
           return this.context.helpMenu.printHelp();
 
-        case "demo": // TODO
-          return this.context.uiManager.setNotificationMessage("Demo video currently in production. Once posted this command will be updated to return the link.");
+        case "demo":
+          return this.context.helpMenu.printDemoLink();
 
         case "cleanup":
         case "cu":
@@ -1092,15 +1108,20 @@ class StorageManager {
   }
 
   getPresetAnnotationsFilename() {
-    const NO_PRESET_ANNOTATIONS = [
-      "de_vertigo",
-      "de_train",
+    const HAS_PRESET = [
+      "de_dust2",
+      "de_ancient",
+      "de_inferno",
+      "de_mirage",
+      "de_anubis",
+      "de_nuke",
+      "de_overpass",
     ];
 
     const map_name = Instance.GetMapName();
 
-    if (NO_PRESET_ANNOTATIONS.includes(map_name))
-      throw new CustomError(`Map creator doesn't know any grenades on Vertigo or Train (xD)`);
+    if (!HAS_PRESET.includes(map_name))
+      throw new CustomError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} (xD)`);
 
     return map_name.replace("de_", "easy_anno_preset_");
   }
