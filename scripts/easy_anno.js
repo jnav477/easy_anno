@@ -1269,7 +1269,7 @@ class ServerManager {
       buddha 1;
       buddha_reset_hp 100;
       sv_regeneration_force_on 1;
-      sv_allow_annotations 1;
+      sv_allow_annotations_access_level 2;
       annotation_auto_load 0;
       mp_round_restart_delay 1;
       mp_restartgame 1;
