@@ -1178,8 +1178,6 @@ class StorageManager {
 
   loadDefaultAnnotationFile() {
     const filename = this.getDefaultAnnotationFilename();
-
-    // Load annotation file or create one if it doesn't exist yet
     this.loadAnnotationFile(filename);
   }
 
