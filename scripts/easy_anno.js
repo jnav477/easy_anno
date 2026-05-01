@@ -1121,7 +1121,7 @@ class StorageManager {
     const map_name = Instance.GetMapName();
 
     if (!HAS_PRESET.includes(map_name))
-      throw new CustomError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} (xD)`);
+      throw new CustomError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} yet (xD)`);
 
     return map_name.replace("de_", "easy_anno_preset_");
   }
