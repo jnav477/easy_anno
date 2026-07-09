@@ -189,11 +189,8 @@ class Scheduler {
   tick() {
     // Iterate backwards so removing items doesn't skip any tasks
     for (let i = this.tasks.length - 1; i >= 0; i--) {
-
       const task = this.tasks[i];
-
       this.handleTask(task, i);
-
       task.ticksToWait--;
     }
   };
@@ -1048,8 +1045,6 @@ class ChatManager {
     }
   }
 
-  // First word is command name, then parameters are wrapped in square brackets
-  // Example: text = "commandName [Parameter value 1] [Parameter value 2]"
   parseCommand(text) {
     text = text.trim();
 
@@ -1068,7 +1063,6 @@ class ChatManager {
     const matches_iterator = rest_of_text.matchAll(in_square_brackets);
     const matches_array = [...matches_iterator]; // Shorthand for converting iterator to array
     let args = matches_array.map(m => m[1]); // Each match is an array where [1] is the matched string itself
-
 
     if (args.length === 0) { // No bracketed params
       if (rest_of_text.length > 0) // One unbracketed param
