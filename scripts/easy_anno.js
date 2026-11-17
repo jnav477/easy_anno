@@ -1,4 +1,4 @@
-import { Instance, CSPlayerPawn } from "cs_script/point_script";
+import { Instance, CSPlayerPawn, Console } from "cs_script/point_script";
 
 
 const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
@@ -96,10 +96,10 @@ class PlayerPawnManager {
 
   setLocation({ x, y, z }) {
     this.removeMomentum();
-    Instance.ServerCommand("noclip 0");
+    Console.ServerCommand("noclip 0");
 
     const setpos_command = `setpos ${x} ${y} ${z}`;
-    Instance.ServerCommand(setpos_command);
+    Console.ServerCommand(setpos_command);
 
     this.context.soundEffectPlayer.play(SoundEffect.TELEPORT);
   }
@@ -111,15 +111,15 @@ class PlayerPawnManager {
 
   setLookAngle({ pitch, yaw, roll }) {
     const setang_command = `setang ${pitch} ${yaw} ${roll}`;
-    Instance.ServerCommand(setang_command);
+    Console.ServerCommand(setang_command);
   }
 
   crouch() {
-    Instance.ServerCommand("+duck");
+    Console.ServerCommand("+duck");
   }
 
   uncrouch() {
-    Instance.ServerCommand("-duck");
+    Console.ServerCommand("-duck");
   }
 
   crouchForTicks(ticks_to_crouch) {
@@ -139,11 +139,11 @@ class PlayerPawnManager {
   }
 
   freezeAllPawns() {
-    Instance.ServerCommand("sv_maxspeed 0");
+    Console.ServerCommand("sv_maxspeed 0");
   }
 
   unfreezeAllPawns() {
-    Instance.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
+    Console.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
   }
 
   freezeAllPawnsForTicks(ticks_to_freeze) {
@@ -225,7 +225,7 @@ class AnnotationJob {
   run() {
     const annotation_command = this.getAnnotationCommand();
     Instance.Msg(`annotation_command: ${annotation_command}`);
-    Instance.ServerCommand(annotation_command);
+    Console.ServerCommand(annotation_command);
 
     this.context.uiManager.setNotificationMessage(this.message);
     this.context.soundEffectPlayer.play(SoundEffect.CREATE_ANNOTATION);
@@ -272,7 +272,7 @@ class UIManager {
   }
 
   toggleRadar() {
-    Instance.ServerCommand("toggle sv_disable_radar 1 0");
+    Console.ServerCommand("toggle sv_disable_radar 1 0");
     this.setNotificationMessage("Toggled radar visibility.");
   }
 
@@ -433,7 +433,7 @@ const SoundEffect = {
 };
 class SoundEffectPlayer {
   play(sound_effect) {
-    Instance.ServerCommand(`play ${sound_effect}`);
+    Console.ServerCommand(`play ${sound_effect}`);
   }
 }
 
@@ -907,12 +907,12 @@ class ChatManager {
 
     if (include_copy_tip) {
       this.context.scheduler.addTask(16,
-        () => Instance.ServerCommand(`say "${this.prefix} ${copy_tip}"`)
+        () => Console.ServerCommand(`say "${this.prefix} ${copy_tip}"`)
       );
     }
 
     this.context.scheduler.addTask(48,
-      () => Instance.ServerCommand(`say "${this.prefix} ${message}"`)
+      () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
     );
   }
 
@@ -1159,7 +1159,7 @@ class StorageManager {
   saveAnnotations(filename) {
     this.validateFilename(filename, true);
 
-    Instance.ServerCommand(`annotation_save ${filename}`);
+    Console.ServerCommand(`annotation_save ${filename}`);
     this.has_unsaved_changes = false;
     this.currently_loaded_file = filename;
 
@@ -1179,7 +1179,7 @@ class StorageManager {
     this.validateFilename(filename, false);
     this.validateNoUnsavedChanges();
 
-    Instance.ServerCommand(`annotation_load ${filename}`);
+    Console.ServerCommand(`annotation_load ${filename}`);
 
     this.currently_loaded_file = filename;
     this.has_unsaved_changes = false;
@@ -1202,7 +1202,7 @@ class StorageManager {
     // If in future `annotation_append` was made reversible with one command this check could be removed.
     this.validateNoUnsavedChanges();
 
-    Instance.ServerCommand(`annotation_append ${filename}`);
+    Console.ServerCommand(`annotation_append ${filename}`);
     this.context.storageManager.has_unsaved_changes = true;
 
     this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
@@ -1268,7 +1268,7 @@ class ServerManager {
       mp_warmup_end;
     `;
 
-    Instance.ServerCommand(server_setup_commands);
+    Console.ServerCommand(server_setup_commands);
   }
 
   restart() {
@@ -1708,26 +1708,25 @@ class EasyAnno {
       stopsound
       `;
 
-    Instance.ServerCommand(cleanup_command);
-
+    Console.ServerCommand(cleanup_command);
     this.context.uiManager.setNotificationMessage("Cleaned up live grenades.");
   }
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
-    Instance.ServerCommand("sv_rethrow_last_grenade ");
+    Console.ServerCommand("sv_rethrow_last_grenade ");
     this.context.uiManager.setNotificationMessage("Re-throwing last grenade you threw");
   }
 
   undoLastAnnotation() {
-    Instance.ServerCommand("annotation_delete_previous_node_set");
+    Console.ServerCommand("annotation_delete_previous_node_set");
     this.context.storageManager.has_unsaved_changes = true;
     this.context.uiManager.setNotificationMessage("Removed last annotation");
     this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
-    Instance.ServerCommand("annotation_create spot");
+    Console.ServerCommand("annotation_create spot");
     this.context.storageManager.has_unsaved_changes = true;
   }
 
@@ -1741,7 +1740,7 @@ class EasyAnno {
     if (!description)
       description = "";
 
-    Instance.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
+    Console.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
 
     this.context.storageManager.has_unsaved_changes = true;
   }
@@ -1856,7 +1855,7 @@ class EasyAnno {
   }
 
   clearAllAnnotations() {
-    Instance.ServerCommand("annotation_clear");
+    Console.ServerCommand("annotation_clear");
     this.context.uiManager.setNotificationMessage("Cleared all annotations.");
     this.context.storageManager.has_unsaved_changes = true;
     this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
@@ -1868,6 +1867,7 @@ class EasyAnnoContext {
   playerPawnManager;
   scheduler;
   uiManager;
+  soundEffectPlayer;
   helpMenu;
   chatManager;
   storageManager;
