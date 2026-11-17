@@ -1299,6 +1299,7 @@ class SpawnerManager {
   // Note: Keys are <spawn_id>s, meaning a value like ct_1, ct_2, t_1, t_2
   spawners;
 
+  // TODO: add de_cache spawns
   spawnpoints = {
     test_map: {
       ct_1: { x: -34.819397, y: -418.104858, z: 64.031250 },
@@ -1923,7 +1924,7 @@ Instance.OnRoundStart(() => {
   showWelcomeMessageOnStartOrRestart();
 });
 
-function loadDefaultAnnotationsOnStartOrRestart() {
+function loadDefaultAnnotationsOnStartOrRestart() { // TODO: Only load on first start
   Instance.Msg("Loading default annotations.");
   context.storageManager.loadDefaultAnnotationFile();
 }
