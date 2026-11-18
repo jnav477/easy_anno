@@ -455,27 +455,6 @@ class HelpMenu {
       `Prints a link to the easy_anno demonstration YouTube video.`
     ],
     [
-      `/cleanup
-      /cu`,
-      `/cleanup
-      /cu`,
-      `Kills live grenades (e.g. bloomed smokes and burning mollies).`
-    ],
-    [
-      `/rethrow
-      /rt`,
-      `/rethrow
-      /rt`,
-      "Re-throws the last grenade you threw."
-    ],
-    [
-      `/crouch
-      /c`,
-      `/crouch
-      /c`,
-      `Toggles crouching state. Useful for annotation crouching AND moving (can't use /autoadd, but also can't type in chat without releasing CTRL).`
-    ],
-    [
       `/autoadd <label (Optional)>
       /a <label (Optional)>`,
       `/autoadd Monster smoke
@@ -547,6 +526,27 @@ class HelpMenu {
       
       Note:
       - You may omit title OR description, but not both.`
+    ],
+    [
+      `/cleanup
+      /cu`,
+      `/cleanup
+      /cu`,
+      `Clears live grenades (e.g. bloomed smokes and burning mollies).`
+    ],
+    [
+      `/rethrow
+      /rt`,
+      `/rethrow
+      /rt`,
+      "Re-throws the last grenade you threw."
+    ],
+    [
+      `/crouch
+      /c`,
+      `/crouch
+      /c`,
+      `Toggles crouching state. Useful for annotation crouching AND moving (can't use /autoadd, but also can't type in chat without releasing CTRL).`
     ],
     [
       "/undo",
