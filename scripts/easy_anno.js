@@ -919,8 +919,9 @@ class ChatManager {
   }
 
   showReloadTip() {
-    const message = "Tip: Use /reload if annotation elements aren't rendering properly (common after respawning).";
-    this.sendChatMessage(message, false);
+    // Commented out because reload command doesn't work
+    // const message = "Tip: Use /reload if annotation elements aren't rendering properly (common after respawning).";
+    // this.sendChatMessage(message, false);
   }
 
   handlePlayerChat({ text }) {
@@ -983,39 +984,45 @@ class ChatManager {
           return this.context.easyAnno.clearAllAnnotations();
 
         case "save":
+          throw new CustomError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
           // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
           // TODO: This one check makes this method require text even though none of the other commands need it
           // Maybe rework so this check is reusable for other destructive commands
-          if (text.replace(/\s/g, "") !== "/save") {
-            const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
-            throw new CustomError(message);
-          }
+        // if (text.replace(/\s/g, "") !== "/save") {
+        //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
+        //   throw new CustomError(message);
+        // }
 
-          return this.context.storageManager.saveCurrentlyLoadedFile();
+        // return this.context.storageManager.saveCurrentlyLoadedFile();
 
         case "saveas":
           this.validateParameterCount(cmd, 1, args);
           return this.context.storageManager.saveAnnotations(args[0]);
 
         case "load":
-          this.validateParameterCount(cmd, 1, args);
-          return this.context.storageManager.loadAnnotationFile(args[0]);
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // this.validateParameterCount(cmd, 1, args);
+        // return this.context.storageManager.loadAnnotationFile(args[0]);
 
         case "loaddefault":
-          return this.context.storageManager.loadDefaultAnnotationFile();
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.context.storageManager.loadDefaultAnnotationFile();
 
         case "preset":
           return this.context.storageManager.appendPresetAnnotations();
 
         case "reload":
-          return this.context.storageManager.reloadCurrentAnnotations();
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.context.storageManager.reloadCurrentAnnotations();
 
         case "append":
-          this.validateParameterCount(cmd, 1, args);
-          return this.context.storageManager.appendAnnotations(args[0]);
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // this.validateParameterCount(cmd, 1, args);
+        // return this.context.storageManager.appendAnnotations(args[0]);
 
         case "discard":
-          return this.context.storageManager.discardUnsavedChanges();
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.context.storageManager.discardUnsavedChanges();
 
         case "files":
           return this.context.helpMenu.printAnnotationFolderPath();
@@ -1194,6 +1201,7 @@ class StorageManager {
   }
 
   reloadCurrentAnnotations() {
+    this.validateNoUnsavedChanges();
     this.loadAnnotationFile(this.currently_loaded_file);
   }
 
