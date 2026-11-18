@@ -940,18 +940,6 @@ class ChatManager {
         case "demo":
           return this.context.helpMenu.printDemoLink();
 
-        case "cleanup":
-        case "cu":
-          return this.context.easyAnno.cleanup();
-
-        case "rethrow":
-        case "rt":
-          return this.context.easyAnno.rethrow();
-
-        case "crouch":
-        case "c":
-          return this.context.playerPawnManager.toggleCrouch();
-
         case "autoadd":
         case "a":
           return this.context.easyAnno.createAnnotationFromCachedThrowPosition(args[0]);
@@ -971,6 +959,18 @@ class ChatManager {
         case "addspot":
         case "spot":
           return this.context.easyAnno.addSpot();
+
+        case "cleanup":
+        case "cu":
+          return this.context.easyAnno.cleanup();
+
+        case "rethrow":
+        case "rt":
+          return this.context.easyAnno.rethrow();
+
+        case "crouch":
+        case "c":
+          return this.context.playerPawnManager.toggleCrouch();
 
         case "addtext":
         case "text":
