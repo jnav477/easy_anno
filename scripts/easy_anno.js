@@ -1931,7 +1931,7 @@ Instance.OnRoundStart(() => {
   context.spawnerManager.moveEnoughSpawnersToSpawns();
 
   loadDefaultAnnotationsOnStartOrRestart();
-  showWelcomeMessageOnStartOrRestart();
+  context.uiManager.showWelcomeMessage();
 });
 
 function loadDefaultAnnotationsOnStartOrRestart() { // TODO: Only load on first start
@@ -1939,12 +1939,6 @@ function loadDefaultAnnotationsOnStartOrRestart() { // TODO: Only load on first 
   context.storageManager.loadDefaultAnnotationFile();
 }
 
-function showWelcomeMessageOnStartOrRestart() {
-  const is_first_round = Instance.GetRoundsPlayed() === 0;
-
-  if (is_first_round)
-    context.uiManager.showWelcomeMessage();
-}
 
 // Main loop
 Instance.SetThink(() => {
