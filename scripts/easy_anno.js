@@ -284,9 +284,12 @@ class UIManager {
   showWelcomeMessage() {
     const welcome_message =
       "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
-      "Use /help for a list of available commands.\n" +
-      "Use /demo for a link to the easy_anno demonstration video on YouTube.";
-    // "Use /preset to load a set of annotations for utility used by easy_anno's creator."
+      `To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
+      "To create annotations, use /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
+      "To save annotations, use /saveas <filename>\n" +
+      "Use /help for an explanation of all commands.\n" +
+      "Use /demo for a link to the demonstration video on YouTube.\n";
+    // "Use /preset to load a set of annotations for utility used by easy_anno's creator.\n"
 
     this.setNotificationMessage(welcome_message);
   }
