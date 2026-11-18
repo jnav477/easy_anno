@@ -285,9 +285,8 @@ class UIManager {
     const welcome_message =
       "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
       "Use /help for a list of available commands.\n" +
-      "Use /demo for a link to the easy_anno demonstration video on YouTube.\n" +
-      "Use /preset to load a set of annotations for utility used by easy_anno's creator."
-      ;
+      "Use /demo for a link to the easy_anno demonstration video on YouTube.";
+    // "Use /preset to load a set of annotations for utility used by easy_anno's creator."
 
     this.setNotificationMessage(welcome_message);
   }
@@ -588,11 +587,11 @@ class HelpMenu {
     //   "/loaddefault",
     //   "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
     // ],
-    [
-      "/preset",
-      "/preset",
-      "Appends a set of pre-loaded annotations for utility used by easy_anno's creator."
-    ],
+    // [
+    //   "/preset",
+    //   "/preset",
+    //   "Appends a set of pre-loaded annotations for utility used by easy_anno's creator."
+    // ],
     // [
     //   "/reload",
     //   "/reload",
@@ -1009,7 +1008,8 @@ class ChatManager {
         // return this.context.storageManager.loadDefaultAnnotationFile();
 
         case "preset":
-          return this.context.storageManager.appendPresetAnnotations();
+          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.context.storageManager.appendPresetAnnotations();
 
         case "reload":
           throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
