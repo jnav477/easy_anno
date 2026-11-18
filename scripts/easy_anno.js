@@ -301,8 +301,9 @@ class UIManager {
   drawStandardMessages() {
     const watermark = "easy_anno v2.0 by jnav.exe";
 
-    this.showUnsavedChangesNotice();
-    this.showCurrentlyLoadedFileNotice();
+    // Hidden since can't track annotation file loads from pause menu
+    // this.showUnsavedChangesNotice();
+    // this.showCurrentlyLoadedFileNotice(); 
 
     this.drawOnRow(watermark, 1, Color.GOLD);
     this.drawOnRow(this.notification_message, 16, Color.WHITE);
