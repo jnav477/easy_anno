@@ -659,7 +659,7 @@ class HelpMenu {
 
   printHeader() {
     Console.Log("");
-    Console.Log("=== easy_anno v1.0 ===");
+    Console.Log("=== easy_anno v2.0 ===");
     Console.Log("");
   }
 
