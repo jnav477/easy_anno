@@ -1929,16 +1929,9 @@ Instance.OnRoundStart(() => {
   // Note: Putting this here instead of OnActivate prevents bug where spawners don't
   // move to positions (probably because entities don't exist yet at time of OnActivate)
   context.spawnerManager.moveEnoughSpawnersToSpawns();
-
-  loadDefaultAnnotationsOnStartOrRestart();
+  // context.storageManager.loadDefaultAnnotationFile(); 
   context.uiManager.showWelcomeMessage();
 });
-
-function loadDefaultAnnotationsOnStartOrRestart() { // TODO: Only load on first start
-  Console.Log("Loading default annotations.");
-  context.storageManager.loadDefaultAnnotationFile();
-}
-
 
 // Main loop
 Instance.SetThink(() => {
