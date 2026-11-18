@@ -332,7 +332,7 @@ class UIManager {
     let message, color;
 
     if (this.context.storageManager.has_unsaved_changes) {
-      message = "You have unsaved changes. Use /save or /saveas before exiting map or they will be lost.";
+      message = "You have unsaved changes. Use /saveas before exiting map or they will be lost.";
       color = Color.RED;
 
     } else {
@@ -489,7 +489,7 @@ class HelpMenu {
       /alt <label (Optional)>`,
       `/addlastthrow Window smoke
       /alt <label (Optional)>`,
-      `Annotates your last-thrown grenade using your current position.
+      `Annotates your last-thrown grenade using your current position. Use this for moving throws instead of /autoadd.
       
       To use:
       1. Throw a grenade
@@ -502,13 +502,13 @@ class HelpMenu {
       /ant <label (Optional)>`,
       `/addnextthrow Window smoke
       /ant <label (Optional)>`,
-      `Annotates the next grenade you throw using your current position.
+      `Annotates the next grenade you throw using your current position. Use this for moving throws instead of /autoadd.
       
       To use:
       1. Stand in the lineup position
       2. Use the /ant command (you'll be notified that the command is "primed")
       3. Throw the grenade
-      4. The annotation will be created where your crosshair was aiming when you executed the /ant command`
+      4. The annotation will be created where you were positioned when you executed the command`
     ],
     [
       `/addnextshot <label (Optional)>
@@ -560,11 +560,11 @@ class HelpMenu {
       
       WARNING: Cleared annotations cannot be restored.`
     ],
-    [
-      "/save",
-      "/save",
-      `Saves all changes to the currently loaded file.`
-    ],
+    // [
+    //   "/save",
+    //   "/save",
+    //   `Saves all changes to the currently loaded file.`
+    // ],
     [
       "/saveas <filename>",
       "/saveas new_nuke_nades",
@@ -573,45 +573,45 @@ class HelpMenu {
 
       WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
-    [
-      "/load <filename>",
-      "/load new_nuke_nades",
-      `Loads annotations from the specified file. 
-      
-      Note:
-      - Annotation file must be in the default save location (You can use /files to get the path to this folder).
-      - See /demo for instructions for loading annotations downloaded from the Steam Workshop.
-      - If specified file does not exist, it will be created when you use /save.`
-    ],
-    [
-      "/loaddefault",
-      "/loaddefault",
-      "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
-    ],
+    // [
+    //   "/load <filename>",
+    //   "/load new_nuke_nades",
+    //   `Loads annotations from the specified file. 
+
+    //   Note:
+    //   - Annotation file must be in the default save location (You can use /files to get the path to this folder).
+    //   - See /demo for instructions for loading annotations downloaded from the Steam Workshop.
+    //   - If specified file does not exist, it will be created when you use /save.`
+    // ],
+    // [
+    //   "/loaddefault",
+    //   "/loaddefault",
+    //   "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
+    // ],
     [
       "/preset",
       "/preset",
       "Appends a set of pre-loaded annotations for utility used by easy_anno's creator."
     ],
-    [
-      "/reload",
-      "/reload",
-      "Re-loads currently loaded annotations. Can fix bug where certain annotation elements are not showing properly."
-    ],
-    [
-      "/append <filename>",
-      "/append other_ancient_nades",
-      `Adds all annotations from the specified annotation file without deleting existing ones.
+    // [
+    //   "/reload",
+    //   "/reload",
+    //   "Re-loads currently loaded annotations. Can fix bug where certain annotation elements are not showing properly."
+    // ],
+    // [
+    //   "/append <filename>",
+    //   "/append other_ancient_nades",
+    //   `Adds all annotations from the specified annotation file without deleting existing ones.
 
-      Note: Remember to save after appending. Appended annotations are not automatically saved.`
-    ],
-    [
-      "/discard",
-      "/discard",
-      `Reloads currently loaded annotation file, discarding all unsaved annotations.
+    //   Note: Remember to save after appending. Appended annotations are not automatically saved.`
+    // ],
+    // [
+    //   "/discard",
+    //   "/discard",
+    //   `Reloads currently loaded annotation file, discarding all unsaved annotations.
 
-      WARNING: Any annotations that have not been saved will be permanently lost.`
-    ],
+    //   WARNING: Any annotations that have not been saved will be permanently lost.`
+    // ],
     [
       "/files",
       "/files",
@@ -985,9 +985,9 @@ class ChatManager {
 
         case "save":
           throw new CustomError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
-          // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
-          // TODO: This one check makes this method require text even though none of the other commands need it
-          // Maybe rework so this check is reusable for other destructive commands
+        // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
+        // TODO: This one check makes this method require text even though none of the other commands need it
+        // Maybe rework so this check is reusable for other destructive commands
         // if (text.replace(/\s/g, "") !== "/save") {
         //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
         //   throw new CustomError(message);
@@ -1153,7 +1153,7 @@ class StorageManager {
 
   validateNoUnsavedChanges() {
     const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
-      "Use /save or /saveas to if you don't want to lose them.\n" +
+      "Use /saveas to if you don't want to lose them.\n" +
       "Use /append to load annotations without clearing currently existing ones.\n" +
       "Use /discard to permanently remove them.";
 
