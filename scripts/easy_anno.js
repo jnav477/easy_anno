@@ -511,11 +511,13 @@ class HelpMenu {
       4. The annotation will be created where your crosshair was aiming when you executed the /ant command`
     ],
     [
-      `/addshot <label (Optional)>
-      /as <label (Optional)>`,
+      `/addnextshot <label (Optional)>
+      /ans <label (Optional)>`,
       `/addnextshot Connector smoke
-      /as Connector smoke`,
-      `Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
+      /ans Connector smoke`,
+      `DEPRECATED: Use /crouch and /addnextthrow to annotate crouch-moving throws.
+
+      Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
       
       To use:
       1. Throw a grenade
@@ -961,8 +963,8 @@ class ChatManager {
         case "ant":
           return this.context.easyAnno.primeAddNextThrow(args[0]);
 
-        case "addshot":
-        case "as":
+        case "addnextshot":
+        case "ans":
           return this.context.easyAnno.primeAddNextShot(args[0]);
 
         case "addspot":
@@ -1843,7 +1845,7 @@ class EasyAnno {
   }
 
   handleGunfire() {
-    // /addshot has been primed
+    // /addnextshot has been primed
     if (this.context.lineupCache.waiting_for_gunshot) {
       this.createAnnotationUsingCurrentPosition(
         this.context.lineupCache.saved_label,
