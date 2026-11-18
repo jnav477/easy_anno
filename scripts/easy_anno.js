@@ -1,13 +1,16 @@
 import { Instance, CSPlayerPawn, Console } from "cs_script/point_script";
 
+// TODO: decide on snake case or camel
 
+const WORKSHOP_ID = "3630736653";
 const ZERO_VELOCITY_VECTOR = { x: 0, y: 0, z: 0 };
 
+// TODO: Simplify this
 class CustomError extends Error {
   constructor(message) {
     super(message);
     this.name = this.constructor.name;
-    Error.captureStackTrace(this, this.constructor);
+    // Error.captureStackTrace(this, this.constructor); I forgot why I did this
   }
 }
 
@@ -440,6 +443,7 @@ class SoundEffectPlayer {
   }
 }
 
+// TODO: Use CustomHudLayout
 class HelpMenu {
   help_table_2d_array = [
     [
@@ -456,6 +460,11 @@ class HelpMenu {
       "/demo",
       "/demo",
       `Prints a link to the easy_anno demonstration YouTube video.`
+    ],
+    [
+      "/map <mapname>",
+      "/map de_nuke",
+      `Changes the map.`
     ],
     [
       `/autoadd <label (Optional)>
@@ -699,6 +708,8 @@ class HelpMenu {
   printHelp() {
     this.printHeader();
 
+    Console.Log(`To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n`);
+
     // Print note
     const note_lines =
       [
@@ -934,6 +945,7 @@ class ChatManager {
     }
   }
 
+  // TODO: Overcomplicated
   handleChatCommand(cmd, args, text) {
     try {
       switch (cmd) {
@@ -942,6 +954,10 @@ class ChatManager {
 
         case "demo":
           return this.context.helpMenu.printDemoLink();
+
+        case "map":
+          this.validateParameterCount(cmd, 1, args);
+          return this.context.serverManager.setMap(args[0]);
 
         case "autoadd":
         case "a":
@@ -1242,6 +1258,14 @@ class StorageManager {
 class ServerManager {
   constructor(context) {
     this.context = context;
+  }
+
+  setMap(map_name) {
+    // TODO: Maybe keep a list of supported maps? 
+    if (!(map_name.startsWith("de_") || map_name.startsWith("cs_")))
+      throw new CustomError(`map_name should be prefixed by 'de_' or 'cs_'. Did you mean de_${map_name} or cs_${map_name}?`);
+
+    Console.ServerCommand(`map_workshop ${WORKSHOP_ID} ${map_name}`);
   }
 
   setupServer() {
