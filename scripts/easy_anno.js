@@ -224,7 +224,7 @@ class AnnotationJob {
 
   run() {
     const annotation_command = this.getAnnotationCommand();
-    Instance.Msg(`annotation_command: ${annotation_command}`);
+    Console.Log(`annotation_command: ${annotation_command}`);
     Console.ServerCommand(annotation_command);
 
     this.context.uiManager.setNotificationMessage(this.message);
@@ -658,9 +658,9 @@ class HelpMenu {
   }
 
   printHeader() {
-    Instance.Msg("");
-    Instance.Msg("=== easy_anno v1.0 ===");
-    Instance.Msg("");
+    Console.Log("");
+    Console.Log("=== easy_anno v1.0 ===");
+    Console.Log("");
   }
 
   printAnnotationFolderPath() {
@@ -670,7 +670,7 @@ class HelpMenu {
     const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
 
     // Print in console and in-game chat
-    Instance.Msg(message);
+    Console.Log(message);
     this.context.chatManager.sendChatMessage(message, true);
 
     this.context.uiManager.setNotificationMessage(
@@ -685,7 +685,7 @@ class HelpMenu {
     const message = `Watch the easy_anno demo video: ${VIDEO_LINK}`;
 
     // Print in console and in-game chat
-    Instance.Msg(message);
+    Console.Log(message);
     this.context.chatManager.sendChatMessage(message, true);
 
     this.context.uiManager.setNotificationMessage(
@@ -704,14 +704,14 @@ class HelpMenu {
       ];
 
     for (const line of note_lines)
-      Instance.Msg(line);
+      Console.Log(line);
 
     // Print help table
     const table_string = this.table_printer.toString();
     const table_lines = table_string.split("\n");
 
     for (const line of table_lines)
-      Instance.Msg(line);
+      Console.Log(line);
 
     this.context.uiManager.setNotificationMessage("Open your console for a detailed list of commands.");
   }
@@ -1048,7 +1048,7 @@ class ChatManager {
         this.displayChatCommandError(cmd, error.message);
 
       else {
-        Instance.Msg(error.message);
+        Console.Log(error.message);
         this.context.uiManager.setDetailedErrorMessage(error.message);
       }
     }
@@ -1586,7 +1586,7 @@ class SpawnerManager {
   }
 
   teleportSpawner(spawner, spawnpoint) {
-    Instance.Msg(`Teleport spawner ${this.getSpawnId(spawner)} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+    Console.Log(`Teleport spawner ${this.getSpawnId(spawner)} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
 
     const spawner_button = spawner.getButton();
 
@@ -1935,7 +1935,7 @@ Instance.OnRoundStart(() => {
 });
 
 function loadDefaultAnnotationsOnStartOrRestart() { // TODO: Only load on first start
-  Instance.Msg("Loading default annotations.");
+  Console.Log("Loading default annotations.");
   context.storageManager.loadDefaultAnnotationFile();
 }
 
