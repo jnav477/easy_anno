@@ -300,7 +300,7 @@ class UIManager {
   }
 
   drawStandardMessages() {
-    const watermark = "easy_anno v1.0 by jnav.exe";
+    const watermark = "easy_anno v2.0 by jnav.exe";
 
     this.showUnsavedChangesNotice();
     this.showCurrentlyLoadedFileNotice();
