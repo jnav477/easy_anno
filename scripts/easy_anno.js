@@ -312,7 +312,7 @@ class UIManager {
     // this.showCurrentlyLoadedFileNotice(); 
 
     this.drawOnRow(watermark, 1, Color.GOLD);
-    this.drawOnRow(this.notification_message, 16, Color.WHITE);
+    this.drawOnRow(this.notification_message, 9, Color.WHITE);
     this.drawOnRow(this.error_message, 22, Color.RED);
   }
 
@@ -1261,7 +1261,7 @@ class ServerManager {
   }
 
   setMap(map_name) {
-    // TODO: Maybe keep a list of supported maps? 
+    // TODO: Maybe keep a list of supported maps?
     if (!(map_name.startsWith("de_") || map_name.startsWith("cs_")))
       throw new CustomError(`map_name should be prefixed by 'de_' or 'cs_'. Did you mean de_${map_name} or cs_${map_name}?`);
 
@@ -1337,7 +1337,7 @@ class SpawnerManager {
   // Note: Keys are <spawn_id>s, meaning a value like ct_1, ct_2, t_1, t_2
   spawners;
 
-  // TODO: add de_cache spawns
+  // TODO: add de_cache and de_cbble spawns
   spawnpoints = {
     test_map: {
       ct_1: { x: -34.819397, y: -418.104858, z: 64.031250 },
@@ -1567,10 +1567,8 @@ class SpawnerManager {
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
 
-    for (const spawn_id in this.spawners) {
-      const spawner = this.spawners[spawn_id];
-      this.moveSpawnerToSpawnpoint(spawner);
-    }
+    for (const spawn_id in this.spawners)
+      this.moveSpawnerToSpawnpoint(spawn_id);
 
     this.showAllSpawners();
   }
@@ -1579,13 +1577,17 @@ class SpawnerManager {
     const spawners = {};
     const map = Instance.GetMapName();
 
+    if (!(map in this.spawnpoints)) {
+      Console.Log(`No spawnpoints found for ${map}.`);
+      return spawners; // No spawnpoints defined for this map in this.spawnpoints
+    }
+
     const spawners_needed = Object.keys(this.spawnpoints[map]);
 
     for (const spawn_id of spawners_needed) {
       try {
         const spawner = this.getSpawner(spawn_id);
         spawners[spawn_id] = spawner;
-
       } catch {
         break; // Break early if ran out of spawners
       }
@@ -1606,15 +1608,15 @@ class SpawnerManager {
     return spawner;
   }
 
-  moveSpawnerToSpawnpoint(spawner) {
-    const spawn_id = this.getSpawnId(spawner);
+  moveSpawnerToSpawnpoint(spawn_id) {
+
+    const spawner = this.spawners[spawn_id];
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
-    this.teleportSpawner(spawner, spawnpoint);
-  }
+    if (spawnpoint == null)
+      return Console.Log(`No spawnpoint defined for ${spawn_id}`);
 
-  teleportSpawner(spawner, spawnpoint) {
-    Console.Log(`Teleport spawner ${this.getSpawnId(spawner)} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+    Console.Log(`Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
 
     const spawner_button = spawner.getButton();
 
@@ -1633,6 +1635,11 @@ class SpawnerManager {
     });
   }
 
+  getSpawnpoint(spawn_id) {
+    const map = Instance.GetMapName();
+    return this.spawnpoints[map][spawn_id];
+  }
+
   getAnglesFromPointToWorldCenter({ x, y, z }) {
     const vector_to_world_center = CoordinateManager.getReverseVector({ x, y, z });
 
@@ -1645,21 +1652,6 @@ class SpawnerManager {
     return angles_to_world_center;
   }
 
-  getSpawnIdFromButtonEntity(button_entity) {
-    return button_entity.GetEntityName().replace("spawner_button_", "");
-  }
-
-  getSpawnId(spawner) {
-    const spawner_button = spawner.getButton();
-    return spawner_button.GetEntityName().replace("spawner_button_", "");
-  }
-
-  getSpawnpoint(spawn_id) {
-    const map = Instance.GetMapName();
-
-    return this.spawnpoints[map][spawn_id];
-  }
-
   handleSpawnerTriggered({ caller }) {
     if (!this.spawners_visible)
       return;
@@ -1669,6 +1661,10 @@ class SpawnerManager {
 
     this.context.playerPawnManager.setLocation(spawnpoint);
     this.context.playerPawnManager.freezeAllPawnsForTicks(64);
+  }
+
+  getSpawnIdFromButtonEntity(button_entity) {
+    return button_entity.GetEntityName().replace("spawner_button_", "");
   }
 }
 
