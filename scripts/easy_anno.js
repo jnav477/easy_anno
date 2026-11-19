@@ -1280,6 +1280,7 @@ class ServerManager {
       mp_ignore_round_win_conditions 0;
       mp_roundtime 60;
       mp_roundtime_defuse 60;
+      mp_roundtime_hostage 60;
       mp_maxmoney 60000;
       mp_startmoney 60000;
       mp_freezetime 0;
