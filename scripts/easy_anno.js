@@ -920,7 +920,7 @@ class ChatManager {
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
   sendChatMessage(message, include_copy_tip) {
-    const copy_tip = "(Tip) To copy text from chat: Left-click & drag to highlight, then right-click and select 'Copy highlighted text'.";
+    const copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
     if (include_copy_tip) {
       this.context.scheduler.addTask(16,
