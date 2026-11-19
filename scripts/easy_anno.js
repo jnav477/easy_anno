@@ -728,6 +728,7 @@ class HelpMenu {
       Console.Log(line);
 
     this.context.uiManager.setNotificationMessage("Open your console for a detailed list of commands.");
+    this.context.chatManager.sendChatMessage("Open your console for a detailed list of commands.", false);
   }
 }
 
