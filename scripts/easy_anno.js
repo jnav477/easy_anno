@@ -305,7 +305,7 @@ class UIManager {
   }
 
   drawStandardMessages() {
-    const watermark = "easy_anno v2.0 by jnav.exe";
+    const watermark = "easy_anno v2.0 by jnavexe";
 
     // Hidden since can't track annotation file loads from pause menu
     // this.showUnsavedChangesNotice();
