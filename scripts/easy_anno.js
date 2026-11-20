@@ -1,4 +1,4 @@
-import { Instance, CSPlayerPawn, Console } from "cs_script/point_script";
+import { Instance, CSPlayerPawn, Console, Entities } from "cs_script/point_script";
 
 // TODO: decide on snake case or camel
 
@@ -405,10 +405,10 @@ class UIManager {
 
   showSpawnerLocation() {
     try {
-      var { x, y, z } = Instance.FindEntityByName("spawner_button_t_1").GetAbsOrigin();
+      var { x, y, z } = Entities.FindByName("spawner_button_t_1").GetAbsOrigin()[0];
       this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
 
-      var { x, y, z } = Instance.FindEntityByName("spawner_model_t_1").GetAbsOrigin();
+      var { x, y, z } = Entities.FindByName("spawner_model_t_1").GetAbsOrigin()[0];
       this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 14, Color.WHITE);
 
     } catch {
@@ -1600,7 +1600,7 @@ class SpawnerManager {
   }
 
   getSpawner(spawn_id) {
-    const spawner_model = Instance.FindEntityByName(`spawner_model_${spawn_id}`);
+    const spawner_model = Entities.FindByName(`spawner_model_${spawn_id}`)[0];
     const spawner_button = spawner_model.GetParent();
 
     if (!spawner_model || !spawner_button)
