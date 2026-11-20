@@ -1,4 +1,11 @@
-import { Instance, CSPlayerPawn, Console, Entities } from "cs_script/point_script";
+import {
+  Instance,
+  CSPlayerPawn,
+  Console,
+  Entity,
+  Entities,
+  CustomHudLayout
+} from "cs_script/point_script";
 
 // TODO: decide on snake case or camel
 
@@ -255,6 +262,14 @@ class UIManager {
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
+  welcome_layout = null;
+  welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
+    `To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
+    "To create annotations, use /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
+    "To save annotations, use /saveas <filename>\n" +
+    "To switch maps, use /map <mapname> (e.g. /map de_nuke)\n" +
+    "Use /help for an explanation of all commands.\n" +
+    "Use /demo for a link to the demonstration video on YouTube.\n";
 
   constructor(context) {
     this.context = context;
@@ -285,17 +300,31 @@ class UIManager {
   }
 
   showWelcomeMessage() {
-    const welcome_message =
-      "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
-      `To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
-      "To create annotations, use /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
-      "To save annotations, use /saveas <filename>\n" +
-      "To switch maps, use /map <mapname> (e.g. /map de_nuke)\n" +
-      "Use /help for an explanation of all commands.\n" +
-      "Use /demo for a link to the demonstration video on YouTube.\n";
-    // "Use /preset to load a set of annotations for utility used by easy_anno's creator.\n"
+    this.setNotificationMessage(this.welcome_message);
+  }
 
-    this.setNotificationMessage(welcome_message);
+  handleCustomHudClicked(event) {
+    if (event.layout === this.findWelcomeLayout() && event.buttonId === "dismiss_button")
+      this.hideWelcome(event.player.GetPlayerSlot());
+  }
+
+  findWelcomeLayout() {
+    if (!(this.welcome_layout instanceof CustomHudLayout) || !this.welcome_layout.IsValid()) {
+      [this.welcome_layout] = Entities.FindByName("welcome_layout");
+    }
+
+    this.welcome_layout.SetDialogVariableString("welcomeLabel", "text", this.welcome_message);
+    return this.welcome_layout;
+  }
+
+  showWelcome(playerSlot) {
+    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", false);
+    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, true);
+  }
+
+  hideWelcome(playerSlot) {
+    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", true);
+    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, false);
   }
 
   draw() {
@@ -1207,6 +1236,7 @@ class StorageManager {
   }
 
   loadAnnotationFile(filename) {
+    Console.Log(`Loading annotation file ${filename}`);
     this.validateFilename(filename, false);
     this.validateNoUnsavedChanges();
 
@@ -1947,9 +1977,23 @@ Instance.OnPlayerKill(
   (e) => context.chatManager.showReloadTip()
 );
 
+Instance.OnCustomHudClicked(
+  (e) => context.uiManager.handleCustomHudClicked(e)
+);
+
 // Initial setup
+// TODO: Try Instance.OnPlayerActivate
 Instance.OnActivate(() => {
   context.serverManager.setupServer();
+});
+
+let firstActivate = true;
+const TERRORIST_TEAM = 2;
+Instance.OnPlayerActivate(({ player }) => {
+  Console.Log(`Player ${player.GetPlayerSlot()} activated`);
+  if (firstActivate)
+    player.JoinTeam(TERRORIST_TEAM);
+  context.uiManager.showWelcome(player.GetPlayerSlot());
 });
 
 Instance.OnRoundStart(() => {
