@@ -4,9 +4,9 @@
 	</styles>
 
 	<Panel class="Root">
-		<Panel id="dialog" class="Dismissed">
-			<Label id="welcomeLabel" class="Body" text="{s:text}" />
-			<Button id="dismiss_button">
+		<Panel id="welcome-dialog">
+			<Label id="welcome-label" class="Body" text="{s:text}" />
+			<Button id="dismiss-button">
 				<Label text="Dismiss" />
 			</Button>
 		</Panel>

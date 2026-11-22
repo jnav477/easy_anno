@@ -3,7 +3,7 @@
     height: 100%;
 }
 
-#dialog {
+#welcome-dialog {
     /* width: 350px;
     height: 200px; */
     margin-top: 220px;
@@ -18,18 +18,13 @@
 
     transition-property: opacity;
     transition-duration: .1s;
-    opacity: 1;
-
-    &.Dismissed {
-        opacity: 0;
-    }
 }
 
 .Body {
     text-align: left;
 }
 
-#dismiss_button {
+#dismiss-button {
     horizontal-align: center;
     border-radius: 4px;
     padding: 8px 15px;
@@ -42,4 +37,8 @@
     &:hover {
         background-color: #777777bb;
     }
+}
+
+.hidden {
+    opacity: 0;
 }

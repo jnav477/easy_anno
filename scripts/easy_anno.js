@@ -262,7 +262,6 @@ class UIManager {
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
-  welcome_layout = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
     `To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
     "To create annotations, use /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
@@ -304,27 +303,30 @@ class UIManager {
   }
 
   handleCustomHudClicked(event) {
-    if (event.layout === this.findWelcomeLayout() && event.buttonId === "dismiss_button")
+    Console.Log("DEBUG:Custom HUD clicked");
+    if (event.layout === this.findLayout("welcome_layout") && event.buttonId === "dismiss-button")
       this.hideWelcome(event.player.GetPlayerSlot());
   }
 
-  findWelcomeLayout() {
-    if (!(this.welcome_layout instanceof CustomHudLayout) || !this.welcome_layout.IsValid()) {
-      [this.welcome_layout] = Entities.FindByName("welcome_layout");
-    }
-
-    this.welcome_layout.SetDialogVariableString("welcomeLabel", "text", this.welcome_message);
-    return this.welcome_layout;
+  fillWelcomeLayout() {
+    this.findLayout("welcome_layout").SetDialogVariableString("welcome-label", "text", this.welcome_message);
   }
 
-  showWelcome(playerSlot) {
-    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", false);
-    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, true);
+  showWelcome(player_slot) {
+    const welcome_layout = this.findLayout("welcome_layout");
+    welcome_layout.SetHasClassForPlayer(player_slot, "welcome-dialog", "hidden", false);
+    welcome_layout.SetInputCaptureEnabled(player_slot, true);
   }
 
-  hideWelcome(playerSlot) {
-    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", true);
-    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, false);
+  hideWelcome(player_slot) {
+    Console.Log(`DEBUG:Hide #welcome-dialog for player ${player_slot}`);
+    const welcome_layout = this.findLayout("welcome_layout");
+    welcome_layout.SetHasClassForPlayer(player_slot, "welcome-dialog", "hidden", true);
+    welcome_layout.SetInputCaptureEnabled(player_slot, false);
+  }
+
+  findLayout(layout_name) {
+    return Entities.FindByName(layout_name)[0];
   }
 
   draw() {
@@ -1649,7 +1651,7 @@ class SpawnerManager {
     if (spawnpoint == null)
       return Console.Log(`No spawnpoint defined for ${spawn_id}`);
 
-    Console.Log(`Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+    // Console.Log(`DEBUG:Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
 
     const spawner_button = spawner.getButton();
 
@@ -1993,6 +1995,7 @@ Instance.OnPlayerActivate(({ player }) => {
   Console.Log(`Player ${player.GetPlayerSlot()} activated`);
   if (firstActivate)
     player.JoinTeam(TERRORIST_TEAM);
+  context.uiManager.fillWelcomeLayout();
   context.uiManager.showWelcome(player.GetPlayerSlot());
 });
 
@@ -2001,7 +2004,7 @@ Instance.OnRoundStart(() => {
   // move to positions (probably because entities don't exist yet at time of OnActivate)
   context.spawnerManager.moveEnoughSpawnersToSpawns();
   // context.storageManager.loadDefaultAnnotationFile(); 
-  context.uiManager.showWelcomeMessage();
+
 });
 
 // Main loop
