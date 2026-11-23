@@ -9,7 +9,12 @@
 				<Label text="X" />
 			</Button>
 
-			<Label id="welcome__label" class="Body" text="{s:text}" />
+			<Label id="welcome__label" text="{s:text}" />
+			<Panel id="launch-option-tip">
+				<Label text="Can't create annotations? You must add "/>
+				<Label class="code" text="-disable_workshop_command_filtering"/>
+				<Label text=" to CS2's launch options in Steam."/>
+			</Panel>
 
 			<Panel id="help-table" class="table">
 				<Panel class="table-row">

@@ -1,3 +1,5 @@
+@define font-mono: Stratum2 Mono, 'Arial Unicode MS';
+
 .Root {
     width: 100%;
     height: 100%;
@@ -33,6 +35,16 @@
     }
 }
 
+#launch-option-tip {
+    flow-children: right;
+    vertical-align: center;
+    margin-bottom: 16px;
+
+    Label {
+        vertical-align: center;
+    }
+}
+
 .table {
     flow-children: down;
     width: 100%;
@@ -64,4 +76,10 @@
 
 .hidden {
     opacity: 0;
+}
+
+.code {
+    font-family: font-mono;
+    background-color: #ffffff10;
+    padding: 8px;
 }
