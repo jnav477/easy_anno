@@ -1116,7 +1116,7 @@ class ServerManager {
 
   // TODO: Move to cfg file
   setupServer() {
-    Console.ServerCommand("exec easy_anno_setup");
+    Console.ServerCommand("exec maps/easy_anno_setup");
   }
 
   restart() {
