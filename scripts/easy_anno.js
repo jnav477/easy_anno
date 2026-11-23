@@ -71,6 +71,7 @@ class PlayerPawnManager {
     this.context = context;
   }
 
+  // TODO: Support multiple players
   getPlayerZeroPawn() {
     const player_controller = Instance.GetPlayerController(0);
     return player_controller.GetPlayerPawn();
@@ -262,14 +263,14 @@ class UIManager {
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
-  welcome_layout = null;
-  welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups quick and simple.\n" +
-    `To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
-    "To create annotations, use /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
-    "To save annotations, use /saveas <filename>\n" +
-    "To switch maps, use /map <mapname> (e.g. /map de_nuke)\n" +
-    "Use /help for an explanation of all commands.\n" +
-    "Use /demo for a link to the demonstration video on YouTube.\n";
+  ui_layout = "";
+  welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
+    `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
+    "- Create annotations with /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
+    "- Save annotations with /saveas <filename>\n" +
+    "- Switch maps with /map <mapname> (e.g. /map de_nuke)\n" +
+    "- Use /help to display this help menu\n" +
+    "- Use /demo for a link to the demonstration video on YouTube.\n";
 
   constructor(context) {
     this.context = context;
@@ -304,27 +305,55 @@ class UIManager {
   }
 
   handleCustomHudClicked(event) {
-    if (event.layout === this.findWelcomeLayout() && event.buttonId === "dismiss_button")
-      this.hideWelcome(event.player.GetPlayerSlot());
-  }
+    Console.Log("DEBUG:Custom HUD clicked");
 
-  findWelcomeLayout() {
-    if (!(this.welcome_layout instanceof CustomHudLayout) || !this.welcome_layout.IsValid()) {
-      [this.welcome_layout] = Entities.FindByName("welcome_layout");
+    if (event.layout === this.findLayout() && event.buttonId === "dismiss-button") {
+      Console.Log("DEBUG:Clicked easy_anno_ui_layout dismiss-button");
+      this.hideHelp(event.player.GetPlayerSlot());
     }
-
-    this.welcome_layout.SetDialogVariableString("welcomeLabel", "text", this.welcome_message);
-    return this.welcome_layout;
   }
 
-  showWelcome(playerSlot) {
-    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", false);
-    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, true);
+  fillWelcome() {
+    this.findLayout().SetDialogVariableString("welcome__label", "text", this.welcome_message);
   }
 
-  hideWelcome(playerSlot) {
-    this.findWelcomeLayout().SetHasClassForPlayer(playerSlot, "dialog", "Dismissed", true);
-    this.findWelcomeLayout().SetInputCaptureEnabled(playerSlot, false);
+  fillHelpMenu() {
+    Console.Log("DEBUG:Filling help menu");
+    const help_table_2d_array = this.context.helpMenu.help_table_2d_array;
+    Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
+
+    const ui_layout = this.findLayout();
+    for (const [row, row_data] of help_table_2d_array.entries()) {
+
+      for (const [col, cell_data] of row_data.entries()) {
+        // Console.Log(`DEBUG:Fill table cell (${row},${col})`);
+        const cell_id = `table-row${row}-col${col}`;
+        ui_layout.SetDialogVariableString(cell_id, "text", cell_data);
+      }
+    }
+  }
+
+  showHelp(player_slot) {
+    Console.Log(`DEBUG:Show help for player ${player_slot}`);
+    const layout = this.findLayout();
+    layout.SetHasClassForPlayer(player_slot, "main", "hidden", false);
+    layout.SetInputCaptureEnabled(player_slot, true);
+  }
+
+  hideHelp(player_slot) {
+    Console.Log(`DEBUG:Hide help for player ${player_slot}`);
+    const layout = this.findLayout();
+    layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
+    layout.SetInputCaptureEnabled(player_slot, false);
+  }
+
+  findLayout() {
+    if (!(this.ui_layout instanceof CustomHudLayout) || !this.ui_layout.IsValid()) {
+      [this.ui_layout] = Entities.FindByName("easy_anno_ui_layout");
+      Console.Log(`DEBUG:Finding easy_anno_ui_layout, this.ui_layout instanceof CustomHudLayout=${this.ui_layout instanceof CustomHudLayout}`);
+    }
+    Console.Log(`DEBUG:Returning cached this.ui_layout`);
+    return this.ui_layout;
   }
 
   draw() {
@@ -473,7 +502,6 @@ class SoundEffectPlayer {
   }
 }
 
-// TODO: Use CustomHudLayout
 class HelpMenu {
   help_table_2d_array = [
     [
@@ -484,7 +512,7 @@ class HelpMenu {
     [
       "/help",
       "/help",
-      `Prints this command help menu in console.`
+      `Displays this help menu.`
     ],
     [
       "/demo",
@@ -497,98 +525,98 @@ class HelpMenu {
       `Changes the map.`
     ],
     [
-      `/autoadd <label (Optional)>
-      /a <label (Optional)>`,
-      `/autoadd Monster smoke
-      /a Monster smoke`,
-      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.
-
-      Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use /addnextthrow or /addlastthrow instead.`
+      `/autoadd <label (Optional)>\n` +
+      `/a <label (Optional)>`,
+      `/autoadd Monster smoke\n` +
+      `/a Monster smoke`,
+      `Auto-annotates your last-thrown grenade, teleporting you back to the position you originally threw it from.\n` +
+      `\n` +
+      `Note: Can be used for standing, crouching, and jumping throws, but NOT for moving throws. To annotate moving throws, use /addnextthrow or /addlastthrow instead.`
     ],
     [
-      `/addlastthrow <label (Optional)>
-      /alt <label (Optional)>`,
-      `/addlastthrow Window smoke
-      /alt <label (Optional)>`,
-      `Annotates your last-thrown grenade using your current position. Use this for moving throws instead of /autoadd.
-      
-      To use:
-      1. Throw a grenade
-      2. Go back to the original lineup position
-      3. Stand still and use the /alt command
-      4. The annotation will be created where your crosshair is aiming`
+      `/addlastthrow <label (Optional)>\n` +
+      `/alt <label (Optional)>`,
+      `/addlastthrow Window smoke\n` +
+      `/alt <label (Optional)>`,
+      `Annotates your last-thrown grenade using your current position. Use this for moving throws instead of /autoadd.\n` +
+      `\n` +
+      `To use:\n` +
+      `1. Throw a grenade\n` +
+      `2. Go back to the original lineup position\n` +
+      `3. Stand still and use the /alt command\n` +
+      `4. The annotation will be created where your crosshair is aiming`
     ],
     [
-      `/addnextthrow <label (Optional)>
-      /ant <label (Optional)>`,
-      `/addnextthrow Window smoke
-      /ant <label (Optional)>`,
-      `Annotates the next grenade you throw using your current position. Use this for moving throws instead of /autoadd.
-      
-      To use:
-      1. Stand in the lineup position
-      2. Use the /ant command (you'll be notified that the command is "primed")
-      3. Throw the grenade
-      4. The annotation will be created where you were positioned when you executed the command`
+      `/addnextthrow <label (Optional)>\n` +
+      `/ant <label (Optional)>`,
+      `/addnextthrow Window smoke\n` +
+      `/ant <label (Optional)>`,
+      `Annotates the next grenade you throw using your current position. Use this for moving throws instead of /autoadd.\n` +
+      `\n` +
+      `To use:\n` +
+      `1. Stand in the lineup position\n` +
+      `2. Use the /ant command (you'll be notified that the command is "primed")\n` +
+      `3. Throw the grenade\n` +
+      `4. The annotation will be created where you were positioned when you executed the command`
     ],
     [
-      `/addnextshot <label (Optional)>
-      /ans <label (Optional)>`,
-      `/addnextshot Connector smoke
-      /ans Connector smoke`,
-      `DEPRECATED: Use /crouch and /addnextthrow to annotate crouch-moving throws.
-
-      Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).
-      
-      To use:
-      1. Throw a grenade
-      2. Use the /addshot or /as command (you'll be notified that the command has been "primed")
-      3. Return to the original lineup position and fire any weapon
-      4. The annotation will be created where your crosshair was aiming aiming when you executed the /ans command`
+      `/addnextshot <label (Optional)>\n` +
+      `/ans <label (Optional)>`,
+      `/addnextshot Connector smoke\n` +
+      `/ans Connector smoke`,
+      `DEPRECATED: Use /crouch and /addnextthrow to annotate crouch-moving throws.\n` +
+      `\n` +
+      `Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).\n` +
+      `\n` +
+      `To use:\n` +
+      `1. Throw a grenade\n` +
+      `2. Use the /addshot or /as command (you'll be notified that the command has been "primed")\n` +
+      `3. Return to the original lineup position and fire any weapon\n` +
+      `4. The annotation will be created where your crosshair was aiming aiming when you executed the /ans command`
     ],
     [
-      `/addspot
-      /spot`,
-      `/addspot
-      /spot`,
-      `Creates a floating spot where your crosshair is currently aiming.
-
-      Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
+      `/addspot\n` +
+      `/spot`,
+      `/addspot\n` +
+      `/spot`,
+      `Creates a floating spot where your crosshair is currently aiming.\n` +
+      `\n` +
+      `Note: Unlike with add and addm this does not save your standing position, or where the grenade lands.`
     ],
     [
-      `/addtext [<title (Optional)>] [<description (Optional)>]
-
-      /text [<title (Optional)>] [<description (Optional)>]`,
-      `/addtext [This text will be large] [This text will be small]
-
-      /text [This text will be large] [This text will be small]`,
-      `Creates a floating text annotation that faces the player.
-
-      Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.
-      
-      Note:
-      - You may omit title OR description, but not both.`
+      `/addtext [<title (Optional)>] [<description (Optional)>]\n` +
+      `\n` +
+      `/text [<title (Optional)>] [<description (Optional)>]`,
+      `/addtext [This text will be large] [This text will be small]\n` +
+      `\n` +
+      `/text [This text will be large] [This text will be small]`,
+      `Creates a floating text annotation that faces the player.\n` +
+      `\n` +
+      `Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.\n` +
+      `\n` +
+      `Note:\n` +
+      `- You may omit title OR description, but not both.`
     ],
     [
-      `/cleanup
-      /cu`,
-      `/cleanup
-      /cu`,
+      `/cleanup\n` +
+      `/cu`,
+      `/cleanup\n` +
+      `/cu`,
       `Clears live grenades (e.g. bloomed smokes and burning mollies).`
     ],
     [
-      `/rethrow
-      /rt`,
-      `/rethrow
-      /rt`,
+      `/rethrow\n` +
+      `/rt`,
+      `/rethrow\n` +
+      `/rt`,
       "Re-throws the last grenade you threw."
     ],
     [
-      `/crouch
-      /c`,
-      `/crouch
-      /c`,
-      `Toggles crouching state. Useful for annotation crouching AND moving (can't use /autoadd, but also can't type in chat without releasing CTRL).`
+      `/crouch\n` +
+      `/c`,
+      `/crouch\n` +
+      `/c`,
+      `Toggles crouching state. Useful for annotation crouching AND moving throws (can't use /autoadd, but also can't type in chat without releasing CTRL).`
     ],
     [
       "/undo",
@@ -598,9 +626,9 @@ class HelpMenu {
     [
       "/clearall",
       "/clearall",
-      `Clears all currently loaded annotations. (Does not automatically override save file).
-      
-      WARNING: Cleared annotations cannot be restored.`
+      `Clears all currently loaded annotations. (Does not automatically override save file).\n` +
+      `\n` +
+      `WARNING: Cleared annotations cannot be restored.`
     ],
     // [
     //   "/save",
@@ -610,10 +638,10 @@ class HelpMenu {
     [
       "/saveas <filename>",
       "/saveas new_nuke_nades",
-      `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default
-      Important: Filename cannot contain spaces.
-
-      WARNING: If a file with the given filename already exists, its contents will be overwritten.`
+      `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default\n` +
+      `Important: Filename cannot contain spaces.\n` +
+      `\n` +
+      `WARNING: If a file with the given filename already exists, its contents will be overwritten.`
     ],
     // [
     //   "/load <filename>",
@@ -657,9 +685,9 @@ class HelpMenu {
     [
       "/files",
       "/files",
-      `Prints the path to the Windows folder where annotation files are saved by default.
-
-      Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
+      `Prints the path to the Windows folder where annotation files are saved by default.\n` +
+      `\n` +
+      `Note: May be inaccurate if Counter-Strike 2 is not installed in the default location.`
     ],
     [
       "/spawns",
@@ -669,17 +697,14 @@ class HelpMenu {
     [
       "/radar",
       "/radar",
-      `Toggles visibility of radar.
-      
-      Note: Radar is disabled by default to not cover UI messages.`
+      `Toggles visibility of radar.`
     ],
     [
       "/restart",
       "/restart",
-      `Restarts match. May be useful for fixing certain bugs that occur.
-      
-      WARNING: Any unsaved changes will be lost.
-      `,
+      `Restarts match. May be useful for fixing certain bugs that occur.\n` +
+      `\n` +
+      `WARNING: Any unsaved changes will be lost.`,
     ],
     [
       "/debug",
@@ -687,16 +712,9 @@ class HelpMenu {
       "Toggle hide/show debug message display"
     ],
   ];
-  table_printer;
-  NUM_OF_COLUMNS = 3;
-  MAX_COLUMN_WIDTH = 48;
-
 
   constructor(context) {
     this.context = context;
-
-    this.table_printer = new TablePrinter(this.NUM_OF_COLUMNS, this.MAX_COLUMN_WIDTH);
-    this.table_printer.from2DArray(this.help_table_2d_array);
   }
 
   printHeader() {
@@ -733,210 +751,6 @@ class HelpMenu {
     this.context.uiManager.setNotificationMessage(
       "Check console or in-game chat for link to easy_anno demo video."
     );
-  }
-
-  printHelp() {
-    this.printHeader();
-
-    Console.Log(`To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n`);
-
-    // Print note
-    const note_lines =
-      [
-        "Note: Execute these commands by typing in game (NOT in the developer console), and\n" +
-        "make sure to INCLUDE the square brackets '[]' if you are trying to pass more than one parameter to a command."
-      ];
-
-    for (const line of note_lines)
-      Console.Log(line);
-
-    // Print help table
-    const table_string = this.table_printer.toString();
-    const table_lines = table_string.split("\n");
-
-    for (const line of table_lines)
-      Console.Log(line);
-
-    this.context.uiManager.setNotificationMessage("Open your console for a detailed list of commands.");
-    this.context.chatManager.sendChatMessage("Open your console for a detailed list of commands.", false);
-  }
-}
-
-class TablePrinter {
-  column_count;
-  max_cell_width;
-  table_string;
-
-  constructor(column_count, max_cell_width) {
-    this.column_count = column_count;
-    this.max_cell_width = max_cell_width;
-  }
-
-  from2DArray(cell_array) {
-    const normalized = this.normalizeRows(cell_array);
-    const wrapped = this.wrapCellContent(normalized);
-    const column_widths = this.getColumnWidths(wrapped);
-    this.table_string = this.renderTableString(wrapped, column_widths);
-  }
-
-  toString() {
-    return this.table_string;
-  }
-
-  // Ensures every row has `column_count` amount of columns, truncating or padding with empty cells where necessary
-  normalizeRows(cell_array) {
-    return cell_array.map(oldRow => {
-
-      const newRow = oldRow.slice(0, this.column_count); // Truncate if too long
-
-      while (newRow.length < this.column_count)
-        newRow.push(""); // Right-pad with empty cells if too short
-
-      return newRow;
-    });
-  }
-
-  wrapCellContent(normalized_cell_array) {
-    return normalized_cell_array.map(row =>
-      row.map(cell =>
-        this.getCellLines(cell)
-      )
-    );
-  }
-
-  // Breaks up long string into array of strings shorter than this.max_cell_width
-  getCellLines(cell_content) {
-    const input_lines = cell_content.split("\n");
-    const output_lines = [];
-
-    for (let input_line of input_lines) {
-      input_line = input_line.trimEnd();
-
-      // Preserve blank lines by insta-pushing them
-      if (!input_line) {
-        output_lines.push("");
-        continue;
-      }
-
-      const words = input_line.split(/\s+/);
-
-      let line = "";
-
-      for (let word of words) {
-
-        if (word.length > this.max_cell_width) {
-          const { chunks, remainder } = this.splitLongWord(word);
-          output_lines.push(...chunks);
-          word = remainder;
-        }
-
-        const is_first_word_of_line = (!line);
-        const word_fits_on_line = (line + " " + word).length <= this.max_cell_width;
-
-        if (is_first_word_of_line)
-          line = word;
-
-        else if (word_fits_on_line)
-          line += " " + word;
-
-        else {
-          // Push current line. Current word will be the first word of the NEXT line
-          output_lines.push(line);
-          line = word;
-        }
-      }
-
-      // Once there are no words left, add any remaining words to output
-      if (line)
-        output_lines.push(line);
-    }
-
-    if (output_lines.length > 0)
-      return output_lines;
-    else
-      return [""];
-  }
-
-  // Split word into chunks of length `this.max_cell_width`
-  splitLongWord(word) {
-    const chunks = [];
-
-    while (word.length > this.max_cell_width) {
-      const chunk = word.slice(0, this.max_cell_width);
-      chunks.push(chunk);
-      word = word.slice(this.max_cell_width);
-    }
-
-    return { chunks, remainder: word };
-  }
-
-  // Builds array such that nth element is character width of nth column after wrapping
-  getColumnWidths(wrapped_cell_array) {
-    const column_widths = Array(this.column_count).fill(0);
-
-    for (const row of wrapped_cell_array) {
-      row.forEach((cell, column_index) => {
-
-        let longest_line_length = 0;
-
-        cell.forEach(line => {
-          if (line.length > longest_line_length)
-            longest_line_length = line.length;
-        });
-
-        if (longest_line_length > column_widths[column_index])
-          column_widths[column_index] = longest_line_length;
-      });
-    }
-
-    return column_widths;
-  }
-
-  renderTableString(cell_array, column_widths) {
-    const horizontal_divider = this.getHorizontalDivider(column_widths);
-
-    let output = "";
-
-    // Very top edge of table
-    output += horizontal_divider + "\n";
-
-    for (const row of cell_array) {
-      const row_height = this.getRowHeight(row);
-
-      for (let row_line = 0; row_line < row_height; row_line++) {
-
-        output += "|"; // Very left edge of table
-
-        for (let column_index = 0; column_index < this.column_count; column_index++) {
-          const cell_line = row[column_index][row_line] ?? "";
-          output += " " + this.pad(cell_line, column_widths[column_index]) + " |"; // Adds right edge of each column
-        }
-
-        output += "\n";
-      }
-
-      // Bottom edge of each row
-      output += horizontal_divider + "\n";
-    }
-
-    return output;
-  }
-
-  getHorizontalDivider(column_widths) {
-    const dashes = column_widths.map(width => "-".repeat(width + 2));
-    return "+" + dashes.join("+") + "+";
-  }
-
-  getRowHeight(row) {
-    return Math.max(...row.map(c => c.length));
-  }
-
-  pad(text, width) {
-    if (text.length >= width)
-      return text.slice(0, width);
-
-    else
-      return text + " ".repeat(width - text.length);
   }
 }
 
@@ -981,7 +795,7 @@ class ChatManager {
     try {
       switch (cmd) {
         case "help":
-          return this.context.helpMenu.printHelp();
+          return this.context.uiManager.showHelp(0);
 
         case "demo":
           return this.context.helpMenu.printDemoLink();
@@ -1300,46 +1114,9 @@ class ServerManager {
     Console.ServerCommand(`map_workshop ${WORKSHOP_ID} ${map_name}`);
   }
 
+  // TODO: Move to cfg file
   setupServer() {
-    const server_setup_commands = `
-      gamemode_competitive;
-      sv_cheats 1;
-      sv_disable_radar 1;
-      mp_autokick 0;
-      mp_limitteams 0;
-      mp_autoteambalance 0;
-      mp_match_end_changelevel 0;
-      mp_ignore_round_win_conditions 0;
-      mp_roundtime 60;
-      mp_roundtime_defuse 60;
-      mp_roundtime_hostage 60;
-      mp_maxmoney 60000;
-      mp_startmoney 60000;
-      mp_freezetime 0;
-      mp_buytime 9999;
-      mp_buy_anywhere 1;
-      mp_ct_default_grenades weapon_smokegrenade weapon_flashbang weapon_hegrenade weapon_incgrenade
-      mp_t_default_grenades weapon_smokegrenade weapon_flashbang weapon_hegrenade weapon_molotov
-      sv_infinite_ammo 2;
-      ammo_grenade_limit_total 5;
-      cl_versus_intro 0;
-      mp_team_intro_time 0;
-      bot_kick;
-      sv_grenade_trajectory_prac_pipreview 1;
-      sv_grenade_trajectory_prac_trailtime 5;
-      sv_showimpacts_time 10;
-      player_ping_token_cooldown 0;
-      buddha 1;
-      buddha_reset_hp 100;
-      sv_regeneration_force_on 1;
-      sv_allow_annotations_access_level 2;
-      annotation_auto_load 0;
-      mp_round_restart_delay 1;
-      mp_restartgame 1;
-      mp_warmup_end;
-    `;
-
-    Console.ServerCommand(server_setup_commands);
+    Console.ServerCommand("exec easy_anno_setup");
   }
 
   restart() {
@@ -1649,7 +1426,7 @@ class SpawnerManager {
     if (spawnpoint == null)
       return Console.Log(`No spawnpoint defined for ${spawn_id}`);
 
-    Console.Log(`Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+    // Console.Log(`DEBUG:Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
 
     const spawner_button = spawner.getButton();
 
@@ -1781,7 +1558,7 @@ class EasyAnno {
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
-    Console.ServerCommand("sv_rethrow_last_grenade ");
+    Console.ServerCommand("sv_rethrow_last_grenade");
     this.context.uiManager.setNotificationMessage("Re-throwing last grenade you threw");
   }
 
@@ -1982,26 +1759,27 @@ Instance.OnCustomHudClicked(
 );
 
 // Initial setup
-// TODO: Try Instance.OnPlayerActivate
 Instance.OnActivate(() => {
   context.serverManager.setupServer();
 });
 
-let firstActivate = true;
-const TERRORIST_TEAM = 2;
 Instance.OnPlayerActivate(({ player }) => {
-  Console.Log(`Player ${player.GetPlayerSlot()} activated`);
-  if (firstActivate)
-    player.JoinTeam(TERRORIST_TEAM);
-  context.uiManager.showWelcome(player.GetPlayerSlot());
+  Console.Log(`DEBUG:Player ${player.GetPlayerSlot()} activated`);
+  context.uiManager.fillWelcome();
+  context.uiManager.fillHelpMenu();
+  context.uiManager.showHelp(player.GetPlayerSlot());
 });
 
+let first_round_start = true;
 Instance.OnRoundStart(() => {
   // Note: Putting this here instead of OnActivate prevents bug where spawners don't
   // move to positions (probably because entities don't exist yet at time of OnActivate)
-  context.spawnerManager.moveEnoughSpawnersToSpawns();
-  // context.storageManager.loadDefaultAnnotationFile(); 
-  context.uiManager.showWelcomeMessage();
+  if (first_round_start) {
+    first_round_start = false;
+    Console.Log("DEBUG:First round start, moving spawners to spawns");
+    context.spawnerManager.moveEnoughSpawnersToSpawns();
+    context.uiManager.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
+  }
 });
 
 // Main loop
