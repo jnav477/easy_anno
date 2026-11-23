@@ -525,6 +525,14 @@ class HelpMenu {
       `Changes the map.`
     ],
     [
+      "/saveas <filename>",
+      "/saveas new_nuke_nades",
+      `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default\n` +
+      `Important: Filename cannot contain spaces.\n` +
+      `\n` +
+      `WARNING: If a file with the given filename already exists, its contents will be overwritten.`
+    ],
+    [
       `/autoadd <label (Optional)>\n` +
       `/a <label (Optional)>`,
       `/autoadd Monster smoke\n` +
@@ -635,14 +643,6 @@ class HelpMenu {
     //   "/save",
     //   `Saves all changes to the currently loaded file.`
     // ],
-    [
-      "/saveas <filename>",
-      "/saveas new_nuke_nades",
-      `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default\n` +
-      `Important: Filename cannot contain spaces.\n` +
-      `\n` +
-      `WARNING: If a file with the given filename already exists, its contents will be overwritten.`
-    ],
     // [
     //   "/load <filename>",
     //   "/load new_nuke_nades",
