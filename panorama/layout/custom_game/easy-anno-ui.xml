@@ -88,9 +88,9 @@
 					<Label id="table-row14-col2" class="table-cell table-cell--data" text="{s:text}" />
 				</Panel>
 				<Panel class="table-row">
-					<Label id="table-15-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-15-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-15-col2" class="table-cell table-cell--data" text="{s:text}" />
+					<Label id="table-row15-col0" class="table-cell table-cell--data" text="{s:text}" />
+					<Label id="table-row15-col1" class="table-cell table-cell--data" text="{s:text}" />
+					<Label id="table-row15-col2" class="table-cell table-cell--data" text="{s:text}" />
 				</Panel>
 				<Panel class="table-row">
 					<Label id="table-row16-col0" class="table-cell table-cell--data" text="{s:text}" />
