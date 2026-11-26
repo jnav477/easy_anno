@@ -17,6 +17,7 @@ const targets = [
   },
   {
     input: 'src/index.js',
+    tsconfig: 'src/tsconfig.json',
     output: 'build/easy_anno.js'
   }
 ];
