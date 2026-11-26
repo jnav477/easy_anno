@@ -15,6 +15,10 @@ const targets = [
     tsconfig: 'src/test2/tsconfig.json',
     output: 'build/test2.js',
   },
+  {
+    input: 'src/index.js',
+    output: 'build/easy_anno.js'
+  }
 ];
 
 export default targets.map(({ input, output, tsconfig }) => ({
