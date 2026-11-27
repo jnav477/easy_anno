@@ -21,7 +21,6 @@ export class LineupCache {
   // Used by /addnextthrow and /addnextshot
   saved_label: string = "";
   waiting_for_throw: boolean = false;
-  waiting_for_gunshot: boolean = false; // TODO: remove this
 
   constructor(playerPawnManager: PlayerPawnManager) {
     this.playerPawnManager = playerPawnManager;

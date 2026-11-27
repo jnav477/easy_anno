@@ -65,21 +65,6 @@ export class HelpMenu {
       `4. The annotation will be created where you were positioned when you executed the command`
     ],
     [
-      `/addnextshot <label (Optional)>\n` +
-      `/ans <label (Optional)>`,
-      `/addnextshot Connector smoke\n` +
-      `/ans Connector smoke`,
-      `DEPRECATED: Use /crouch and /addnextthrow to annotate crouch-moving throws.\n` +
-      `\n` +
-      `Annotates your last grenade using the next position you fire a weapon from. Useful for lineups where are unable to type /add in chat (e.g. crouching AND moving).\n` +
-      `\n` +
-      `To use:\n` +
-      `1. Throw a grenade\n` +
-      `2. Use the /addshot or /as command (you'll be notified that the command has been "primed")\n` +
-      `3. Return to the original lineup position and fire any weapon\n` +
-      `4. The annotation will be created where your crosshair was aiming aiming when you executed the /ans command`
-    ],
-    [
       `/addspot\n` +
       `/spot`,
       `/addspot\n` +

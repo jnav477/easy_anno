@@ -99,10 +99,6 @@ export class ChatManager {
         case "ant":
           return this.annotationManager.primeAddNextThrow(args[0]);
 
-        case "addnextshot":
-        case "ans":
-          return this.annotationManager.primeAddNextShot(args[0]);
-
         case "addspot":
         case "spot":
           return this.annotationManager.addSpot();

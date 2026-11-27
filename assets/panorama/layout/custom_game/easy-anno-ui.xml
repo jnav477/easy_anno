@@ -117,11 +117,6 @@
 					<Label id="table-row19-col1" class="table-cell table-cell--data" text="{s:text}" />
 					<Label id="table-row19-col2" class="table-cell table-cell--data" text="{s:text}" />
 				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row20-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row20-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row20-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
 
 			</Panel>
 		</Panel>

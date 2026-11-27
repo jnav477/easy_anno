@@ -58,10 +58,6 @@ Instance.OnGrenadeThrow(
   (e) => annotationManager.handleGrenadeThrow(e)
 );
 
-Instance.OnGunFire(
-  (_) => annotationManager.handleGunfire()
-);
-
 Instance.OnPlayerChat(
   (e) => chatManager.handlePlayerChat(e)
 );

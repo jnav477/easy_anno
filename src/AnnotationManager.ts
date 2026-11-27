@@ -128,12 +128,8 @@ export class AnnotationManager {
 
   // Called immediately by /addlastthrow (/alt)
   // Create annotation using player's CURRENT position (without teleporting), but LAST-THROWN grenade's DESTINATION
-  createAnnotationUsingCurrentPosition(label: string, message: string = "") {
+  createAnnotationUsingCurrentPosition(label: string) {
     this.validateGrenadeHasBeenCached();
-
-    // Allow #handleGunfire to override message (created using /addnextshot), otherwise use default message (regular /add command)
-    if (!message)
-      message = "Annotated last-thrown grenade using current position";
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
@@ -141,7 +137,7 @@ export class AnnotationManager {
       soundEffectPlayer: this.soundEffectPlayer,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
-      message: message,
+      message: "Annotated last-thrown grenade using current position",
     });
 
     annotation_job.run();
@@ -174,29 +170,6 @@ export class AnnotationManager {
     } else {
       lineupCache.setFromGrenadeProjectile(projectile);
       lineupCache.setPosition();
-    }
-  }
-
-  primeAddNextShot(label: string) {
-    this.validateGrenadeHasBeenCached();
-
-    this.lineupCache.saved_label = label;
-    this.lineupCache.waiting_for_gunshot = true;
-
-    const message = "/addnextshot has been primed.\nReturn the the original lineup position, then fire any weapon to create an annotation.";
-    this.uiViewModel.notification_message = message;
-  }
-
-  // TODO: delete
-  handleGunfire() {
-    // /addnextshot has been primed
-    if (this.lineupCache.waiting_for_gunshot) {
-      this.createAnnotationUsingCurrentPosition(
-        this.lineupCache.saved_label,
-        "Annotated last-thrown grenade using gunshot direction"
-      );
-
-      this.lineupCache.waiting_for_gunshot = false;
     }
   }
 
