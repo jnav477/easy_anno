@@ -254,7 +254,8 @@ export class SpawnerManager {
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
-    Console.Log(`DEBUG:this.spawners.length:${Object.keys(this.spawners).length}`);
+    this.uiViewModel.spawner_count = Object.keys(this.spawners).length;
+    Console.Log(`DEBUG:this.spawners.length:${this.uiViewModel.spawner_count}`);
 
     for (const spawn_id in this.spawners)
       this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
