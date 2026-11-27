@@ -6,23 +6,10 @@ import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { UIViewModel } from "./UIManager";
 import { PlayerPawnManager } from "./PlayerPawnManager";
 
-class Spawner {
+type Spawner = {
   button: Entity;
   model: BaseModelEntity;
-
-  constructor(button: Entity, model: BaseModelEntity) {
-    this.button = button;
-    this.model = model;
-  }
-
-  getButton() {
-    return this.button;
-  }
-
-  getModel() {
-    return this.model;
-  }
-}
+};
 
 type SpawnerRecord = Record<SpawnId, Spawner>;
 type SpawnId = `${"ct" | "t"}_${number}`;
@@ -233,7 +220,7 @@ export class SpawnerManager {
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id as SpawnId];
-      const spawner_model = spawner.getModel();
+      const spawner_model = spawner.model;
       spawner_model.Unglow();
     }
 
@@ -245,7 +232,7 @@ export class SpawnerManager {
   showAllSpawners() {
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id as SpawnId];
-      const spawner_model = spawner.getModel();
+      const spawner_model = spawner.model;
       const glow_color = this.getGlowColor(spawn_id as SpawnId);
       spawner_model.Glow(glow_color);
     }
@@ -304,13 +291,15 @@ export class SpawnerManager {
     if (!spawner_model || !spawner_button)
       throw new CommandError("Ran out of spawners.");
 
-    const spawner = new Spawner(spawner_button, spawner_model as BaseModelEntity);
+    const spawner: Spawner = {
+      button: spawner_button,
+      model: spawner_model as BaseModelEntity
+    };
 
     return spawner;
   }
 
   moveSpawnerToSpawnpoint(spawn_id: SpawnId) {
-
     const spawner = this.spawners[spawn_id];
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
@@ -318,19 +307,20 @@ export class SpawnerManager {
       return Console.Log(`No spawnpoint defined for ${spawn_id}`);
 
     // Console.Log(`DEBUG:Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
-    const spawner_button = spawner.getButton();
-
+    if (!spawner.button.IsValid())
+      Console.Log(`ERROR:${spawn_id}.button NOT VALID`);
+    if (!spawner.model.IsValid())
+      Console.Log(`ERROR:${spawn_id}.model NOT VALID`);
     // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
-    spawner_button.Teleport({
+    spawner.button.Teleport({
       position: spawnpoint,
       velocity: ZERO_VELOCITY_VECTOR,
     });
 
     // Rotate spawner model to face (0,0)
     const angles_to_world_center = this.getAnglesFromPointToWorldCenter(spawnpoint);
-    const spawner_model = spawner.getModel();
-
-    spawner_model.Teleport({
+    // TODO: remove. model should teleport with button but neither are working
+    spawner.model.Teleport({
       angles: angles_to_world_center,
     });
   }
