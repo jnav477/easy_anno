@@ -196,7 +196,7 @@ export class ChatManager {
 
     } catch (error) {
       if (!(error instanceof Error)) {
-        Console.Log(`Unexpected non-Error value: ${String(error)}`);
+        Console.Log(`ERROR:Unexpected non-Error value: ${String(error)}`);
         return;
       }
 
