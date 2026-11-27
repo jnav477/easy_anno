@@ -1,18 +1,46 @@
-import { Instance, Console, Entities } from "cs_script/point_script";
-import { CustomError } from "./CustomError";
-import { Color } from "./Color";
+import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs_script/point_script";
+import { CommandError } from "./CommandError";
+import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { CoordinateManager } from "./CoordinateManager";
 import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
+import { UIManager } from "./UIManager";
+import { PlayerPawnManager } from "./PlayerPawnManager";
+
+class Spawner {
+  button: Entity;
+  model: BaseModelEntity;
+
+  constructor(button: Entity, model: BaseModelEntity) {
+    this.button = button;
+    this.model = model;
+  }
+
+  getButton() {
+    return this.button;
+  }
+
+  getModel() {
+    return this.model;
+  }
+}
+
+
+type SpawnerRecord = Record<SpawnId, Spawner>;
+type SpawnId = `${"ct" | "t"}_${number}`;
+
+type Spawnpoints = Record<MapName, SpawnpointsForMap>;
+type MapName = string;
+type SpawnpointsForMap = Record<SpawnId, Vector>;
 
 export class SpawnerManager {
+  uiManager: UIManager;
+  playerPawnManager: PlayerPawnManager;
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
-
-  // Note: Keys are <spawn_id>s, meaning a value like ct_1, ct_2, t_1, t_2
-  spawners;
+  spawners: SpawnerRecord = {};
 
   // TODO: add de_cache and de_cbble spawns
-  spawnpoints = {
+  spawnpoints: Spawnpoints = {
     test_map: {
       ct_1: { x: -34.819397, y: -418.104858, z: 64.031250 },
       ct_2: { x: -134.819397, y: -418.104858, z: 64.031250 },
@@ -182,8 +210,9 @@ export class SpawnerManager {
     },
   };
 
-  constructor(context) {
-    this.context = context;
+  constructor(uiManager: UIManager, playerPawnManager: PlayerPawnManager) {
+    this.uiManager = uiManager;
+    this.playerPawnManager = playerPawnManager;
   }
 
   toggleSpawnerVisibility() {
@@ -201,14 +230,14 @@ export class SpawnerManager {
       return;
 
     for (const spawn_id in this.spawners) {
-      const spawner = this.spawners[spawn_id];
+      const spawner = this.spawners[spawn_id as SpawnId];
       const spawner_model = spawner.getModel();
       spawner_model.Unglow();
     }
 
     this.spawners_visible = false;
 
-    this.context.uiManager.setNotificationMessage("Spawnpoint teleporters hidden");
+    this.uiManager.setNotificationMessage("Spawnpoint teleporters hidden");
   }
 
   showAllSpawners() {
@@ -216,39 +245,38 @@ export class SpawnerManager {
     // if (this.spawners_visible)
     //   return;
     for (const spawn_id in this.spawners) {
-      const spawner = this.spawners[spawn_id];
+      const spawner = this.spawners[spawn_id as SpawnId];
       const spawner_model = spawner.getModel();
-
-      const glow_color = this.getGlowColor(spawn_id);
+      const glow_color = this.getGlowColor(spawn_id as SpawnId);
       spawner_model.Glow(glow_color);
     }
 
     this.spawners_visible = true;
 
-    this.context.uiManager.setNotificationMessage("Spawnpoint teleporters revealed");
+    this.uiManager.setNotificationMessage("Spawnpoint teleporters revealed");
   }
 
-  getGlowColor(spawn_id) {
-    const [team, number] = spawn_id.split("_");
+  getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {
+    const [team, _] = spawn_id.split("_");
 
     if (team === "ct")
-      return Color.LIGHT_BLUE;
+      return EasyAnnoColorEnum.LIGHT_BLUE;
 
     else
-      return Color.ORANGE;
+      return EasyAnnoColorEnum.ORANGE;
   }
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
 
     for (const spawn_id in this.spawners)
-      this.moveSpawnerToSpawnpoint(spawn_id);
+      this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
 
     this.showAllSpawners();
   }
 
   getEnoughSpawners() {
-    const spawners = {};
+    const spawners: SpawnerRecord = {};
     const map = Instance.GetMapName();
 
     if (!(map in this.spawnpoints)) {
@@ -260,8 +288,8 @@ export class SpawnerManager {
 
     for (const spawn_id of spawners_needed) {
       try {
-        const spawner = this.getSpawner(spawn_id);
-        spawners[spawn_id] = spawner;
+        const spawner = this.getSpawner(spawn_id as SpawnId);
+        spawners[spawn_id as SpawnId] = spawner;
       } catch {
         break; // Break early if ran out of spawners
       }
@@ -270,19 +298,19 @@ export class SpawnerManager {
     return spawners;
   }
 
-  getSpawner(spawn_id) {
+  getSpawner(spawn_id: SpawnId) {
     const spawner_model = Entities.FindByName(`spawner_model_${spawn_id}`)[0];
     const spawner_button = spawner_model.GetParent();
 
     if (!spawner_model || !spawner_button)
-      throw new CustomError("Ran out of spawners.");
+      throw new CommandError("Ran out of spawners.");
 
-    const spawner = new Spawner(spawner_button, spawner_model);
+    const spawner = new Spawner(spawner_button, spawner_model as BaseModelEntity);
 
     return spawner;
   }
 
-  moveSpawnerToSpawnpoint(spawn_id) {
+  moveSpawnerToSpawnpoint(spawn_id: SpawnId) {
 
     const spawner = this.spawners[spawn_id];
     const spawnpoint = this.getSpawnpoint(spawn_id);
@@ -308,12 +336,12 @@ export class SpawnerManager {
     });
   }
 
-  getSpawnpoint(spawn_id) {
+  getSpawnpoint(spawn_id: SpawnId) {
     const map = Instance.GetMapName();
     return this.spawnpoints[map][spawn_id];
   }
 
-  getAnglesFromPointToWorldCenter({ x, y, z }) {
+  getAnglesFromPointToWorldCenter({ x, y, z }: Vector) {
     const vector_to_world_center = CoordinateManager.getReverseVector({ x, y, z });
 
     // Angles to (0, 0, 0)
@@ -325,18 +353,18 @@ export class SpawnerManager {
     return angles_to_world_center;
   }
 
-  handleSpawnerTriggered({ caller }) {
+  handleSpawnerTriggered({ caller }: { caller: Entity; }) {
     if (!this.spawners_visible)
       return;
 
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
-    const spawnpoint = this.getSpawnpoint(spawn_id);
+    const spawnpoint = this.getSpawnpoint(spawn_id as SpawnId);
 
-    this.context.playerPawnManager.setLocation(spawnpoint);
-    this.context.playerPawnManager.freezeAllPawnsForTicks(64);
+    this.playerPawnManager.setLocation(spawnpoint);
+    this.playerPawnManager.freezeAllPawnsForTicks(64);
   }
 
-  getSpawnIdFromButtonEntity(button_entity) {
+  getSpawnIdFromButtonEntity(button_entity: Entity) {
     return button_entity.GetEntityName().replace("spawner_button_", "");
   }
 }

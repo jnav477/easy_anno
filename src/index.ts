@@ -1,9 +1,4 @@
-import {
-  Instance,
-  CSPlayerPawn,
-  Console,
-  Entity
-} from "cs_script/point_script";
+import { Instance, Console } from "cs_script/point_script";
 
 import { LineupCache } from "./LineupCache";
 import { PlayerPawnManager } from "./PlayerPawnManager";
@@ -15,59 +10,56 @@ import { StorageManager } from "./StorageManager";
 import { ServerManager } from "./ServerManager";
 import { SpawnerManager } from "./SpawnerManager";
 import { EasyAnno } from "./EasyAnno";
-import { EasyAnnoContext } from "./EasyAnnoContext";
 import { SoundEffectPlayer } from "./SoundEffectPlayer";
 
 // TODO: decide on snake case or camel
+const scheduler = new Scheduler();
+const soundEffectPlayer = new SoundEffectPlayer();
 
-const context = new EasyAnnoContext();
-
-context.lineupCache = new LineupCache(context);
-context.playerPawnManager = new PlayerPawnManager(context);
-context.scheduler = new Scheduler(context);
-context.uiManager = new UIManager(context);
-context.soundEffectPlayer = new SoundEffectPlayer();
-context.helpMenu = new HelpMenu(context);
-context.chatManager = new ChatManager(context);
-context.storageManager = new StorageManager(context);
-context.serverManager = new ServerManager(context);
-context.spawnerManager = new SpawnerManager(context);
-context.easyAnno = new EasyAnno(context);
+const helpMenu = new HelpMenu();
+const uiManager = new UIManager(soundEffectPlayer, helpMenu, storageManager);
+const playerPawnManager = new PlayerPawnManager(scheduler, uiManager, soundEffectPlayer);
+const lineupCache = new LineupCache();
+const chatManager = new ChatManager();
+const storageManager = new StorageManager();
+const serverManager = new ServerManager();
+const spawnerManager = new SpawnerManager();
+const easyAnno = new EasyAnno();
 
 Instance.OnGrenadeThrow(
-  (e) => context.easyAnno.handleGrenadeThrow(e)
+  (e) => easyAnno.handleGrenadeThrow(e)
 );
 
 Instance.OnGunFire(
-  (e) => context.easyAnno.handleGunfire()
+  (_) => easyAnno.handleGunfire()
 );
 
 Instance.OnPlayerChat(
-  (e) => context.chatManager.handlePlayerChat(e)
+  (e) => chatManager.handlePlayerChat(e)
 );
 
 Instance.OnScriptInput("spawner_triggered",
-  (e) => context.spawnerManager.handleSpawnerTriggered(e)
+  (e) => spawnerManager.handleSpawnerTriggered(e)
 );
 
 Instance.OnPlayerKill(
-  (e) => context.chatManager.showReloadTip()
+  (_) => chatManager.showReloadTip()
 );
 
 Instance.OnCustomHudClicked(
-  (e) => context.uiManager.handleCustomHudClicked(e)
+  (e) => uiManager.handleCustomHudClicked(e)
 );
 
 // Initial setup
 Instance.OnActivate(() => {
-  context.serverManager.setupServer();
+  serverManager.setupServer();
 });
 
 Instance.OnPlayerActivate(({ player }) => {
   Console.Log(`DEBUG:Player ${player.GetPlayerSlot()} activated`);
-  context.uiManager.fillWelcome();
-  context.uiManager.fillHelpMenu();
-  context.uiManager.showHelp(player.GetPlayerSlot());
+  uiManager.fillWelcome();
+  uiManager.fillHelpMenu();
+  uiManager.showHelp(player.GetPlayerSlot());
 });
 
 let first_round_start = true;
@@ -77,15 +69,15 @@ Instance.OnRoundStart(() => {
   if (first_round_start) {
     first_round_start = false;
     Console.Log("DEBUG:First round start, moving spawners to spawns");
-    context.spawnerManager.moveEnoughSpawnersToSpawns();
-    context.uiManager.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
+    spawnerManager.moveEnoughSpawnersToSpawns();
+    uiManager.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
   }
 });
 
 // Main loop
 Instance.SetThink(() => {
-  context.scheduler.tick();
-  context.uiManager.draw();
+  scheduler.tick();
+  uiManager.draw();
 
   Instance.SetNextThink(Instance.GetGameTime());
 });

@@ -1,8 +1,7 @@
-
-
+import { Vector } from "cs_script/point_script";
 
 export class CoordinateManager {
-  static getMagnitude({ x, y, z }) {
+  static getMagnitude({ x, y, z }: Vector) {
     return Math.sqrt(
       (x ** 2) +
       (y ** 2) +
@@ -10,14 +9,14 @@ export class CoordinateManager {
     );
   }
 
-  static getHorizontalMagnitude({ x, y, z }) {
+  static getHorizontalMagnitude({ x, y, z }: Vector) {
     return Math.sqrt(
       (x ** 2) +
       (y ** 2)
     );
   }
 
-  static getNormalizedVector({ x, y, z }) {
+  static getNormalizedVector({ x, y, z }: Vector) {
     const magnitude = this.getMagnitude({ x, y, z });
 
     return {
@@ -27,7 +26,7 @@ export class CoordinateManager {
     };
   }
 
-  static getReverseVector({ x, y, z }) {
+  static getReverseVector({ x, y, z }: Vector) {
     return {
       x: -x,
       y: -y,
@@ -35,11 +34,11 @@ export class CoordinateManager {
     };
   }
 
-  static radiansToDegrees(radians) {
+  static radiansToDegrees(radians: number) {
     return radians * 180 / Math.PI;
   }
 
-  static vectorToAngles({ x, y, z }) {
+  static vectorToAngles({ x, y, z }: Vector) {
     const normalized_vector = this.getNormalizedVector({ x, y, z });
     const horizontal_magnitude = this.getHorizontalMagnitude(normalized_vector);
 

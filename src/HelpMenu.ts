@@ -1,5 +1,5 @@
-import { Console } from "cs_script/point_script";
-
+// TODO: may not need to be a class
+// TODO: remove print...() methods
 export class HelpMenu {
   help_table_2d_array = [
     [
@@ -208,43 +208,47 @@ export class HelpMenu {
     ],
   ];
 
-  constructor(context) {
-    this.context = context;
-  }
+  // printHeader() {
+  //   Console.Log("");
+  //   Console.Log("=== easy_anno v2.0 ===");
+  //   Console.Log("");
+  // }
 
-  printHeader() {
-    Console.Log("");
-    Console.Log("=== easy_anno v2.0 ===");
-    Console.Log("");
-  }
+  // printAnnotationFolderPath() {
+  //   const message = this.getAnnotationFolderPath();
 
-  printAnnotationFolderPath() {
-    this.printHeader();
+  //   // Print in console and in-game chat
+  //   Console.Log(message);
+  //   this.chatManager.sendChatMessage(message, true);
 
+  //   this.uiManager.setNotificationMessage(
+  //     "Check console or in-game chat for default annotation folder location"
+  //   );
+  // }
+
+  getAnnotationFolderPath(): string {
     const FOLDER_PATH = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
     const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
-
-    // Print in console and in-game chat
-    Console.Log(message);
-    this.context.chatManager.sendChatMessage(message, true);
-
-    this.context.uiManager.setNotificationMessage(
-      "Check console or in-game chat for default annotation folder location"
-    );
+    return message;
   }
 
-  printDemoLink() {
-    this.printHeader();
+  // printDemoLink() {
+  //   this.printHeader();
 
+  //   const message = this.getDemoLink();
+
+  //   // Print in console and in-game chat
+  //   Console.Log(message);
+  //   this.chatManager.sendChatMessage(message, true);
+
+  //   this.uiManager.setNotificationMessage(
+  //     "Check console or in-game chat for link to easy_anno demo video."
+  //   );
+  // }
+
+  getDemoLink() {
     const VIDEO_LINK = "https://youtu.be/DPoonBCAjiw";
     const message = `Watch the easy_anno demo video: ${VIDEO_LINK}`;
-
-    // Print in console and in-game chat
-    Console.Log(message);
-    this.context.chatManager.sendChatMessage(message, true);
-
-    this.context.uiManager.setNotificationMessage(
-      "Check console or in-game chat for link to easy_anno demo video."
-    );
+    return message;
   }
 }

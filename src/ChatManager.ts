@@ -1,25 +1,57 @@
+import { SpawnerManager } from './SpawnerManager';
+import { HelpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
-import { CustomError } from "./CustomError";
+import { CommandError } from "./CommandError";
+import { Scheduler } from "./Scheduler";
+import { UIManager } from "./UIManager";
+import { EasyAnno } from './EasyAnno';
+import { ServerManager } from './ServerManager';
+import { StorageManager } from './StorageManager';
+import { PlayerPawnManager } from './PlayerPawnManager';
 
 export class ChatManager {
+  easyAnno: EasyAnno;
+  scheduler: Scheduler;
+  uiManager: UIManager;
+  serverManager: ServerManager;
+  helpMenu: HelpMenu;
+  spawnerManager: SpawnerManager;
+  storageManager: StorageManager;
+  playerPawnManager: PlayerPawnManager;
   // Chat messages with this prefix will be ignored by command parser
-  prefix = "[easy_anno]";
+  prefix = "[easy_anno]"; // TODO: const
 
-  constructor(context) {
-    this.context = context;
+  constructor(
+    easyAnno: EasyAnno,
+    scheduler: Scheduler,
+    uiManager: UIManager,
+    serverManager: ServerManager,
+    helpMenu: HelpMenu,
+    spawnerManager: SpawnerManager,
+    storageManager: StorageManager,
+    playerPawnManager: PlayerPawnManager
+  ) {
+    this.easyAnno = easyAnno;
+    this.scheduler = scheduler;
+    this.uiManager = uiManager;
+    this.serverManager = serverManager;
+    this.helpMenu = helpMenu;
+    this.spawnerManager = spawnerManager;
+    this.storageManager = storageManager;
+    this.playerPawnManager = playerPawnManager;
   }
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
-  sendChatMessage(message, include_copy_tip) {
+  sendChatMessage(message: string, include_copy_tip: boolean) {
     const copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
     if (include_copy_tip) {
-      this.context.scheduler.addTask(16,
+      this.scheduler.addTask(16,
         () => Console.ServerCommand(`say "${this.prefix} ${copy_tip}"`)
       );
     }
 
-    this.context.scheduler.addTask(48,
+    this.scheduler.addTask(48,
       () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
     );
   }
@@ -30,7 +62,7 @@ export class ChatManager {
     // this.sendChatMessage(message, false);
   }
 
-  handlePlayerChat({ text }) {
+  handlePlayerChat({ text }: { text: string; }) {
     if (text.trim().startsWith("/")) {
       const { cmd, args } = this.parseCommand(text);
       this.handleChatCommand(cmd, args, text);
@@ -38,127 +70,133 @@ export class ChatManager {
   }
 
   // TODO: Overcomplicated
-  handleChatCommand(cmd, args, text) {
+  handleChatCommand(cmd: string, args: string[], text: string) {
     try {
       switch (cmd) {
         case "help":
-          return this.context.uiManager.showHelp(0);
+          return this.uiManager.showHelp(0);
 
         case "demo":
-          return this.context.helpMenu.printDemoLink();
+          this.sendChatMessage(this.helpMenu.getDemoLink(), true);
+          return;
 
         case "map":
           this.validateParameterCount(cmd, 1, args);
-          return this.context.serverManager.setMap(args[0]);
+          return this.serverManager.setMap(args[0]);
 
         case "autoadd":
         case "a":
-          return this.context.easyAnno.createAnnotationFromCachedThrowPosition(args[0]);
+          return this.easyAnno.createAnnotationFromCachedThrowPosition(args[0]);
 
         case "addlastthrow":
         case "alt":
-          return this.context.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
+          return this.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
 
         case "addnextthrow":
         case "ant":
-          return this.context.easyAnno.primeAddNextThrow(args[0]);
+          return this.easyAnno.primeAddNextThrow(args[0]);
 
         case "addnextshot":
         case "ans":
-          return this.context.easyAnno.primeAddNextShot(args[0]);
+          return this.easyAnno.primeAddNextShot(args[0]);
 
         case "addspot":
         case "spot":
-          return this.context.easyAnno.addSpot();
+          return this.easyAnno.addSpot();
 
         case "cleanup":
         case "cu":
-          return this.context.easyAnno.cleanup();
+          return this.easyAnno.cleanup();
 
         case "rethrow":
         case "rt":
-          return this.context.easyAnno.rethrow();
+          return this.easyAnno.rethrow();
 
         case "crouch":
         case "c":
-          return this.context.playerPawnManager.toggleCrouch();
+          return this.playerPawnManager.toggleCrouch();
 
         case "addtext":
         case "text":
           this.validateParameterCount(cmd, 1, args);
-          return this.context.easyAnno.addText(args[0], args[1]);
+          return this.easyAnno.addText(args[0], args[1]);
 
         case "undo":
-          return this.context.easyAnno.undoLastAnnotation();
+          return this.easyAnno.undoLastAnnotation();
 
         case "clearall":
-          return this.context.easyAnno.clearAllAnnotations();
+          return this.easyAnno.clearAllAnnotations();
 
         case "save":
-          throw new CustomError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
+          throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
         // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
         // TODO: This one check makes this method require text even though none of the other commands need it
         // Maybe rework so this check is reusable for other destructive commands
         // if (text.replace(/\s/g, "") !== "/save") {
         //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
-        //   throw new CustomError(message);
+        //   throw new CommandError(message);
         // }
-        // return this.context.storageManager.saveCurrentlyLoadedFile();
+        // return this.storageManager.saveCurrentlyLoadedFile();
         case "saveas":
           this.validateParameterCount(cmd, 1, args);
-          return this.context.storageManager.saveAnnotations(args[0]);
+          return this.storageManager.saveAnnotations(args[0]);
 
         case "load":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.context.storageManager.loadAnnotationFile(args[0]);
+        // return this.storageManager.loadAnnotationFile(args[0]);
         case "loaddefault":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.context.storageManager.loadDefaultAnnotationFile();
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.storageManager.loadDefaultAnnotationFile();
         case "preset":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.context.storageManager.appendPresetAnnotations();
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.storageManager.appendPresetAnnotations();
         case "reload":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.context.storageManager.reloadCurrentAnnotations();
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.storageManager.reloadCurrentAnnotations();
         case "append":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.context.storageManager.appendAnnotations(args[0]);
+        // return this.storageManager.appendAnnotations(args[0]);
         case "discard":
-          throw new CustomError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.context.storageManager.discardUnsavedChanges();
+          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+        // return this.storageManager.discardUnsavedChanges();
         case "files":
-          return this.context.helpMenu.printAnnotationFolderPath();
+          this.sendChatMessage(this.helpMenu.getAnnotationFolderPath(), true);
+          return;
 
         case "spawns":
-          return this.context.spawnerManager.toggleSpawnerVisibility();
+          return this.spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
-          return this.context.uiManager.toggleRadar();
+          return this.uiManager.toggleRadar();
 
         case "restart":
-          return this.context.serverManager.restart();
+          return this.serverManager.restart();
 
         case "debug":
-          return this.context.uiManager.toggleDebugMode();
+          return this.uiManager.toggleDebugMode();
 
         default:
-          this.context.uiManager.setErrorMessage(`Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`);
+          this.uiManager.setErrorMessage(`Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`);
       }
 
     } catch (error) {
-      if (error instanceof CustomError)
-        this.displayChatCommandError(cmd, error.message);
+      if (!(error instanceof Error)) {
+        Console.Log(`Unexpected non-Error value: ${String(error)}`);
+        return;
+      }
 
+      if (error instanceof CommandError)
+        this.displayChatCommandError(cmd, error.message);
       else {
         Console.Log(error.message);
-        this.context.uiManager.setDetailedErrorMessage(error.message);
+        this.uiManager.setDetailedErrorMessage(error.message);
       }
     }
   }
 
-  parseCommand(text) {
+  parseCommand(text: string) {
     text = text.trim();
 
     // Remove leading slash
@@ -186,13 +224,13 @@ export class ChatManager {
     return { cmd, args };
   }
 
-  displayChatCommandError(command, error_details) {
+  displayChatCommandError(command: string, error_details: string) {
     const message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
-    this.context.uiManager.setErrorMessage(message);
+    this.uiManager.setErrorMessage(message);
   }
 
-  validateParameterCount(cmd, min_args, args) {
+  validateParameterCount(cmd: string, min_args: number, args: string[]) {
     if (args.length < min_args)
-      throw new CustomError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
+      throw new CommandError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
   }
 }

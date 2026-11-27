@@ -1,6 +1,5 @@
-// TODO: Simplify this
-export class CustomError extends Error {
-  constructor(message) {
+export class CommandError extends Error {
+  constructor(message: string) {
     super(message);
     this.name = this.constructor.name;
     // Error.captureStackTrace(this, this.constructor); I forgot why I did this

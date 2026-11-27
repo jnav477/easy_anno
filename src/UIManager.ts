@@ -1,13 +1,30 @@
-import { Console, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
-import { Color } from "./Color";
-import { SoundEffect } from "./SoundEffectPlayer";
+import { Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
+import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
+import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { HelpMenu } from "./HelpMenu";
+import { StorageManager } from "./StorageManager";
+import { LineupCache } from "./LineupCache";
+import { PlayerPawnManager } from "./PlayerPawnManager";
+import { SpawnerManager } from "./SpawnerManager";
+
+type CustomHudClickEvent = {
+  player: CSPlayerController,
+  layout: CustomHudLayout,
+  buttonId: string;
+};
 
 export class UIManager {
+  soundEffectPlayer: SoundEffectPlayer;
+  helpMenu: HelpMenu;
+  storageManager: StorageManager;
+  lineupCache: LineupCache;
+  playerPawnManager: PlayerPawnManager;
+  spawnerManager: SpawnerManager;
   debug_mode = false;
   notification_message = "";
   error_message = "";
   detailed_error_message = "";
-  ui_layout = "";
+  ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
     "- Create annotations with /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
@@ -16,21 +33,33 @@ export class UIManager {
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
 
-  constructor(context) {
-    this.context = context;
+  constructor(
+    soundEffectPlayer: SoundEffectPlayer,
+    helpMenu: HelpMenu,
+    storageManager: StorageManager,
+    lineupCache: LineupCache,
+    playerPawnManager: PlayerPawnManager,
+    spawnerManager: SpawnerManager
+  ) {
+    this.soundEffectPlayer = soundEffectPlayer;
+    this.helpMenu = helpMenu;
+    this.storageManager = storageManager;
+    this.lineupCache = lineupCache;
+    this.playerPawnManager = playerPawnManager;
+    this.spawnerManager = spawnerManager;
   }
 
-  setNotificationMessage(message) {
+  setNotificationMessage(message: string) {
     this.notification_message = message;
     this.error_message = "";
   }
 
-  setErrorMessage(message) {
+  setErrorMessage(message: string) {
     this.error_message = message;
-    this.context.soundEffectPlayer.play(SoundEffect.ERROR);
+    this.soundEffectPlayer.play(SoundEffect.ERROR);
   }
 
-  setDetailedErrorMessage(message) {
+  setDetailedErrorMessage(message: string) {
     this.detailed_error_message = message;
   }
 
@@ -48,7 +77,7 @@ export class UIManager {
     this.setNotificationMessage(this.welcome_message);
   }
 
-  handleCustomHudClicked(event) {
+  handleCustomHudClicked(event: CustomHudClickEvent) {
     Console.Log("DEBUG:Custom HUD clicked");
 
     if (event.layout === this.findLayout() && event.buttonId === "dismiss-button") {
@@ -63,7 +92,7 @@ export class UIManager {
 
   fillHelpMenu() {
     Console.Log("DEBUG:Filling help menu");
-    const help_table_2d_array = this.context.helpMenu.help_table_2d_array;
+    const help_table_2d_array = this.helpMenu.help_table_2d_array;
     Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
 
     const ui_layout = this.findLayout();
@@ -77,23 +106,23 @@ export class UIManager {
     }
   }
 
-  showHelp(player_slot) {
+  showHelp(player_slot: number) {
     Console.Log(`DEBUG:Show help for player ${player_slot}`);
     const layout = this.findLayout();
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", false);
     layout.SetInputCaptureEnabled(player_slot, true);
   }
 
-  hideHelp(player_slot) {
+  hideHelp(player_slot: number) {
     Console.Log(`DEBUG:Hide help for player ${player_slot}`);
     const layout = this.findLayout();
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
     layout.SetInputCaptureEnabled(player_slot, false);
   }
 
-  findLayout() {
+  findLayout(): CustomHudLayout {
     if (!(this.ui_layout instanceof CustomHudLayout) || !this.ui_layout.IsValid()) {
-      [this.ui_layout] = Entities.FindByName("easy_anno_ui_layout");
+      this.ui_layout = Entities.FindByName("easy_anno_ui_layout")[0] as CustomHudLayout;
       Console.Log(`DEBUG:Finding easy_anno_ui_layout, this.ui_layout instanceof CustomHudLayout=${this.ui_layout instanceof CustomHudLayout}`);
     }
     Console.Log(`DEBUG:Returning cached this.ui_layout`);
@@ -113,12 +142,12 @@ export class UIManager {
     // Hidden since can't track annotation file loads from pause menu
     // this.showUnsavedChangesNotice();
     // this.showCurrentlyLoadedFileNotice(); 
-    this.drawOnRow(watermark, 1, Color.GOLD);
-    this.drawOnRow(this.notification_message, 9, Color.WHITE);
-    this.drawOnRow(this.error_message, 22, Color.RED);
+    this.drawOnRow(watermark, 1, EasyAnnoColorEnum.GOLD);
+    this.drawOnRow(this.notification_message, 9, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(this.error_message, 22, EasyAnnoColorEnum.RED);
   }
 
-  drawOnRow(message, row, color) {
+  drawOnRow(message: string, row: number, color: EasyAnnoColorType) {
     const X = 10;
     const DURATION = 0.01;
     const y = row * 10;
@@ -127,25 +156,25 @@ export class UIManager {
   }
 
   showCurrentlyLoadedFileNotice() {
-    const storageManager = this.context.storageManager;
+    const storageManager = this.storageManager;
 
     const currently_loaded_file = storageManager.currently_loaded_file;
     const formatted = storageManager.getFormattedFilename(currently_loaded_file);
     const message = `Currently loaded annotation file: ${formatted}`;
 
-    this.drawOnRow(message, 3, Color.WHITE);
+    this.drawOnRow(message, 3, EasyAnnoColorEnum.WHITE);
   }
 
   showUnsavedChangesNotice() {
     let message, color;
 
-    if (this.context.storageManager.has_unsaved_changes) {
+    if (this.storageManager.has_unsaved_changes) {
       message = "You have unsaved changes. Use /saveas before exiting map or they will be lost.";
-      color = Color.RED;
+      color = EasyAnnoColorEnum.RED;
 
     } else {
       message = "All annotations saved. You may quit the map safely.";
-      color = Color.GREEN;
+      color = EasyAnnoColorEnum.GREEN;
     }
 
     this.drawOnRow(message, 5, color);
@@ -162,12 +191,13 @@ export class UIManager {
   }
 
   showLastThrownGrenade() {
-    const message = `lineupCache.grenade_type: ${this.context.lineupCache.grenade_type ?? "null"}`;
-    this.drawOnRow(message, 7, Color.WHITE);
+    const message = `lineupCache.grenade_type: ${this.lineupCache.grenade_type ?? "null"}`;
+    this.drawOnRow(message, 7, EasyAnnoColorEnum.WHITE);
   }
 
+  // TODO: Simplify
   showLastThrowPosition() {
-    const { location, angles } = this.context.lineupCache.position;
+    const { location, angles } = this.lineupCache.position;
 
     let positionMessage;
 
@@ -188,45 +218,45 @@ export class UIManager {
       anglesMessage = `lineupCache.position.angles: { pitch:${pitch} yaw:${yaw} roll:${roll} }`;
     }
 
-    this.drawOnRow(positionMessage, 8, Color.WHITE);
-    this.drawOnRow(anglesMessage, 9, Color.WHITE);
-    this.drawOnRow(`lineupCache.was_moving: ${this.context.lineupCache.was_moving}`, 10, Color.WHITE);
+    this.drawOnRow(positionMessage, 8, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(anglesMessage, 9, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(`lineupCache.was_moving: ${this.lineupCache.was_moving}`, 10, EasyAnnoColorEnum.WHITE);
   }
 
   showIsCrouching() {
-    const player_pawn = this.context.playerPawnManager.getPlayerZeroPawn();
+    const player_pawn = this.playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
-    this.drawOnRow(message, 11, Color.WHITE);
+    this.drawOnRow(message, 11, EasyAnnoColorEnum.WHITE);
   }
 
   showPlayerZeroIsMovingHorizontally() {
-    const is_moving_horizontally = this.context.playerPawnManager.playerZeroIsMovingHorizontally();
-    this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, Color.WHITE);
+    const is_moving_horizontally = this.playerPawnManager.playerZeroIsMovingHorizontally();
+    this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, EasyAnnoColorEnum.WHITE);
   }
 
   showSpawnerLocation() {
     try {
-      var { x, y, z } = Entities.FindByName("spawner_button_t_1").GetAbsOrigin()[0];
-      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 13, Color.WHITE);
+      var { x, y, z } = Entities.FindByName("spawner_button_t_1")[0].GetAbsOrigin();
+      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 13, EasyAnnoColorEnum.WHITE);
 
-      var { x, y, z } = Entities.FindByName("spawner_model_t_1").GetAbsOrigin()[0];
-      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 14, Color.WHITE);
+      var { x, y, z } = Entities.FindByName("spawner_model_t_1")[0].GetAbsOrigin();
+      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 14, EasyAnnoColorEnum.WHITE);
 
     } catch {
-      this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found: ${x} ${y} ${z}`, 13, Color.WHITE);
+      this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found`, 13, EasyAnnoColorEnum.WHITE);
     }
   }
 
   showSpawnerCount() {
-    const spawners = this.context.spawnerManager.spawners;
+    const spawners = this.spawnerManager.spawners;
     const count = Object.keys(spawners ?? {}).length;
-    this.drawOnRow(`spawner count: ${count}`, 14, Color.WHITE);
+    this.drawOnRow(`spawner count: ${count}`, 14, EasyAnnoColorEnum.WHITE);
   }
 
   showDetailedErrorMessage() {
     if (this.detailed_error_message) {
       const message = `Detailed error message:${this.detailed_error_message}`;
-      this.drawOnRow(message, 20, Color.RED);
+      this.drawOnRow(message, 20, EasyAnnoColorEnum.RED);
     }
   }
 }

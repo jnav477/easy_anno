@@ -1,16 +1,27 @@
-export class Scheduler {
-  tasks = [];
+type NoArgFunction = () => any;
 
-  constructor(context) {
-    this.context = context;
-  }
+type Task = {
+  continuous: boolean,
+  ticksToWait: number,
+  ticksRemaining: number;
+  fn: NoArgFunction;
+};
+
+
+export class Scheduler {
+  tasks: Task[] = [];
 
   // fn will be executed after specified amount of game ticks
-  addTask(ticksToWait, fn) {
-    this.tasks.push({ continuous: false, ticksToWait, fn, });
+  addTask(ticksToWait: number, fn: NoArgFunction) {
+    this.tasks.push({
+      continuous: false,
+      ticksToWait,
+      ticksRemaining: 0,
+      fn,
+    });
   };
 
-  addContinuousTask(ticksToWait, ticksToContinue, fn) {
+  addContinuousTask(ticksToWait: number, ticksToContinue: number, fn: NoArgFunction) {
     // Execute fn every tick for `ticksToContinue` amount of ticks
     this.tasks.push(
       {
@@ -31,7 +42,7 @@ export class Scheduler {
     }
   };
 
-  handleTask(task, index) {
+  handleTask(task: Task, index: number) {
     if (task.ticksToWait > 0)
       return;
 
@@ -45,7 +56,7 @@ export class Scheduler {
     this.removeTask(index);
   }
 
-  removeTask(index) {
+  removeTask(index: number) {
     this.tasks.splice(index, 1);
   }
 }

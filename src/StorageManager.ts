@@ -1,13 +1,19 @@
 import { Instance, Console } from "cs_script/point_script";
-import { CustomError } from "./CustomError";
-import { SoundEffect } from "./SoundEffectPlayer";
+import { CommandError } from "./CommandError";
+import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { UIManager } from "./UIManager";
 
 export class StorageManager {
+  uiManager: UIManager;
+  soundEffectPlayer: SoundEffectPlayer;
+  storageManager: StorageManager;
   has_unsaved_changes = false;
   currently_loaded_file = this.getDefaultAnnotationFilename();
 
-  constructor(context) {
-    this.context = context;
+  constructor(uiManager: UIManager, soundEffectPlayer: SoundEffectPlayer, storageManager: StorageManager) {
+    this.uiManager = uiManager;
+    this.soundEffectPlayer = soundEffectPlayer;
+    this.storageManager = storageManager;
   }
 
   getDefaultAnnotationFilename() {
@@ -34,12 +40,12 @@ export class StorageManager {
     const map_name = Instance.GetMapName();
 
     if (!HAS_PRESET.includes(map_name))
-      throw new CustomError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} yet (xD)`);
+      throw new CommandError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} yet (xD)`);
 
     return map_name.replace("de_", "easy_anno_preset_");
   }
 
-  getFormattedFilename(filename) {
+  getFormattedFilename(filename: string) {
     // Adds .txt and "(Default file)" if appropriate
     let formatted = `${filename}.txt`;
 
@@ -49,16 +55,16 @@ export class StorageManager {
     return formatted;
   }
 
-  validateFilename(filename, attempting_to_save) {
+  validateFilename(filename: string, attempting_to_save: boolean) {
     if (filename.includes(" "))
-      throw new CustomError("Filename cannot contain spaces.");
+      throw new CommandError("Filename cannot contain spaces.");
 
     if (filename.includes("."))
-      throw new CustomError("Filename should not contain extensions (e.g. '.txt').\nThe extension .txt will be added automatically.");
+      throw new CommandError("Filename should not contain extensions (e.g. '.txt').\nThe extension .txt will be added automatically.");
 
     // Allow LOADING from preset file, but NOT saving (overwriting) it
     if (attempting_to_save && filename.startsWith("easy_anno_preset_"))
-      throw new CustomError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
+      throw new CommandError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
   }
 
   validateNoUnsavedChanges() {
@@ -68,14 +74,14 @@ export class StorageManager {
       "Use /discard to permanently remove them.";
 
     if (this.has_unsaved_changes)
-      throw new CustomError(UNSAVED_CHANGES_WARNING);
+      throw new CommandError(UNSAVED_CHANGES_WARNING);
   }
 
   saveCurrentlyLoadedFile() {
     this.saveAnnotations(this.currently_loaded_file);
   }
 
-  saveAnnotations(filename) {
+  saveAnnotations(filename: string) {
     this.validateFilename(filename, true);
 
     Console.ServerCommand(`annotation_save ${filename}`);
@@ -85,8 +91,8 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
 
-    this.context.uiManager.setNotificationMessage(message);
-    this.context.soundEffectPlayer.play(SoundEffect.SAVE);
+    this.uiManager.setNotificationMessage(message);
+    this.soundEffectPlayer.play(SoundEffect.SAVE);
   }
 
   loadDefaultAnnotationFile() {
@@ -94,7 +100,7 @@ export class StorageManager {
     this.loadAnnotationFile(filename);
   }
 
-  loadAnnotationFile(filename) {
+  loadAnnotationFile(filename: string) {
     Console.Log(`Loading annotation file ${filename}`);
     this.validateFilename(filename, false);
     this.validateNoUnsavedChanges();
@@ -107,8 +113,8 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Loaded annotations from ${formatted}`;
 
-    this.context.uiManager.setNotificationMessage(message);
-    this.context.soundEffectPlayer.play(SoundEffect.LOAD);
+    this.uiManager.setNotificationMessage(message);
+    this.soundEffectPlayer.play(SoundEffect.LOAD);
   }
 
   reloadCurrentAnnotations() {
@@ -116,7 +122,7 @@ export class StorageManager {
     this.loadAnnotationFile(this.currently_loaded_file);
   }
 
-  appendAnnotations(filename) {
+  appendAnnotations(filename: string) {
     this.validateFilename(filename, false);
 
     // Note: Use of /append is prevented if there are unsaved changes because undoing append requires doing /undo for every annotation appended
@@ -124,15 +130,15 @@ export class StorageManager {
     this.validateNoUnsavedChanges();
 
     Console.ServerCommand(`annotation_append ${filename}`);
-    this.context.storageManager.has_unsaved_changes = true;
+    this.storageManager.has_unsaved_changes = true;
 
-    this.context.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+    this.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
   }
 
   appendPresetAnnotations() {
     const preset_annotations_filename = this.getPresetAnnotationsFilename();
     this.appendAnnotations(preset_annotations_filename);
-    this.context.uiManager.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
+    this.uiManager.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
   }
 
   discardUnsavedChanges() {
@@ -141,7 +147,7 @@ export class StorageManager {
 
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
-    this.context.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
-    this.context.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    this.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
+    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 }
