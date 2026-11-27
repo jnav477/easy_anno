@@ -18,7 +18,8 @@ const targets = [
   {
     input: 'src/index.ts',
     tsconfig: 'src/tsconfig.json',
-    output: 'build/easy_anno.js' // you can put an absolute path to your csgo content folder here
+    // you can put an absolute path to your csgo content folder here
+    output: 'C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/content/csgo_addons/easy_anno/scripts/easy_anno.js'
   }
 ];
 
