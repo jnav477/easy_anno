@@ -9,29 +9,57 @@ import { ChatManager } from "./ChatManager";
 import { StorageManager } from "./StorageManager";
 import { ServerManager } from "./ServerManager";
 import { SpawnerManager } from "./SpawnerManager";
-import { EasyAnno } from "./EasyAnno";
+import { AnnotationManager } from "./AnnotationManager";
 import { SoundEffectPlayer } from "./SoundEffectPlayer";
 
 // TODO: decide on snake case or camel
 const scheduler = new Scheduler();
 const soundEffectPlayer = new SoundEffectPlayer();
-
 const helpMenu = new HelpMenu();
-const uiManager = new UIManager(soundEffectPlayer, helpMenu, storageManager);
-const playerPawnManager = new PlayerPawnManager(scheduler, uiManager, soundEffectPlayer);
-const lineupCache = new LineupCache();
-const chatManager = new ChatManager();
-const storageManager = new StorageManager();
-const serverManager = new ServerManager();
-const spawnerManager = new SpawnerManager();
-const easyAnno = new EasyAnno();
+const uiViewModel = {
+  debug_mode: false,
+  notification_message: "",
+  error_message: "",
+  detailed_error_message: "",
+  spawner_count: 0
+};
+
+const serverManager = new ServerManager(uiViewModel);
+const storageManager = new StorageManager(uiViewModel, soundEffectPlayer);
+const playerPawnManager = new PlayerPawnManager(scheduler, uiViewModel, soundEffectPlayer);
+const lineupCache = new LineupCache(playerPawnManager);
+const spawnerManager = new SpawnerManager(uiViewModel, playerPawnManager);
+
+const uiManager = new UIManager(uiViewModel, helpMenu, lineupCache, playerPawnManager);
+
+// TODO: Merge
+const annotationManager = new AnnotationManager(
+  uiViewModel,
+  lineupCache,
+  storageManager,
+  playerPawnManager,
+  soundEffectPlayer,
+  scheduler);
+
+const chatManager = new ChatManager(
+  annotationManager,
+  uiViewModel,
+  soundEffectPlayer,
+  scheduler,
+  uiManager,
+  serverManager,
+  helpMenu,
+  spawnerManager,
+  storageManager,
+  playerPawnManager
+);
 
 Instance.OnGrenadeThrow(
-  (e) => easyAnno.handleGrenadeThrow(e)
+  (e) => annotationManager.handleGrenadeThrow(e)
 );
 
 Instance.OnGunFire(
-  (_) => easyAnno.handleGunfire()
+  (_) => annotationManager.handleGunfire()
 );
 
 Instance.OnPlayerChat(
@@ -70,7 +98,7 @@ Instance.OnRoundStart(() => {
     first_round_start = false;
     Console.Log("DEBUG:First round start, moving spawners to spawns");
     spawnerManager.moveEnoughSpawnersToSpawns();
-    uiManager.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
+    uiViewModel.notification_message = "Type /help in chat for detailed instructions for all commands.";
   }
 });
 

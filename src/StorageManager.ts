@@ -1,19 +1,17 @@
 import { Instance, Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
-import { UIManager } from "./UIManager";
+import { UIViewModel } from "./UIManager";
 
 export class StorageManager {
-  uiManager: UIManager;
+  uiViewModel: UIViewModel;
   soundEffectPlayer: SoundEffectPlayer;
-  storageManager: StorageManager;
   has_unsaved_changes = false;
   currently_loaded_file = this.getDefaultAnnotationFilename();
 
-  constructor(uiManager: UIManager, soundEffectPlayer: SoundEffectPlayer, storageManager: StorageManager) {
-    this.uiManager = uiManager;
+  constructor(uiViewModel: UIViewModel, soundEffectPlayer: SoundEffectPlayer) {
+    this.uiViewModel = uiViewModel;
     this.soundEffectPlayer = soundEffectPlayer;
-    this.storageManager = storageManager;
   }
 
   getDefaultAnnotationFilename() {
@@ -91,7 +89,7 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
 
-    this.uiManager.setNotificationMessage(message);
+    this.uiViewModel.notification_message = message;
     this.soundEffectPlayer.play(SoundEffect.SAVE);
   }
 
@@ -113,7 +111,7 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Loaded annotations from ${formatted}`;
 
-    this.uiManager.setNotificationMessage(message);
+    this.uiViewModel.notification_message = message;
     this.soundEffectPlayer.play(SoundEffect.LOAD);
   }
 
@@ -130,15 +128,15 @@ export class StorageManager {
     this.validateNoUnsavedChanges();
 
     Console.ServerCommand(`annotation_append ${filename}`);
-    this.storageManager.has_unsaved_changes = true;
+    this.has_unsaved_changes = true;
 
-    this.uiManager.setNotificationMessage(`Appended annotations from ${filename}.txt`);
+    this.uiViewModel.notification_message = `Appended annotations from ${filename}.txt`;
   }
 
   appendPresetAnnotations() {
     const preset_annotations_filename = this.getPresetAnnotationsFilename();
     this.appendAnnotations(preset_annotations_filename);
-    this.uiManager.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
+    this.uiViewModel.notification_message = `Appended premade annotation set for ${Instance.GetMapName()}`;
   }
 
   discardUnsavedChanges() {
@@ -147,7 +145,7 @@ export class StorageManager {
 
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
-    this.uiManager.setNotificationMessage(`Discarded all changes to ${formatted}`);
+    this.uiViewModel.notification_message = `Discarded all changes to ${formatted}`;
     this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 }

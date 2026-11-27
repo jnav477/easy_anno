@@ -55,7 +55,7 @@ export class LineupCache {
   hasGrenadeBeenCached() {
     return this.position.location &&
       this.position.angles &&
-      this.position.is_crouched &&
+      (this.position.is_crouched != null) &&
       this.grenade_type;
   }
 };

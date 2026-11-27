@@ -1,4 +1,4 @@
-import { UIManager } from './UIManager';
+import { UIViewModel } from './UIManager';
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
@@ -8,10 +8,9 @@ import { LineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
 import { Scheduler } from './Scheduler';
-import { GrenadeType } from './GrenadeType';
 
-export class EasyAnno {
-  uiManager: UIManager;
+export class AnnotationManager {
+  uiViewModel: UIViewModel;
   lineupCache: LineupCache;
   storageManager: StorageManager;
   playerPawnManager: PlayerPawnManager;
@@ -19,14 +18,14 @@ export class EasyAnno {
   scheduler: Scheduler;
 
   constructor(
-    uiManager: UIManager,
+    uiViewModel: UIViewModel,
     lineupCache: LineupCache,
     storageManager: StorageManager,
     playerPawnManager: PlayerPawnManager,
     soundEffectPlayer: SoundEffectPlayer,
     scheduler: Scheduler
   ) {
-    this.uiManager = uiManager;
+    this.uiViewModel = uiViewModel;
     this.lineupCache = lineupCache;
     this.storageManager = storageManager;
     this.playerPawnManager = playerPawnManager;
@@ -52,19 +51,19 @@ export class EasyAnno {
       `;
 
     Console.ServerCommand(cleanup_command);
-    this.uiManager.setNotificationMessage("Cleaned up live grenades.");
+    this.uiViewModel.notification_message = "Cleaned up live grenades.";
   }
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
     Console.ServerCommand("sv_rethrow_last_grenade");
-    this.uiManager.setNotificationMessage("Re-throwing last grenade you threw");
+    this.uiViewModel.notification_message = "Re-throwing last grenade you threw";
   }
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
     this.storageManager.has_unsaved_changes = true;
-    this.uiManager.setNotificationMessage("Removed last annotation");
+    this.uiViewModel.notification_message = "Removed last annotation";
     this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }
 
@@ -96,7 +95,7 @@ export class EasyAnno {
     if (this.lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
-    this.uiManager.setNotificationMessage("Auto-annotating last thrown grenade...");
+    this.uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
@@ -115,7 +114,7 @@ export class EasyAnno {
     const ANNOTATE_DELAY = 64;
 
     const annotation_job = new AnnotationJob({
-      uiManager: this.uiManager,
+      uiViewModel: this.uiViewModel,
       soundEffectPlayer: this.soundEffectPlayer,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
@@ -138,7 +137,7 @@ export class EasyAnno {
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
-      uiManager: this.uiManager,
+      uiViewModel: this.uiViewModel,
       soundEffectPlayer: this.soundEffectPlayer,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
@@ -156,7 +155,7 @@ export class EasyAnno {
     this.lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
-    this.uiManager.setNotificationMessage(message);
+    this.uiViewModel.notification_message = message;
   }
 
   handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
@@ -167,7 +166,7 @@ export class EasyAnno {
       lineupCache.waiting_for_throw = false;
       lineupCache.setFromGrenadeProjectile(projectile);
 
-      this.uiManager.setNotificationMessage("Grenade thrown, creating annotation...");
+      this.uiViewModel.notification_message = "Grenade thrown, creating annotation...";
       this.scheduler.addTask(64,
         () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
@@ -185,7 +184,7 @@ export class EasyAnno {
     this.lineupCache.waiting_for_gunshot = true;
 
     const message = "/addnextshot has been primed.\nReturn the the original lineup position, then fire any weapon to create an annotation.";
-    this.uiManager.setNotificationMessage(message);
+    this.uiViewModel.notification_message = message;
   }
 
   // TODO: delete
@@ -203,7 +202,7 @@ export class EasyAnno {
 
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
-    this.uiManager.setNotificationMessage("Cleared all annotations.");
+    this.uiViewModel.notification_message = "Cleared all annotations.";
     this.storageManager.has_unsaved_changes = true;
     this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
   }

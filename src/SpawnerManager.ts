@@ -3,7 +3,7 @@ import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { CoordinateManager } from "./CoordinateManager";
 import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
-import { UIManager } from "./UIManager";
+import { UIViewModel } from "./UIManager";
 import { PlayerPawnManager } from "./PlayerPawnManager";
 
 class Spawner {
@@ -24,7 +24,6 @@ class Spawner {
   }
 }
 
-
 type SpawnerRecord = Record<SpawnId, Spawner>;
 type SpawnId = `${"ct" | "t"}_${number}`;
 
@@ -33,7 +32,7 @@ type MapName = string;
 type SpawnpointsForMap = Record<SpawnId, Vector>;
 
 export class SpawnerManager {
-  uiManager: UIManager;
+  uiViewModel: UIViewModel;
   playerPawnManager: PlayerPawnManager;
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
@@ -210,15 +209,18 @@ export class SpawnerManager {
     },
   };
 
-  constructor(uiManager: UIManager, playerPawnManager: PlayerPawnManager) {
-    this.uiManager = uiManager;
+  constructor(uiViewModel: UIViewModel, playerPawnManager: PlayerPawnManager) {
+    this.uiViewModel = uiViewModel;
     this.playerPawnManager = playerPawnManager;
+  }
+
+  getSpawnerCount() {
+    return Object.keys(this.spawners).length;
   }
 
   toggleSpawnerVisibility() {
     if (this.spawners_visible)
       this.hideAllSpawners();
-
 
     else
       this.showAllSpawners();
@@ -237,7 +239,7 @@ export class SpawnerManager {
 
     this.spawners_visible = false;
 
-    this.uiManager.setNotificationMessage("Spawnpoint teleporters hidden");
+    this.uiViewModel.notification_message = "Spawnpoint teleporters hidden";
   }
 
   showAllSpawners() {
@@ -253,7 +255,7 @@ export class SpawnerManager {
 
     this.spawners_visible = true;
 
-    this.uiManager.setNotificationMessage("Spawnpoint teleporters revealed");
+    this.uiViewModel.notification_message = "Spawnpoint teleporters revealed";
   }
 
   getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {
@@ -353,7 +355,10 @@ export class SpawnerManager {
     return angles_to_world_center;
   }
 
-  handleSpawnerTriggered({ caller }: { caller: Entity; }) {
+  handleSpawnerTriggered({ caller }: SpawnerTriggeredEvent) {
+    if (!caller)
+      throw new CommandError("spawner_triggered, caller is undefined");
+
     if (!this.spawners_visible)
       return;
 
@@ -368,3 +373,7 @@ export class SpawnerManager {
     return button_entity.GetEntityName().replace("spawner_button_", "");
   }
 }
+
+export type SpawnerTriggeredEvent = {
+  caller?: Entity | undefined;
+};

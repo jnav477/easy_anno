@@ -208,43 +208,11 @@ export class HelpMenu {
     ],
   ];
 
-  // printHeader() {
-  //   Console.Log("");
-  //   Console.Log("=== easy_anno v2.0 ===");
-  //   Console.Log("");
-  // }
-
-  // printAnnotationFolderPath() {
-  //   const message = this.getAnnotationFolderPath();
-
-  //   // Print in console and in-game chat
-  //   Console.Log(message);
-  //   this.chatManager.sendChatMessage(message, true);
-
-  //   this.uiManager.setNotificationMessage(
-  //     "Check console or in-game chat for default annotation folder location"
-  //   );
-  // }
-
   getAnnotationFolderPath(): string {
     const FOLDER_PATH = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game/csgo/annotations/local";
     const message = `Default Windows save location for annotation files: ${FOLDER_PATH}`;
     return message;
   }
-
-  // printDemoLink() {
-  //   this.printHeader();
-
-  //   const message = this.getDemoLink();
-
-  //   // Print in console and in-game chat
-  //   Console.Log(message);
-  //   this.chatManager.sendChatMessage(message, true);
-
-  //   this.uiManager.setNotificationMessage(
-  //     "Check console or in-game chat for link to easy_anno demo video."
-  //   );
-  // }
 
   getDemoLink() {
     const VIDEO_LINK = "https://youtu.be/DPoonBCAjiw";

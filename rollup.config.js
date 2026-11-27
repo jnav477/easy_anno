@@ -4,21 +4,21 @@ import commonjs from '@rollup/plugin-commonjs';
 import { dirname } from "path";
 
 const targets = [
+  // {
+  //   input: 'src/test1/index.ts',
+  //   tsconfig: 'src/test1/tsconfig.json',
+  //   // you can put an absolute path to your csgo content folder here
+  //   output: 'build/test1.js'
+  // },
+  // {
+  //   input: 'src/test2/index.ts',
+  //   tsconfig: 'src/test2/tsconfig.json',
+  //   output: 'build/test2.js',
+  // },
   {
-    input: 'src/test1/index.ts',
-    tsconfig: 'src/test1/tsconfig.json',
-    // you can put an absolute path to your csgo content folder here
-    output: 'build/test1.js'
-  },
-  {
-    input: 'src/test2/index.ts',
-    tsconfig: 'src/test2/tsconfig.json',
-    output: 'build/test2.js',
-  },
-  {
-    input: 'src/index.js',
+    input: 'src/index.ts',
     tsconfig: 'src/tsconfig.json',
-    output: 'build/easy_anno.js'
+    output: 'build/easy_anno.js' // you can put an absolute path to your csgo content folder here
   }
 ];
 

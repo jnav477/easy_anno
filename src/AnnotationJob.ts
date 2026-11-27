@@ -1,10 +1,10 @@
 import { Console } from "cs_script/point_script";
 import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
-import { UIManager } from "./UIManager";
+import { UIViewModel } from "./UIManager";
 import { GrenadeType } from "./GrenadeType";
 
 type AnnotationJobProps = {
-  uiManager: UIManager,
+  uiViewModel: UIViewModel,
   soundEffectPlayer: SoundEffectPlayer;
   grenade_type: GrenadeType,
   label: string,
@@ -12,14 +12,14 @@ type AnnotationJobProps = {
 };
 
 export class AnnotationJob {
-  uiManager: UIManager;
+  uiViewModel: UIViewModel;
   soundEffectPlayer: SoundEffectPlayer;
   grenade_type: string; // TODO: define union type
   label: string;
   message: string;
 
   constructor(props: AnnotationJobProps) {
-    this.uiManager = props.uiManager;
+    this.uiViewModel = props.uiViewModel;
     this.soundEffectPlayer = props.soundEffectPlayer;
     this.grenade_type = props.grenade_type;
     this.label = props.label ?? "";
@@ -31,7 +31,7 @@ export class AnnotationJob {
     Console.Log(`annotation_command: ${annotation_command}`);
     Console.ServerCommand(annotation_command);
 
-    this.uiManager.setNotificationMessage(this.message);
+    this.uiViewModel.notification_message = this.message;
     this.soundEffectPlayer.play(SoundEffect.CREATE_ANNOTATION);
   }
 

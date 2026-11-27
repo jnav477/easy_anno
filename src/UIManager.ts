@@ -1,11 +1,8 @@
 import { Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
 import { HelpMenu } from "./HelpMenu";
-import { StorageManager } from "./StorageManager";
 import { LineupCache } from "./LineupCache";
 import { PlayerPawnManager } from "./PlayerPawnManager";
-import { SpawnerManager } from "./SpawnerManager";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -13,17 +10,20 @@ type CustomHudClickEvent = {
   buttonId: string;
 };
 
+export type UIViewModel = {
+  debug_mode: boolean,
+  notification_message: string,
+  error_message: string,
+  detailed_error_message: string,
+  spawner_count: number;
+};
+
 export class UIManager {
-  soundEffectPlayer: SoundEffectPlayer;
   helpMenu: HelpMenu;
-  storageManager: StorageManager;
   lineupCache: LineupCache;
   playerPawnManager: PlayerPawnManager;
-  spawnerManager: SpawnerManager;
-  debug_mode = false;
-  notification_message = "";
-  error_message = "";
-  detailed_error_message = "";
+  uiViewModel: UIViewModel;
+
   ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
@@ -34,47 +34,29 @@ export class UIManager {
     "- Use /demo for a link to the demonstration video on YouTube.\n";
 
   constructor(
-    soundEffectPlayer: SoundEffectPlayer,
+    uiViewModel: UIViewModel,
     helpMenu: HelpMenu,
-    storageManager: StorageManager,
     lineupCache: LineupCache,
     playerPawnManager: PlayerPawnManager,
-    spawnerManager: SpawnerManager
   ) {
-    this.soundEffectPlayer = soundEffectPlayer;
+    this.uiViewModel = uiViewModel;
     this.helpMenu = helpMenu;
-    this.storageManager = storageManager;
     this.lineupCache = lineupCache;
     this.playerPawnManager = playerPawnManager;
-    this.spawnerManager = spawnerManager;
-  }
-
-  setNotificationMessage(message: string) {
-    this.notification_message = message;
-    this.error_message = "";
-  }
-
-  setErrorMessage(message: string) {
-    this.error_message = message;
-    this.soundEffectPlayer.play(SoundEffect.ERROR);
-  }
-
-  setDetailedErrorMessage(message: string) {
-    this.detailed_error_message = message;
   }
 
   toggleRadar() {
     Console.ServerCommand("toggle sv_disable_radar 1 0");
-    this.setNotificationMessage("Toggled radar visibility.");
+    this.uiViewModel.notification_message = "Toggled radar visibility.";
   }
 
   toggleDebugMode() {
-    this.debug_mode = !this.debug_mode;
-    this.setNotificationMessage(`Debug values ${this.debug_mode ? "displayed" : "hidden"}`);
+    this.uiViewModel.debug_mode = !this.uiViewModel.debug_mode;
+    this.uiViewModel.notification_message = `Debug values ${this.uiViewModel.debug_mode ? "displayed" : "hidden"}`;
   }
 
   showWelcomeMessage() {
-    this.setNotificationMessage(this.welcome_message);
+    this.uiViewModel.notification_message = this.welcome_message;
   }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {
@@ -132,7 +114,7 @@ export class UIManager {
   draw() {
     this.drawStandardMessages();
 
-    if (this.debug_mode)
+    if (this.uiViewModel.debug_mode)
       this.drawDebugMessages();
   }
 
@@ -140,11 +122,9 @@ export class UIManager {
     const watermark = "easy_anno v2.0 by jnavexe";
 
     // Hidden since can't track annotation file loads from pause menu
-    // this.showUnsavedChangesNotice();
-    // this.showCurrentlyLoadedFileNotice(); 
     this.drawOnRow(watermark, 1, EasyAnnoColorEnum.GOLD);
-    this.drawOnRow(this.notification_message, 9, EasyAnnoColorEnum.WHITE);
-    this.drawOnRow(this.error_message, 22, EasyAnnoColorEnum.RED);
+    this.drawOnRow(this.uiViewModel.notification_message, 9, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(this.uiViewModel.error_message, 22, EasyAnnoColorEnum.RED);
   }
 
   drawOnRow(message: string, row: number, color: EasyAnnoColorType) {
@@ -152,32 +132,7 @@ export class UIManager {
     const DURATION = 0.01;
     const y = row * 10;
 
-    Instance.DebugScreenText(message, X, y, DURATION, color);
-  }
-
-  showCurrentlyLoadedFileNotice() {
-    const storageManager = this.storageManager;
-
-    const currently_loaded_file = storageManager.currently_loaded_file;
-    const formatted = storageManager.getFormattedFilename(currently_loaded_file);
-    const message = `Currently loaded annotation file: ${formatted}`;
-
-    this.drawOnRow(message, 3, EasyAnnoColorEnum.WHITE);
-  }
-
-  showUnsavedChangesNotice() {
-    let message, color;
-
-    if (this.storageManager.has_unsaved_changes) {
-      message = "You have unsaved changes. Use /saveas before exiting map or they will be lost.";
-      color = EasyAnnoColorEnum.RED;
-
-    } else {
-      message = "All annotations saved. You may quit the map safely.";
-      color = EasyAnnoColorEnum.GREEN;
-    }
-
-    this.drawOnRow(message, 5, color);
+    Instance.DebugScreenText(message, X, y, DURATION, color); // TODO: DebugScreenText deprecated
   }
 
   drawDebugMessages() {
@@ -187,7 +142,7 @@ export class UIManager {
     this.showPlayerZeroIsMovingHorizontally();
     this.showDetailedErrorMessage();
     this.showSpawnerLocation();
-    this.showSpawnerCount();
+    this.showSpawnerCount(this.uiViewModel.spawner_count);
   }
 
   showLastThrownGrenade() {
@@ -247,15 +202,13 @@ export class UIManager {
     }
   }
 
-  showSpawnerCount() {
-    const spawners = this.spawnerManager.spawners;
-    const count = Object.keys(spawners ?? {}).length;
-    this.drawOnRow(`spawner count: ${count}`, 14, EasyAnnoColorEnum.WHITE);
+  showSpawnerCount(spawnerCount: number) {
+    this.drawOnRow(`spawner count: ${spawnerCount}`, 14, EasyAnnoColorEnum.WHITE);
   }
 
   showDetailedErrorMessage() {
-    if (this.detailed_error_message) {
-      const message = `Detailed error message:${this.detailed_error_message}`;
+    if (this.uiViewModel.detailed_error_message) {
+      const message = `Detailed error message: ${this.uiViewModel.detailed_error_message}`;
       this.drawOnRow(message, 20, EasyAnnoColorEnum.RED);
     }
   }

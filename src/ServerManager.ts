@@ -1,13 +1,13 @@
 import { Console } from "cs_script/point_script";
 import { WORKSHOP_ID } from "./WORKSHOP_ID";
 import { CommandError } from "./CommandError";
-import { UIManager } from "./UIManager";
+import { UIViewModel } from "./UIManager";
 
 export class ServerManager {
-  uiManager: UIManager;
+  uiViewModel: UIViewModel;
 
-  constructor(uiManager: UIManager) {
-    this.uiManager = uiManager;
+  constructor(uiViewModel: UIViewModel) {
+    this.uiViewModel = uiViewModel;
   }
 
   setMap(map_name: string) {
@@ -25,6 +25,6 @@ export class ServerManager {
 
   restart() {
     this.setupServer();
-    this.uiManager.setNotificationMessage("Restarting match...");
+    this.uiViewModel.notification_message = "Restarting match...";
   }
 }

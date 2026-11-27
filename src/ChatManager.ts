@@ -3,14 +3,20 @@ import { HelpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { Scheduler } from "./Scheduler";
-import { UIManager } from "./UIManager";
-import { EasyAnno } from './EasyAnno';
+import { UIManager, UIViewModel } from "./UIManager";
+import { AnnotationManager } from './AnnotationManager';
 import { ServerManager } from './ServerManager';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
+import { SoundEffect, SoundEffectPlayer } from './SoundEffectPlayer';
+
+// define CommandNotRecognizedError
+// define RecognizedCommandError
 
 export class ChatManager {
-  easyAnno: EasyAnno;
+  annotationManager: AnnotationManager;
+  uiViewModel: UIViewModel;
+  soundEffectPlayer: SoundEffectPlayer;
   scheduler: Scheduler;
   uiManager: UIManager;
   serverManager: ServerManager;
@@ -22,7 +28,9 @@ export class ChatManager {
   prefix = "[easy_anno]"; // TODO: const
 
   constructor(
-    easyAnno: EasyAnno,
+    annotationManager: AnnotationManager,
+    uiViewModel: UIViewModel,
+    soundEffectPlayer: SoundEffectPlayer,
     scheduler: Scheduler,
     uiManager: UIManager,
     serverManager: ServerManager,
@@ -31,7 +39,9 @@ export class ChatManager {
     storageManager: StorageManager,
     playerPawnManager: PlayerPawnManager
   ) {
-    this.easyAnno = easyAnno;
+    this.annotationManager = annotationManager;
+    this.uiViewModel = uiViewModel;
+    this.soundEffectPlayer = soundEffectPlayer;
     this.scheduler = scheduler;
     this.uiManager = uiManager;
     this.serverManager = serverManager;
@@ -86,31 +96,31 @@ export class ChatManager {
 
         case "autoadd":
         case "a":
-          return this.easyAnno.createAnnotationFromCachedThrowPosition(args[0]);
+          return this.annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
 
         case "addlastthrow":
         case "alt":
-          return this.easyAnno.createAnnotationUsingCurrentPosition(args[0]);
+          return this.annotationManager.createAnnotationUsingCurrentPosition(args[0]);
 
         case "addnextthrow":
         case "ant":
-          return this.easyAnno.primeAddNextThrow(args[0]);
+          return this.annotationManager.primeAddNextThrow(args[0]);
 
         case "addnextshot":
         case "ans":
-          return this.easyAnno.primeAddNextShot(args[0]);
+          return this.annotationManager.primeAddNextShot(args[0]);
 
         case "addspot":
         case "spot":
-          return this.easyAnno.addSpot();
+          return this.annotationManager.addSpot();
 
         case "cleanup":
         case "cu":
-          return this.easyAnno.cleanup();
+          return this.annotationManager.cleanup();
 
         case "rethrow":
         case "rt":
-          return this.easyAnno.rethrow();
+          return this.annotationManager.rethrow();
 
         case "crouch":
         case "c":
@@ -119,13 +129,13 @@ export class ChatManager {
         case "addtext":
         case "text":
           this.validateParameterCount(cmd, 1, args);
-          return this.easyAnno.addText(args[0], args[1]);
+          return this.annotationManager.addText(args[0], args[1]);
 
         case "undo":
-          return this.easyAnno.undoLastAnnotation();
+          return this.annotationManager.undoLastAnnotation();
 
         case "clearall":
-          return this.easyAnno.clearAllAnnotations();
+          return this.annotationManager.clearAllAnnotations();
 
         case "save":
           throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
@@ -178,7 +188,8 @@ export class ChatManager {
           return this.uiManager.toggleDebugMode();
 
         default:
-          this.uiManager.setErrorMessage(`Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`);
+          this.soundEffectPlayer.play(SoundEffect.ERROR);
+          this.uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
       }
 
     } catch (error) {
@@ -188,10 +199,11 @@ export class ChatManager {
       }
 
       if (error instanceof CommandError)
-        this.displayChatCommandError(cmd, error.message);
+        this.displayCommandError(cmd, error.message);
       else {
         Console.Log(error.message);
-        this.uiManager.setDetailedErrorMessage(error.message);
+        this.soundEffectPlayer.play(SoundEffect.ERROR);
+        this.uiViewModel.detailed_error_message = error.message;
       }
     }
   }
@@ -224,9 +236,8 @@ export class ChatManager {
     return { cmd, args };
   }
 
-  displayChatCommandError(command: string, error_details: string) {
-    const message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
-    this.uiManager.setErrorMessage(message);
+  displayCommandError(command: string, error_details: string) {
+    this.uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
   validateParameterCount(cmd: string, min_args: number, args: string[]) {

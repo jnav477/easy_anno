@@ -4,22 +4,22 @@ import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
 import { Scheduler } from "./Scheduler";
-import { UIManager } from "./UIManager";
+import { UIViewModel } from "./UIManager";
 
 export class PlayerPawnManager {
   scheduler: Scheduler;
-  uiManager: UIManager;
+  uiViewModel: UIViewModel;
   soundEffectPlayer: SoundEffectPlayer;
   DEFAULT_MAX_MOVEMENT_SPEED = 320;
 
   constructor(
     scheduler: Scheduler,
-    uiManager: UIManager,
+    uiViewModel: UIViewModel,
     soundEffectPlayer: SoundEffectPlayer
   ) {
     this.scheduler = scheduler;
     this.soundEffectPlayer = soundEffectPlayer;
-    this.uiManager = uiManager;
+    this.uiViewModel = uiViewModel;
   }
 
   // TODO: Support multiple players
@@ -100,11 +100,11 @@ export class PlayerPawnManager {
   toggleCrouch() {
     if (this.getPlayerZeroPawn().IsDucked()) {
       this.uncrouch();
-      this.uiManager.setNotificationMessage("Uncrouched");
+      this.uiViewModel.notification_message = "Uncrouched";
 
     } else {
       this.crouch();
-      this.uiManager.setNotificationMessage("Crouched. Repeat /crouch (/c) to stand back up again");
+      this.uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
     }
   }
 
