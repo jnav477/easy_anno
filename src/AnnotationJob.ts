@@ -14,7 +14,7 @@ type AnnotationJobProps = {
 export class AnnotationJob {
   uiViewModel: UIViewModel;
   soundEffectPlayer: SoundEffectPlayer;
-  grenade_type: string; // TODO: define union type
+  grenade_type: GrenadeType;
   label: string;
   message: string;
 
