@@ -82,16 +82,13 @@ Instance.OnPlayerActivate(({ player }) => {
   uiManager.showHelp(player.GetPlayerSlot());
 });
 
-let first_round_start = true;
+// let first_round_start = true;
 Instance.OnRoundStart(() => {
   // Note: Putting this here instead of OnActivate prevents bug where spawners don't
   // move to positions (probably because entities don't exist yet at time of OnActivate)
-  if (first_round_start) {
-    first_round_start = false;
-    Console.Log("DEBUG:First round start, moving spawners to spawns");
-    spawnerManager.moveEnoughSpawnersToSpawns();
-    uiViewModel.notification_message = "Type /help in chat for detailed instructions for all commands.";
-  }
+  Console.Log("DEBUG:First round start, moving spawners to spawns");
+  spawnerManager.moveEnoughSpawnersToSpawns();
+  uiViewModel.notification_message = "Type /help in chat for detailed instructions for all commands.";
 });
 
 // Main loop

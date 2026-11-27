@@ -220,12 +220,12 @@ export class SpawnerManager {
 
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id as SpawnId];
-      const spawner_model = spawner.model;
-      spawner_model.Unglow();
+      if (!spawner.model.IsValid())
+        return Console.Log(`ERROR:${spawn_id}.model NOT VALID`);
+      spawner.model.Unglow();
     }
 
     this.spawners_visible = false;
-
     this.uiViewModel.notification_message = "Spawnpoint teleporters hidden";
   }
 
@@ -254,6 +254,7 @@ export class SpawnerManager {
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
+    Console.Log(`DEBUG:this.spawners.length:${Object.keys(this.spawners).length}`);
 
     for (const spawn_id in this.spawners)
       this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
@@ -306,11 +307,11 @@ export class SpawnerManager {
     if (spawnpoint == null)
       return Console.Log(`No spawnpoint defined for ${spawn_id}`);
 
-    // Console.Log(`DEBUG:Teleport spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
+    Console.Log(`DEBUG:Teleporting spawner ${spawn_id} to ${spawnpoint.x} ${spawnpoint.y} ${spawnpoint.z}`);
     if (!spawner.button.IsValid())
-      Console.Log(`ERROR:${spawn_id}.button NOT VALID`);
+      return Console.Log(`ERROR:${spawn_id}.button NOT VALID`);
     if (!spawner.model.IsValid())
-      Console.Log(`ERROR:${spawn_id}.model NOT VALID`);
+      return Console.Log(`ERROR:${spawn_id}.model NOT VALID`);
     // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
     spawner.button.Teleport({
       position: spawnpoint,
@@ -319,7 +320,6 @@ export class SpawnerManager {
 
     // Rotate spawner model to face (0,0)
     const angles_to_world_center = this.getAnglesFromPointToWorldCenter(spawnpoint);
-    // TODO: remove. model should teleport with button but neither are working
     spawner.model.Teleport({
       angles: angles_to_world_center,
     });
@@ -346,8 +346,10 @@ export class SpawnerManager {
     if (!caller)
       throw new CommandError("spawner_triggered, caller is undefined");
 
+    Console.Log(`DEBUG:Triggered ${caller.GetEntityName()}`);
+
     if (!this.spawners_visible)
-      return;
+      return Console.Log(`DEBUG:this.spawners_visible=false, ignoring trigger`);
 
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id as SpawnId);

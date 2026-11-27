@@ -1,4 +1,4 @@
-import { Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
+import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { HelpMenu } from "./HelpMenu";
 import { LineupCache } from "./LineupCache";
@@ -52,7 +52,7 @@ export class UIManager {
 
   toggleDebugMode() {
     this.uiViewModel.debug_mode = !this.uiViewModel.debug_mode;
-    this.uiViewModel.notification_message = `Debug values ${this.uiViewModel.debug_mode ? "displayed" : "hidden"}`;
+    this.uiViewModel.notification_message = this.uiViewModel.debug_mode ? "" : "Debug values hidden";
   }
 
   showWelcomeMessage() {
@@ -197,11 +197,13 @@ export class UIManager {
 
   showSpawnerLocation() {
     try {
-      var { x, y, z } = Entities.FindByName("spawner_button_t_1")[0].GetAbsOrigin();
-      this.drawOnRow(`spawner_button_t_1: ${x} ${y} ${z}`, 13, EasyAnnoColorEnum.WHITE);
+      const spawner_button = Entities.FindByName("spawner_button_ct_1")[0];
+      var { x, y, z } = spawner_button.GetAbsOrigin();
+      this.drawOnRow(`spawner_button_ct_1: ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}, IsValid(): ${spawner_button.IsValid()}`, 13, EasyAnnoColorEnum.WHITE);
 
-      var { x, y, z } = Entities.FindByName("spawner_model_t_1")[0].GetAbsOrigin();
-      this.drawOnRow(`spawner_model_t_1: ${x} ${y} ${z}`, 14, EasyAnnoColorEnum.WHITE);
+      const spawner_model = Entities.FindByName("spawner_model_ct_1")[0] as BaseModelEntity;
+      var { x, y, z } = spawner_model.GetAbsOrigin();
+      this.drawOnRow(`spawner_model_ct_1: ${x.toFixed(2)} ${y.toFixed(2)} ${z.toFixed(2)}, IsValid(): ${spawner_model.IsValid()}, IsGlowing(): ${spawner_model.IsGlowing()}`, 14, EasyAnnoColorEnum.WHITE);
 
     } catch {
       this.drawOnRow(`spawner_button_t_1/spawner_model_t_1 not found`, 13, EasyAnnoColorEnum.WHITE);
@@ -209,7 +211,7 @@ export class UIManager {
   }
 
   showSpawnerCount(spawnerCount: number) {
-    this.drawOnRow(`spawner count: ${spawnerCount}`, 14, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(`spawner count: ${spawnerCount}`, 15, EasyAnnoColorEnum.WHITE);
   }
 
   showDetailedErrorMessage() {
