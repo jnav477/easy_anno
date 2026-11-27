@@ -50,7 +50,6 @@ export class PlayerPawnManager {
   }
 
   getPawnPosition(pawn: CSPlayerPawn) {
-
     return {
       location: pawn.GetAbsOrigin(),
       angles: pawn.GetEyeAngles(),

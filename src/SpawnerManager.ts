@@ -243,9 +243,6 @@ export class SpawnerManager {
   }
 
   showAllSpawners() {
-    // TODO: Causes invisible spawners on /restart
-    // if (this.spawners_visible)
-    //   return;
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id as SpawnId];
       const spawner_model = spawner.getModel();

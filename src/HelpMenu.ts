@@ -1,5 +1,4 @@
 // TODO: may not need to be a class
-// TODO: remove print...() methods
 export class HelpMenu {
   help_table_2d_array = [
     [
@@ -214,7 +213,7 @@ export class HelpMenu {
     return message;
   }
 
-  getDemoLink() {
+  getDemoLink(): string {
     const VIDEO_LINK = "https://youtu.be/DPoonBCAjiw";
     const message = `Watch the easy_anno demo video: ${VIDEO_LINK}`;
     return message;

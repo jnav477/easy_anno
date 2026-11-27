@@ -132,7 +132,13 @@ export class UIManager {
     const DURATION = 0.01;
     const y = row * 10;
 
-    Instance.DebugScreenText(message, X, y, DURATION, color); // TODO: DebugScreenText deprecated
+    Instance.DebugScreenText({
+      text: message,
+      x: X,
+      y,
+      duration: DURATION,
+      color
+    });
   }
 
   drawDebugMessages() {

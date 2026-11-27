@@ -1,7 +1,8 @@
 import { Console } from "cs_script/point_script";
-import { WORKSHOP_ID } from "./WORKSHOP_ID";
 import { CommandError } from "./CommandError";
 import { UIViewModel } from "./UIManager";
+
+const WORKSHOP_ID = "3630736653";
 
 export class ServerManager {
   uiViewModel: UIViewModel;
@@ -18,7 +19,6 @@ export class ServerManager {
     Console.ServerCommand(`map_workshop ${WORKSHOP_ID} ${map_name}`);
   }
 
-  // TODO: Move to cfg file
   setupServer() {
     Console.ServerCommand("exec maps/easy_anno_setup");
   }

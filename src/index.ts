@@ -70,10 +70,6 @@ Instance.OnScriptInput("spawner_triggered",
   (e) => spawnerManager.handleSpawnerTriggered(e)
 );
 
-Instance.OnPlayerKill(
-  (_) => chatManager.showReloadTip()
-);
-
 Instance.OnCustomHudClicked(
   (e) => uiManager.handleCustomHudClicked(e)
 );

@@ -10,8 +10,7 @@ import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
 import { SoundEffect, SoundEffectPlayer } from './SoundEffectPlayer';
 
-// define CommandNotRecognizedError
-// define RecognizedCommandError
+// TODO: define CommandNotRecognizedError and RecognizedCommandError
 
 export class ChatManager {
   annotationManager: AnnotationManager;
@@ -26,6 +25,7 @@ export class ChatManager {
   playerPawnManager: PlayerPawnManager;
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
+  copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
   constructor(
     annotationManager: AnnotationManager,
@@ -53,23 +53,15 @@ export class ChatManager {
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
   sendChatMessage(message: string, include_copy_tip: boolean) {
-    const copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
-
     if (include_copy_tip) {
       this.scheduler.addTask(16,
-        () => Console.ServerCommand(`say "${this.prefix} ${copy_tip}"`)
+        () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)
       );
     }
 
     this.scheduler.addTask(48,
       () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
     );
-  }
-
-  showReloadTip() {
-    // Commented out because reload command doesn't work
-    // const message = "Tip: Use /reload if annotation elements aren't rendering properly (common after respawning).";
-    // this.sendChatMessage(message, false);
   }
 
   handlePlayerChat({ text }: { text: string; }) {
