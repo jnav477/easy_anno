@@ -87,6 +87,7 @@ export class ChatManager {
           return this.uiManager.showHelp(0);
 
         case "demo":
+          Console.Log(this.helpMenu.getDemoLink());
           this.sendChatMessage(this.helpMenu.getDemoLink(), true);
           return;
 
@@ -172,6 +173,7 @@ export class ChatManager {
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // return this.storageManager.discardUnsavedChanges();
         case "files":
+          Console.Log(this.helpMenu.getAnnotationFolderPath());
           this.sendChatMessage(this.helpMenu.getAnnotationFolderPath(), true);
           return;
 
