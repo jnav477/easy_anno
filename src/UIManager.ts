@@ -55,10 +55,6 @@ export class UIManager {
     this.uiViewModel.notification_message = this.uiViewModel.debug_mode ? "" : "Debug values hidden";
   }
 
-  showWelcomeMessage() {
-    this.uiViewModel.notification_message = this.welcome_message;
-  }
-
   handleCustomHudClicked(event: CustomHudClickEvent) {
     Console.Log("DEBUG:Custom HUD clicked");
 
