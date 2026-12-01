@@ -2,7 +2,7 @@ import { SpawnerManager } from './SpawnerManager';
 import { HelpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { Scheduler } from "./Scheduler";
+import { Scheduler } from "./lib/Scheduler";
 import { UIManager, UIViewModel } from "./UIManager";
 import { AnnotationManager } from './AnnotationManager';
 import { ServerManager } from './ServerManager';

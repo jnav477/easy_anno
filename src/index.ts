@@ -2,7 +2,7 @@ import { Instance, Console } from "cs_script/point_script";
 
 import { LineupCache } from "./LineupCache";
 import { PlayerPawnManager } from "./PlayerPawnManager";
-import { Scheduler } from "./Scheduler";
+import { Scheduler } from "./lib/Scheduler";
 import { UIManager } from "./UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";

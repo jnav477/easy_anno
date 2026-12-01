@@ -3,7 +3,7 @@ import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
 import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
-import { Scheduler } from "./Scheduler";
+import { Scheduler } from "./lib/Scheduler";
 import { UIViewModel } from "./UIManager";
 
 export class PlayerPawnManager {

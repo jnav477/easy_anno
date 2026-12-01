@@ -7,7 +7,7 @@ import { AnnotationJob } from "./AnnotationJob";
 import { LineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
-import { Scheduler } from './Scheduler';
+import { Scheduler } from './lib/Scheduler';
 
 export class AnnotationManager {
   uiViewModel: UIViewModel;
