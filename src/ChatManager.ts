@@ -5,7 +5,7 @@ import { CommandError } from "./CommandError";
 import { scheduler } from './lib/Scheduler';
 import { uiManager } from "./ui/UIManager";
 import { uiViewModel } from './ui/UIViewModel';
-import { AnnotationManager } from './AnnotationManager';
+import { annotationManager } from './AnnotationManager';
 import * as server from './server';
 import { storageManager } from './StorageManager';
 import { playerManager } from './player/PlayerManager';
@@ -13,29 +13,10 @@ import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 
-export class ChatManager {
-  annotationManager: AnnotationManager;
-  uiManager: UIManager;
-  helpMenu: HelpMenu;
-  spawnerManager: SpawnerManager;
-  storageManager: StorageManager;
+class ChatManager {
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
-
-  constructor(
-    annotationManager: AnnotationManager,
-    uiManager: UIManager,
-    helpMenu: HelpMenu,
-    spawnerManager: SpawnerManager,
-    storageManager: StorageManager,
-  ) {
-    this.annotationManager = annotationManager;
-    this.uiManager = uiManager;
-    this.helpMenu = helpMenu;
-    this.spawnerManager = spawnerManager;
-    this.storageManager = storageManager;
-  }
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
   sendChatMessage(message: string, include_copy_tip: boolean) {
@@ -75,27 +56,27 @@ export class ChatManager {
 
         case "autoadd":
         case "a":
-          return this.annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
+          return annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
 
         case "addlastthrow":
         case "alt":
-          return this.annotationManager.createAnnotationUsingCurrentPosition(args[0]);
+          return annotationManager.createAnnotationUsingCurrentPosition(args[0]);
 
         case "addnextthrow":
         case "ant":
-          return this.annotationManager.primeAddNextThrow(args[0]);
+          return annotationManager.primeAddNextThrow(args[0]);
 
         case "addspot":
         case "spot":
-          return this.annotationManager.addSpot();
+          return annotationManager.addSpot();
 
         case "cleanup":
         case "cu":
-          return this.annotationManager.cleanup();
+          return annotationManager.cleanup();
 
         case "rethrow":
         case "rt":
-          return this.annotationManager.rethrow();
+          return annotationManager.rethrow();
 
         case "crouch":
         case "c":
@@ -104,13 +85,13 @@ export class ChatManager {
         case "addtext":
         case "text":
           this.validateParameterCount(cmd, 1, args);
-          return this.annotationManager.addText(args[0], args[1]);
+          return annotationManager.addText(args[0], args[1]);
 
         case "undo":
-          return this.annotationManager.undoLastAnnotation();
+          return annotationManager.undoLastAnnotation();
 
         case "clearall":
-          return this.annotationManager.clearAllAnnotations();
+          return annotationManager.clearAllAnnotations();
 
         case "save":
           throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
@@ -221,3 +202,5 @@ export class ChatManager {
       throw new CommandError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
   }
 }
+
+export const chatManager = new ChatManager();
