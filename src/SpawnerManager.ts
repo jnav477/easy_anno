@@ -2,7 +2,6 @@ import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "./Coordinates";
-import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { UIViewModel } from "./UIManager";
 import { PlayerPawnManager } from "./PlayerPawnManager";
 
@@ -316,7 +315,7 @@ export class SpawnerManager {
     // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
     spawner.button.Teleport({
       position: spawnpoint,
-      velocity: ZERO_VELOCITY_VECTOR,
+      velocity: { x: 0, y: 0, z: 0 },
     });
 
     // Rotate spawner model to face (0,0)

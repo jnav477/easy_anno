@@ -1,6 +1,5 @@
 import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } from "cs_script/point_script";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
-import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
 import { Scheduler } from "./lib/Scheduler";
@@ -50,7 +49,7 @@ export class PlayerPawnManager {
     return {
       location: pawn.GetAbsOrigin(),
       angles: pawn.GetEyeAngles(),
-      velocity: ZERO_VELOCITY_VECTOR,
+      velocity: { x: 0, y: 0, z: 0 },
       is_crouched: pawn.IsDucked(),
     };
   };
@@ -72,7 +71,7 @@ export class PlayerPawnManager {
 
   removeMomentum() {
     const player_pawn = this.getPlayerZeroPawn();
-    player_pawn.Teleport({ velocity: ZERO_VELOCITY_VECTOR });
+    player_pawn.Teleport({ velocity: { x: 0, y: 0, z: 0 } });
   }
 
   setLookAngle({ pitch, yaw, roll }: QAngle) {
