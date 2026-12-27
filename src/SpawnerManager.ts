@@ -2,7 +2,7 @@ import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "./Coordinates";
-import * as playerPawnManager from "./playerPawn/PlayerPawnManager";
+import { playerManager } from "./player/PlayerManager";
 import { uiViewModel } from "./ui/UIViewModel";
 
 type Spawner = {
@@ -347,8 +347,8 @@ export class SpawnerManager {
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id as SpawnId);
 
-    playerPawnManager.setLocation(spawnpoint);
-    playerPawnManager.freezeAllPawnsForTicks(64);
+    playerManager.setLocation(spawnpoint);
+    playerManager.freezeAllPawnsForTicks(64);
   }
 
   getSpawnIdFromButtonEntity(button_entity: Entity) {

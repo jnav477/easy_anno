@@ -3,7 +3,7 @@ import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
 import { HelpMenu } from "../HelpMenu";
 import { lineupCache } from "../LineupCache";
-import * as playerPawnManager from "../playerPawn/PlayerPawnManager";
+import { playerManager } from "../player/PlayerManager";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -165,13 +165,13 @@ export class UIManager {
   }
 
   showIsCrouching() {
-    const player_pawn = playerPawnManager.getPlayerZeroPawn();
+    const player_pawn = playerManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     this.drawOnRow(message, 11, EasyAnnoColorEnum.WHITE);
   }
 
   showPlayerZeroIsMovingHorizontally() {
-    const is_moving_horizontally = playerPawnManager.playerZeroIsMovingHorizontally();
+    const is_moving_horizontally = playerManager.playerZeroIsMovingHorizontally();
     this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, EasyAnnoColorEnum.WHITE);
   }
 

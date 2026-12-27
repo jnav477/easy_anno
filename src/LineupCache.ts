@@ -1,7 +1,7 @@
-import * as playerPawnManager from './playerPawn/PlayerPawnManager';
+import { playerManager } from './player/PlayerManager';
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { GrenadeType } from './GrenadeType';
-import { Position } from './playerPawn/Position';
+import { Position } from './player/PlayerPosition';
 
 class LineupCache {
   grenade_type: GrenadeType | null = null;
@@ -21,8 +21,8 @@ class LineupCache {
   }
 
   saveCurrentPosition() {
-    this.position = playerPawnManager.getPlayerZeroPosition();
-    this.was_moving = playerPawnManager.playerZeroIsMovingHorizontally();
+    this.position = playerManager.getPlayerZeroPosition();
+    this.was_moving = playerManager.playerZeroIsMovingHorizontally();
   };
 
   isEmpty() {

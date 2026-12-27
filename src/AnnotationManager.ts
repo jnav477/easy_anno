@@ -6,7 +6,7 @@ import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
 import { lineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
-import * as playerPawnManager from './playerPawn/PlayerPawnManager';
+import { playerManager } from './player/PlayerManager';
 import { scheduler } from './lib/Scheduler';
 
 export class AnnotationManager {
@@ -87,12 +87,12 @@ export class AnnotationManager {
 
     const position = lineupCache.position;
 
-    playerPawnManager.setPosition(position);
-    playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
-    playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
+    playerManager.setPosition(position);
+    playerManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
+    playerManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
 
     if (position.is_crouched)
-      playerPawnManager.crouchForTicks(TICKS_TO_FREEZE);
+      playerManager.crouchForTicks(TICKS_TO_FREEZE);
 
     // Schedule creation of annotation
     const ANNOTATE_DELAY = 64;

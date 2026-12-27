@@ -8,7 +8,7 @@ import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
 import * as server from './server';
 import { StorageManager } from './StorageManager';
-import * as playerPawnManager from './playerPawn/PlayerPawnManager';
+import { playerManager } from './player/PlayerManager';
 import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
@@ -99,7 +99,7 @@ export class ChatManager {
 
         case "crouch":
         case "c":
-          return playerPawnManager.toggleCrouch();
+          return playerManager.toggleCrouch();
 
         case "addtext":
         case "text":
