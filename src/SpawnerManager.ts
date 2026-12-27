@@ -1,7 +1,7 @@
 import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
-import { CoordinateManager } from "./CoordinateManager";
+import { getReverseVector, vectorToAngles } from "./Coordinates";
 import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { UIViewModel } from "./UIManager";
 import { PlayerPawnManager } from "./PlayerPawnManager";
@@ -332,10 +332,10 @@ export class SpawnerManager {
   }
 
   getAnglesFromPointToWorldCenter({ x, y, z }: Vector) {
-    const vector_to_world_center = CoordinateManager.getReverseVector({ x, y, z });
+    const vector_to_world_center = getReverseVector({ x, y, z });
 
     // Angles to (0, 0, 0)
-    const angles_to_world_center = CoordinateManager.vectorToAngles(vector_to_world_center);
+    const angles_to_world_center = vectorToAngles(vector_to_world_center);
 
     // Remove pitch component to prevent Michael Jackson lean
     angles_to_world_center.pitch = 0;
