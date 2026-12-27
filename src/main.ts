@@ -8,14 +8,13 @@ import { UIManager } from "./ui/UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
 import { StorageManager } from "./StorageManager";
-import { ServerManager } from "./ServerManager";
+import * as server from "./server";
 import { SpawnerManager } from "./SpawnerManager";
 import { AnnotationManager } from "./AnnotationManager";
 
 // TODO: decide on snake case or camel
 const helpMenu = new HelpMenu();
 
-const serverManager = new ServerManager();
 const storageManager = new StorageManager();
 const playerPawnManager = new PlayerPawnManager();
 const lineupCache = new LineupCache(playerPawnManager);
@@ -32,7 +31,6 @@ const annotationManager = new AnnotationManager(
 const chatManager = new ChatManager(
   annotationManager,
   uiManager,
-  serverManager,
   helpMenu,
   spawnerManager,
   storageManager,
@@ -57,7 +55,7 @@ Instance.OnCustomHudClicked(
 
 // Initial setup
 Instance.OnActivate(() => {
-  serverManager.setupServer();
+  server.setupServer();
 });
 
 Instance.OnPlayerActivate(({ player }) => {

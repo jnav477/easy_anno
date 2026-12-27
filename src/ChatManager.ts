@@ -6,7 +6,7 @@ import * as scheduler from "./lib/Scheduler";
 import { UIManager } from "./ui/UIManager";
 import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
-import { ServerManager } from './ServerManager';
+import * as server from './server';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
 import { SoundEffect, playSoundEffect } from './SoundEffect';
@@ -16,7 +16,6 @@ import { SoundEffect, playSoundEffect } from './SoundEffect';
 export class ChatManager {
   annotationManager: AnnotationManager;
   uiManager: UIManager;
-  serverManager: ServerManager;
   helpMenu: HelpMenu;
   spawnerManager: SpawnerManager;
   storageManager: StorageManager;
@@ -28,7 +27,6 @@ export class ChatManager {
   constructor(
     annotationManager: AnnotationManager,
     uiManager: UIManager,
-    serverManager: ServerManager,
     helpMenu: HelpMenu,
     spawnerManager: SpawnerManager,
     storageManager: StorageManager,
@@ -36,7 +34,6 @@ export class ChatManager {
   ) {
     this.annotationManager = annotationManager;
     this.uiManager = uiManager;
-    this.serverManager = serverManager;
     this.helpMenu = helpMenu;
     this.spawnerManager = spawnerManager;
     this.storageManager = storageManager;
@@ -77,7 +74,7 @@ export class ChatManager {
 
         case "map":
           this.validateParameterCount(cmd, 1, args);
-          return this.serverManager.setMap(args[0]);
+          return server.setMap(args[0]);
 
         case "autoadd":
         case "a":
@@ -164,7 +161,7 @@ export class ChatManager {
           return this.uiManager.toggleRadar();
 
         case "restart":
-          return this.serverManager.restart();
+          return server.restart();
 
         case "debug":
           return this.uiManager.toggleDebugMode();
