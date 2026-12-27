@@ -1,8 +1,9 @@
+import { uiViewModel } from "./UIViewModel";
 import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
-import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
-import { HelpMenu } from "./HelpMenu";
-import { LineupCache } from "./LineupCache";
-import { PlayerPawnManager } from "./PlayerPawnManager";
+import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
+import { helpMenu } from "../HelpMenu";
+import { lineupCache } from "../LineupCache";
+import { playerManager } from "../player/PlayerManager";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -10,20 +11,7 @@ type CustomHudClickEvent = {
   buttonId: string;
 };
 
-export type UIViewModel = {
-  debug_mode: boolean,
-  notification_message: string,
-  error_message: string,
-  detailed_error_message: string,
-  spawner_count: number;
-};
-
-export class UIManager {
-  helpMenu: HelpMenu;
-  lineupCache: LineupCache;
-  playerPawnManager: PlayerPawnManager;
-  uiViewModel: UIViewModel;
-
+class UIManager {
   ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
@@ -33,26 +21,14 @@ export class UIManager {
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
 
-  constructor(
-    uiViewModel: UIViewModel,
-    helpMenu: HelpMenu,
-    lineupCache: LineupCache,
-    playerPawnManager: PlayerPawnManager,
-  ) {
-    this.uiViewModel = uiViewModel;
-    this.helpMenu = helpMenu;
-    this.lineupCache = lineupCache;
-    this.playerPawnManager = playerPawnManager;
-  }
-
   toggleRadar() {
     Console.ServerCommand("toggle sv_disable_radar 1 0");
-    this.uiViewModel.notification_message = "Toggled radar visibility.";
+    uiViewModel.notification_message = "Toggled radar visibility.";
   }
 
   toggleDebugMode() {
-    this.uiViewModel.debug_mode = !this.uiViewModel.debug_mode;
-    this.uiViewModel.notification_message = this.uiViewModel.debug_mode ? "" : "Debug values hidden";
+    uiViewModel.debug_mode = !uiViewModel.debug_mode;
+    uiViewModel.notification_message = uiViewModel.debug_mode ? "" : "Debug values hidden";
   }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {
@@ -70,7 +46,7 @@ export class UIManager {
 
   fillHelpMenu() {
     Console.Log("DEBUG:Filling help menu");
-    const help_table_2d_array = this.helpMenu.help_table_2d_array;
+    const help_table_2d_array = helpMenu.help_table_2d_array;
     Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
 
     const ui_layout = this.findLayout();
@@ -110,7 +86,7 @@ export class UIManager {
   draw() {
     this.drawStandardMessages();
 
-    if (this.uiViewModel.debug_mode)
+    if (uiViewModel.debug_mode)
       this.drawDebugMessages();
   }
 
@@ -119,8 +95,8 @@ export class UIManager {
 
     // Hidden since can't track annotation file loads from pause menu
     this.drawOnRow(watermark, 1, EasyAnnoColorEnum.GOLD);
-    this.drawOnRow(this.uiViewModel.notification_message, 9, EasyAnnoColorEnum.WHITE);
-    this.drawOnRow(this.uiViewModel.error_message, 22, EasyAnnoColorEnum.RED);
+    this.drawOnRow(uiViewModel.notification_message, 9, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(uiViewModel.error_message, 22, EasyAnnoColorEnum.RED);
   }
 
   drawOnRow(message: string, row: number, color: EasyAnnoColorType) {
@@ -144,17 +120,17 @@ export class UIManager {
     this.showPlayerZeroIsMovingHorizontally();
     this.showDetailedErrorMessage();
     this.showSpawnerLocation();
-    this.showSpawnerCount(this.uiViewModel.spawner_count);
+    this.showSpawnerCount(uiViewModel.spawner_count);
   }
 
   showLastThrownGrenade() {
-    const message = `lineupCache.grenade_type: ${this.lineupCache.grenade_type ?? "null"}`;
+    const message = `lineupCache.grenade_type: ${lineupCache.grenade_type ?? "null"}`;
     this.drawOnRow(message, 7, EasyAnnoColorEnum.WHITE);
   }
 
   // TODO: Simplify
   showLastThrowPosition() {
-    const { location, angles } = this.lineupCache.position;
+    const { location, angles } = lineupCache.position;
 
     let positionMessage;
 
@@ -177,17 +153,17 @@ export class UIManager {
 
     this.drawOnRow(positionMessage, 8, EasyAnnoColorEnum.WHITE);
     this.drawOnRow(anglesMessage, 9, EasyAnnoColorEnum.WHITE);
-    this.drawOnRow(`lineupCache.was_moving: ${this.lineupCache.was_moving}`, 10, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(`lineupCache.was_moving: ${lineupCache.was_moving}`, 10, EasyAnnoColorEnum.WHITE);
   }
 
   showIsCrouching() {
-    const player_pawn = this.playerPawnManager.getPlayerZeroPawn();
+    const player_pawn = playerManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     this.drawOnRow(message, 11, EasyAnnoColorEnum.WHITE);
   }
 
   showPlayerZeroIsMovingHorizontally() {
-    const is_moving_horizontally = this.playerPawnManager.playerZeroIsMovingHorizontally();
+    const is_moving_horizontally = playerManager.playerZeroIsMovingHorizontally();
     this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, EasyAnnoColorEnum.WHITE);
   }
 
@@ -211,9 +187,11 @@ export class UIManager {
   }
 
   showDetailedErrorMessage() {
-    if (this.uiViewModel.detailed_error_message) {
-      const message = `Detailed error message: ${this.uiViewModel.detailed_error_message}`;
+    if (uiViewModel.detailed_error_message) {
+      const message = `Detailed error message: ${uiViewModel.detailed_error_message}`;
       this.drawOnRow(message, 20, EasyAnnoColorEnum.RED);
     }
   }
 }
+
+export const uiManager = new UIManager();

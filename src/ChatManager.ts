@@ -1,65 +1,32 @@
-import { SpawnerManager } from './SpawnerManager';
-import { HelpMenu } from './HelpMenu';
+import { spawnerManager } from './SpawnerManager';
+import { helpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { Scheduler } from "./lib/Scheduler";
-import { UIManager, UIViewModel } from "./UIManager";
-import { AnnotationManager } from './AnnotationManager';
-import { ServerManager } from './ServerManager';
-import { StorageManager } from './StorageManager';
-import { PlayerPawnManager } from './PlayerPawnManager';
-import { SoundEffect, SoundEffectPlayer } from './SoundEffectPlayer';
+import { scheduler } from './lib/Scheduler';
+import { uiManager } from "./ui/UIManager";
+import { uiViewModel } from './ui/UIViewModel';
+import { annotationManager } from './AnnotationManager';
+import * as server from './server';
+import { storageManager } from './StorageManager';
+import { playerManager } from './player/PlayerManager';
+import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 
-export class ChatManager {
-  annotationManager: AnnotationManager;
-  uiViewModel: UIViewModel;
-  soundEffectPlayer: SoundEffectPlayer;
-  scheduler: Scheduler;
-  uiManager: UIManager;
-  serverManager: ServerManager;
-  helpMenu: HelpMenu;
-  spawnerManager: SpawnerManager;
-  storageManager: StorageManager;
-  playerPawnManager: PlayerPawnManager;
+class ChatManager {
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
-  constructor(
-    annotationManager: AnnotationManager,
-    uiViewModel: UIViewModel,
-    soundEffectPlayer: SoundEffectPlayer,
-    scheduler: Scheduler,
-    uiManager: UIManager,
-    serverManager: ServerManager,
-    helpMenu: HelpMenu,
-    spawnerManager: SpawnerManager,
-    storageManager: StorageManager,
-    playerPawnManager: PlayerPawnManager
-  ) {
-    this.annotationManager = annotationManager;
-    this.uiViewModel = uiViewModel;
-    this.soundEffectPlayer = soundEffectPlayer;
-    this.scheduler = scheduler;
-    this.uiManager = uiManager;
-    this.serverManager = serverManager;
-    this.helpMenu = helpMenu;
-    this.spawnerManager = spawnerManager;
-    this.storageManager = storageManager;
-    this.playerPawnManager = playerPawnManager;
-  }
-
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
   sendChatMessage(message: string, include_copy_tip: boolean) {
     if (include_copy_tip) {
-      this.scheduler.addTask(16,
+      scheduler.addTask(16,
         () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)
       );
     }
 
-    this.scheduler.addTask(48,
+    scheduler.addTask(48,
       () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
     );
   }
@@ -76,55 +43,55 @@ export class ChatManager {
     try {
       switch (cmd) {
         case "help":
-          return this.uiManager.showHelp(0);
+          return uiManager.showHelp(0);
 
         case "demo":
-          Console.Log(this.helpMenu.getDemoLink());
-          this.sendChatMessage(this.helpMenu.getDemoLink(), true);
+          Console.Log(helpMenu.getDemoLink());
+          this.sendChatMessage(helpMenu.getDemoLink(), true);
           return;
 
         case "map":
           this.validateParameterCount(cmd, 1, args);
-          return this.serverManager.setMap(args[0]);
+          return server.setMap(args[0]);
 
         case "autoadd":
         case "a":
-          return this.annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
+          return annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
 
         case "addlastthrow":
         case "alt":
-          return this.annotationManager.createAnnotationUsingCurrentPosition(args[0]);
+          return annotationManager.createAnnotationUsingCurrentPosition(args[0]);
 
         case "addnextthrow":
         case "ant":
-          return this.annotationManager.primeAddNextThrow(args[0]);
+          return annotationManager.primeAddNextThrow(args[0]);
 
         case "addspot":
         case "spot":
-          return this.annotationManager.addSpot();
+          return annotationManager.addSpot();
 
         case "cleanup":
         case "cu":
-          return this.annotationManager.cleanup();
+          return annotationManager.cleanup();
 
         case "rethrow":
         case "rt":
-          return this.annotationManager.rethrow();
+          return annotationManager.rethrow();
 
         case "crouch":
         case "c":
-          return this.playerPawnManager.toggleCrouch();
+          return playerManager.toggleCrouch();
 
         case "addtext":
         case "text":
           this.validateParameterCount(cmd, 1, args);
-          return this.annotationManager.addText(args[0], args[1]);
+          return annotationManager.addText(args[0], args[1]);
 
         case "undo":
-          return this.annotationManager.undoLastAnnotation();
+          return annotationManager.undoLastAnnotation();
 
         case "clearall":
-          return this.annotationManager.clearAllAnnotations();
+          return annotationManager.clearAllAnnotations();
 
         case "save":
           throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
@@ -135,51 +102,51 @@ export class ChatManager {
         //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
         //   throw new CommandError(message);
         // }
-        // return this.storageManager.saveCurrentlyLoadedFile();
+        // return storageManager.saveCurrentlyLoadedFile();
         case "saveas":
           this.validateParameterCount(cmd, 1, args);
-          return this.storageManager.saveAnnotations(args[0]);
+          return storageManager.saveAnnotations(args[0]);
 
         case "load":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.storageManager.loadAnnotationFile(args[0]);
+        // return storageManager.loadAnnotationFile(args[0]);
         case "loaddefault":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.loadDefaultAnnotationFile();
+        // return storageManager.loadDefaultAnnotationFile();
         case "preset":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.appendPresetAnnotations();
+        // return storageManager.appendPresetAnnotations();
         case "reload":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.reloadCurrentAnnotations();
+        // return storageManager.reloadCurrentAnnotations();
         case "append":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.storageManager.appendAnnotations(args[0]);
+        // return storageManager.appendAnnotations(args[0]);
         case "discard":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.discardUnsavedChanges();
+        // return storageManager.discardUnsavedChanges();
         case "files":
-          Console.Log(this.helpMenu.getAnnotationFolderPath());
-          this.sendChatMessage(this.helpMenu.getAnnotationFolderPath(), true);
+          Console.Log(helpMenu.getAnnotationFolderPath());
+          this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);
           return;
 
         case "spawns":
-          return this.spawnerManager.toggleSpawnerVisibility();
+          return spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
-          return this.uiManager.toggleRadar();
+          return uiManager.toggleRadar();
 
         case "restart":
-          return this.serverManager.restart();
+          return server.restartServer();
 
         case "debug":
-          return this.uiManager.toggleDebugMode();
+          return uiManager.toggleDebugMode();
 
         default:
-          this.soundEffectPlayer.play(SoundEffect.ERROR);
-          this.uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
+          playSoundEffect(SoundEffect.ERROR);
+          uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
       }
 
     } catch (error) {
@@ -192,8 +159,8 @@ export class ChatManager {
         this.displayCommandError(cmd, error.message);
       else {
         Console.Log(error.message);
-        this.soundEffectPlayer.play(SoundEffect.ERROR);
-        this.uiViewModel.detailed_error_message = error.message;
+        playSoundEffect(SoundEffect.ERROR);
+        uiViewModel.detailed_error_message = error.message;
       }
     }
   }
@@ -227,7 +194,7 @@ export class ChatManager {
   }
 
   displayCommandError(command: string, error_details: string) {
-    this.uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
+    uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
   validateParameterCount(cmd: string, min_args: number, args: string[]) {
@@ -235,3 +202,5 @@ export class ChatManager {
       throw new CommandError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
   }
 }
+
+export const chatManager = new ChatManager();

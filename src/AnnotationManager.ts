@@ -1,41 +1,19 @@
-import { UIViewModel } from './UIManager';
+import { uiViewModel } from "./ui/UIViewModel";
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
-import { LineupCache } from './LineupCache';
-import { StorageManager } from './StorageManager';
-import { PlayerPawnManager } from './PlayerPawnManager';
-import { Scheduler } from './lib/Scheduler';
+import { lineupCache } from './LineupCache';
+import { storageManager } from './StorageManager';
+import { playerManager } from './player/PlayerManager';
+import { scheduler } from './lib/Scheduler';
 
-export class AnnotationManager {
-  uiViewModel: UIViewModel;
-  lineupCache: LineupCache;
-  storageManager: StorageManager;
-  playerPawnManager: PlayerPawnManager;
-  soundEffectPlayer: SoundEffectPlayer;
-  scheduler: Scheduler;
-
-  constructor(
-    uiViewModel: UIViewModel,
-    lineupCache: LineupCache,
-    storageManager: StorageManager,
-    playerPawnManager: PlayerPawnManager,
-    soundEffectPlayer: SoundEffectPlayer,
-    scheduler: Scheduler
-  ) {
-    this.uiViewModel = uiViewModel;
-    this.lineupCache = lineupCache;
-    this.storageManager = storageManager;
-    this.playerPawnManager = playerPawnManager;
-    this.soundEffectPlayer = soundEffectPlayer;
-    this.scheduler = scheduler;
-  }
+class AnnotationManager {
 
   validateGrenadeHasBeenCached() {
-    // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. this.lineupCache.grenade_type!)
-    if (!this.lineupCache.hasGrenadeBeenCached())
+    // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. lineupCache.grenade_type!)
+    if (!lineupCache.hasGrenadeBeenCached())
       throw new CommandError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /autoadd, /addlastthrow, or /addnextthrow to annotate it.");
   }
 
@@ -51,25 +29,25 @@ export class AnnotationManager {
       `;
 
     Console.ServerCommand(cleanup_command);
-    this.uiViewModel.notification_message = "Cleaned up live grenades.";
+    uiViewModel.notification_message = "Cleaned up live grenades.";
   }
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
     Console.ServerCommand("sv_rethrow_last_grenade");
-    this.uiViewModel.notification_message = "Re-throwing last grenade you threw";
+    uiViewModel.notification_message = "Re-throwing last grenade you threw";
   }
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
-    this.storageManager.has_unsaved_changes = true;
-    this.uiViewModel.notification_message = "Removed last annotation";
-    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    storageManager.has_unsaved_changes = true;
+    uiViewModel.notification_message = "Removed last annotation";
+    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
     Console.ServerCommand("annotation_create spot");
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   addText(title: string, description: string) {
@@ -84,7 +62,7 @@ export class AnnotationManager {
 
     Console.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   // Called immediately by /autoadd (/a)
@@ -92,38 +70,35 @@ export class AnnotationManager {
   createAnnotationFromCachedThrowPosition(label: string) {
     this.validateGrenadeHasBeenCached();
 
-    if (this.lineupCache.was_moving)
+    if (lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
-    this.uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
+    uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
 
-    const playerPawnManager = this.playerPawnManager;
-    const position = this.lineupCache.position;
+    const position = lineupCache.position;
 
-    playerPawnManager.setPosition(position);
-    playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
-    playerPawnManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
+    playerManager.setPosition(position);
+    playerManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
+    playerManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
 
     if (position.is_crouched)
-      playerPawnManager.crouchForTicks(TICKS_TO_FREEZE);
+      playerManager.crouchForTicks(TICKS_TO_FREEZE);
 
     // Schedule creation of annotation
     const ANNOTATE_DELAY = 64;
 
     const annotation_job = new AnnotationJob({
-      uiViewModel: this.uiViewModel,
-      soundEffectPlayer: this.soundEffectPlayer,
-      grenade_type: this.lineupCache.grenade_type!,
+      grenade_type: lineupCache.grenade_type!,
       label: label,
       message: "Auto-annotated last-thrown grenade",
     });
 
-    this.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   // Called immediately by /addlastthrow (/alt)
@@ -133,50 +108,48 @@ export class AnnotationManager {
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
-      uiViewModel: this.uiViewModel,
-      soundEffectPlayer: this.soundEffectPlayer,
-      grenade_type: this.lineupCache.grenade_type!,
+      grenade_type: lineupCache.grenade_type!,
       label: label,
       message: "Annotated last-thrown grenade using current position",
     });
 
     annotation_job.run();
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   primeAddNextThrow(label: string) {
-    this.lineupCache.setPosition();
-    this.lineupCache.saved_label = label;
-    this.lineupCache.waiting_for_throw = true;
+    lineupCache.saveCurrentPosition();
+    lineupCache.saved_label = label;
+    lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
-    this.uiViewModel.notification_message = message;
+    uiViewModel.notification_message = message;
   }
 
   handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
-    const lineupCache = this.lineupCache;
-
     // /addnextthrow has been primed
     if (lineupCache.waiting_for_throw) {
       lineupCache.waiting_for_throw = false;
       lineupCache.setFromGrenadeProjectile(projectile);
 
-      this.uiViewModel.notification_message = "Grenade thrown, creating annotation...";
-      this.scheduler.addTask(64,
+      uiViewModel.notification_message = "Grenade thrown, creating annotation...";
+      scheduler.addTask(64,
         () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
 
     } else {
       lineupCache.setFromGrenadeProjectile(projectile);
-      lineupCache.setPosition();
+      lineupCache.saveCurrentPosition();
     }
   }
 
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
-    this.uiViewModel.notification_message = "Cleared all annotations.";
-    this.storageManager.has_unsaved_changes = true;
-    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    uiViewModel.notification_message = "Cleared all annotations.";
+    storageManager.has_unsaved_changes = true;
+    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }
+
+export const annotationManager = new AnnotationManager();

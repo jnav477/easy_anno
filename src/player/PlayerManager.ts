@@ -1,28 +1,15 @@
 import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } from "cs_script/point_script";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
-import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
-import { CommandError } from "./CommandError";
-import { Position } from "./LineupCache";
-import { Scheduler } from "./lib/Scheduler";
-import { UIViewModel } from "./UIManager";
+import { SoundEffect, playSoundEffect } from "../SoundEffect";
+import { CommandError } from "../CommandError";
+import { Position } from './PlayerPosition';
+import { scheduler } from "../lib/Scheduler";
+import { uiViewModel } from "../ui/UIViewModel";
 
-export class PlayerPawnManager {
-  scheduler: Scheduler;
-  uiViewModel: UIViewModel;
-  soundEffectPlayer: SoundEffectPlayer;
-  DEFAULT_MAX_MOVEMENT_SPEED = 320;
 
-  constructor(
-    scheduler: Scheduler,
-    uiViewModel: UIViewModel,
-    soundEffectPlayer: SoundEffectPlayer
-  ) {
-    this.scheduler = scheduler;
-    this.soundEffectPlayer = soundEffectPlayer;
-    this.uiViewModel = uiViewModel;
-  }
+const DEFAULT_MAX_MOVEMENT_SPEED = 320;
 
-  // TODO: Support multiple players
+// TODO: Support multiple players
+class PlayerManager {
   getPlayerZeroPawn() {
     const player_controller = Instance.GetPlayerController(0);
     if (!(player_controller instanceof CSPlayerController))
@@ -53,7 +40,7 @@ export class PlayerPawnManager {
     return {
       location: pawn.GetAbsOrigin(),
       angles: pawn.GetEyeAngles(),
-      velocity: ZERO_VELOCITY_VECTOR,
+      velocity: { x: 0, y: 0, z: 0 },
       is_crouched: pawn.IsDucked(),
     };
   };
@@ -70,62 +57,64 @@ export class PlayerPawnManager {
     const setpos_command = `setpos ${x} ${y} ${z}`;
     Console.ServerCommand(setpos_command);
 
-    this.soundEffectPlayer.play(SoundEffect.TELEPORT);
+    playSoundEffect(SoundEffect.TELEPORT);
   }
 
-  removeMomentum() {
+  private removeMomentum() {
     const player_pawn = this.getPlayerZeroPawn();
-    player_pawn.Teleport({ velocity: ZERO_VELOCITY_VECTOR });
+    player_pawn.Teleport({ velocity: { x: 0, y: 0, z: 0 } });
   }
 
-  setLookAngle({ pitch, yaw, roll }: QAngle) {
+  private setLookAngle({ pitch, yaw, roll }: QAngle) {
     const setang_command = `setang ${pitch} ${yaw} ${roll}`;
     Console.ServerCommand(setang_command);
   }
 
-  crouch() {
-    Console.ServerCommand("+duck");
-  }
-
-  uncrouch() {
-    Console.ServerCommand("-duck");
-  }
-
   crouchForTicks(ticks_to_crouch: number) {
     this.crouch();
-    this.scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
+    scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
   }
 
   toggleCrouch() {
     if (this.getPlayerZeroPawn().IsDucked()) {
       this.uncrouch();
-      this.uiViewModel.notification_message = "Uncrouched";
+      uiViewModel.notification_message = "Uncrouched";
 
     } else {
       this.crouch();
-      this.uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
+      uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
     }
   }
 
-  freezeAllPawns() {
-    Console.ServerCommand("sv_maxspeed 0");
+  private crouch() {
+    Console.ServerCommand("+duck");
   }
 
-  unfreezeAllPawns() {
-    Console.ServerCommand(`sv_maxspeed ${this.DEFAULT_MAX_MOVEMENT_SPEED}`);
+  private uncrouch() {
+    Console.ServerCommand("-duck");
   }
 
   freezeAllPawnsForTicks(ticks_to_freeze: number) {
     this.freezeAllPawns();
-    this.scheduler.addTask(ticks_to_freeze, () => this.unfreezeAllPawns());
+    scheduler.addTask(ticks_to_freeze, () => this.unfreezeAllPawns());
+  }
+
+  private freezeAllPawns() {
+    Console.ServerCommand("sv_maxspeed 0");
+  }
+
+  private unfreezeAllPawns() {
+    Console.ServerCommand(`sv_maxspeed ${DEFAULT_MAX_MOVEMENT_SPEED}`);
   }
 
   freezeMouseMovementForTicks(ticks_to_freeze: number, angles: QAngle) {
     // I chose to repeatedly set look angle instead of dropping `m_yaw` and `m_pitch` to 0 just in case any players have these set to a non-default value.
     // Also if the script crashes before unfreezing I don't want the player to be confused why they can't look around in their next game.
     // You can jitter your crosshair around if you try but the annotation will still go to the correct position.
-    this.scheduler.addContinuousTask(0, ticks_to_freeze,
+    scheduler.addContinuousTask(0, ticks_to_freeze,
       () => this.setLookAngle(angles)
     );
   }
 }
+
+export const playerManager = new PlayerManager();

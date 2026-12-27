@@ -1,10 +1,9 @@
 import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
-import { CoordinateManager } from "./CoordinateManager";
-import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
-import { UIViewModel } from "./UIManager";
-import { PlayerPawnManager } from "./PlayerPawnManager";
+import { getReverseVector, vectorToAngles } from "./Coordinates";
+import { playerManager } from "./player/PlayerManager";
+import { uiViewModel } from "./ui/UIViewModel";
 
 type Spawner = {
   button: Entity;
@@ -18,9 +17,11 @@ type Spawnpoints = Record<MapName, SpawnpointsForMap>;
 type MapName = string;
 type SpawnpointsForMap = Record<SpawnId, Vector>;
 
-export class SpawnerManager {
-  uiViewModel: UIViewModel;
-  playerPawnManager: PlayerPawnManager;
+type SpawnerTriggeredEvent = {
+  caller?: Entity | undefined;
+};
+
+class SpawnerManager {
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
   spawners: SpawnerRecord = {};
@@ -196,11 +197,6 @@ export class SpawnerManager {
     },
   };
 
-  constructor(uiViewModel: UIViewModel, playerPawnManager: PlayerPawnManager) {
-    this.uiViewModel = uiViewModel;
-    this.playerPawnManager = playerPawnManager;
-  }
-
   getSpawnerCount() {
     return Object.keys(this.spawners).length;
   }
@@ -226,7 +222,7 @@ export class SpawnerManager {
     }
 
     this.spawners_visible = false;
-    this.uiViewModel.notification_message = "Spawnpoint teleporters hidden";
+    uiViewModel.notification_message = "Spawnpoint teleporters hidden";
   }
 
   showAllSpawners() {
@@ -239,7 +235,7 @@ export class SpawnerManager {
 
     this.spawners_visible = true;
 
-    this.uiViewModel.notification_message = "Spawnpoint teleporters revealed";
+    uiViewModel.notification_message = "Spawnpoint teleporters revealed";
   }
 
   getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {
@@ -254,8 +250,8 @@ export class SpawnerManager {
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
-    this.uiViewModel.spawner_count = Object.keys(this.spawners).length;
-    Console.Log(`DEBUG:this.spawners.length:${this.uiViewModel.spawner_count}`);
+    uiViewModel.spawner_count = Object.keys(this.spawners).length;
+    Console.Log(`DEBUG:this.spawners.length:${uiViewModel.spawner_count}`);
 
     for (const spawn_id in this.spawners)
       this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
@@ -316,7 +312,7 @@ export class SpawnerManager {
     // Note: spawner_button is parent of spawner_model, so teleporting the button also teleports the model
     spawner.button.Teleport({
       position: spawnpoint,
-      velocity: ZERO_VELOCITY_VECTOR,
+      velocity: { x: 0, y: 0, z: 0 },
     });
 
     // Rotate spawner model to face (0,0)
@@ -332,10 +328,10 @@ export class SpawnerManager {
   }
 
   getAnglesFromPointToWorldCenter({ x, y, z }: Vector) {
-    const vector_to_world_center = CoordinateManager.getReverseVector({ x, y, z });
+    const vector_to_world_center = getReverseVector({ x, y, z });
 
     // Angles to (0, 0, 0)
-    const angles_to_world_center = CoordinateManager.vectorToAngles(vector_to_world_center);
+    const angles_to_world_center = vectorToAngles(vector_to_world_center);
 
     // Remove pitch component to prevent Michael Jackson lean
     angles_to_world_center.pitch = 0;
@@ -355,8 +351,8 @@ export class SpawnerManager {
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id as SpawnId);
 
-    this.playerPawnManager.setLocation(spawnpoint);
-    this.playerPawnManager.freezeAllPawnsForTicks(64);
+    playerManager.setLocation(spawnpoint);
+    playerManager.freezeAllPawnsForTicks(64);
   }
 
   getSpawnIdFromButtonEntity(button_entity: Entity) {
@@ -364,6 +360,4 @@ export class SpawnerManager {
   }
 }
 
-export type SpawnerTriggeredEvent = {
-  caller?: Entity | undefined;
-};
+export const spawnerManager = new SpawnerManager();

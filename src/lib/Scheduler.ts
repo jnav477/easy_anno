@@ -8,8 +8,7 @@ type Task = {
   fn: NoArgFunction;
 };
 
-
-export class Scheduler {
+class Scheduler {
   tasks: Task[] = [];
 
   // fn will be executed after specified amount of game ticks
@@ -43,7 +42,7 @@ export class Scheduler {
     }
   };
 
-  handleTask(task: Task, index: number) {
+  private handleTask(task: Task, index: number) {
     if (task.ticksToWait > 0)
       return;
 
@@ -57,8 +56,9 @@ export class Scheduler {
     this.removeTask(index);
   }
 
-  removeTask(index: number) {
+  private removeTask(index: number) {
     this.tasks.splice(index, 1);
   }
 }
-;
+
+export const scheduler = new Scheduler();
