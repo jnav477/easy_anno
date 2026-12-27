@@ -7,7 +7,7 @@ import { AnnotationJob } from "./AnnotationJob";
 import { lineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
 import * as playerPawnManager from './playerPawn/PlayerPawnManager';
-import * as scheduler from './lib/Scheduler';
+import { scheduler } from './lib/Scheduler';
 
 export class AnnotationManager {
   storageManager: StorageManager;

@@ -8,53 +8,57 @@ type Task = {
   fn: NoArgFunction;
 };
 
-let tasks: Task[] = [];
+class Scheduler {
+  tasks: Task[] = [];
 
-// fn will be executed after specified amount of game ticks
-export function addTask(ticksToWait: number, fn: NoArgFunction) {
-  tasks.push({
-    continuous: false,
-    ticksToWait,
-    ticksRemaining: 0,
-    fn,
-  });
-};
-
-export function addContinuousTask(ticksToWait: number, ticksToContinue: number, fn: NoArgFunction) {
-  // Execute fn every tick for `ticksToContinue` amount of ticks
-  tasks.push(
-    {
-      continuous: true,
+  // fn will be executed after specified amount of game ticks
+  addTask(ticksToWait: number, fn: NoArgFunction) {
+    this.tasks.push({
+      continuous: false,
       ticksToWait,
-      ticksRemaining: ticksToContinue,
+      ticksRemaining: 0,
       fn,
+    });
+  };
+
+  addContinuousTask(ticksToWait: number, ticksToContinue: number, fn: NoArgFunction) {
+    // Execute fn every tick for `ticksToContinue` amount of ticks
+    this.tasks.push(
+      {
+        continuous: true,
+        ticksToWait,
+        ticksRemaining: ticksToContinue,
+        fn,
+      }
+    );
+  }
+
+  tick() {
+    // Iterate backwards so removing items doesn't skip any tasks
+    for (let i = this.tasks.length - 1; i >= 0; i--) {
+      const task = this.tasks[i];
+      this.handleTask(task, i);
+      task.ticksToWait--;
     }
-  );
-}
+  };
 
-export function tick() {
-  // Iterate backwards so removing items doesn't skip any tasks
-  for (let i = tasks.length - 1; i >= 0; i--) {
-    const task = tasks[i];
-    handleTask(task, i);
-    task.ticksToWait--;
-  }
-};
+  private handleTask(task: Task, index: number) {
+    if (task.ticksToWait > 0)
+      return;
 
-function handleTask(task: Task, index: number) {
-  if (task.ticksToWait > 0)
-    return;
+    task.fn();
 
-  task.fn();
+    if (task.continuous && task.ticksRemaining > 0) {
+      task.ticksRemaining--;
+      return;
+    }
 
-  if (task.continuous && task.ticksRemaining > 0) {
-    task.ticksRemaining--;
-    return;
+    this.removeTask(index);
   }
 
-  removeTask(index);
+  private removeTask(index: number) {
+    this.tasks.splice(index, 1);
+  }
 }
 
-function removeTask(index: number) {
-  tasks.splice(index, 1);
-}
+export const scheduler = new Scheduler();

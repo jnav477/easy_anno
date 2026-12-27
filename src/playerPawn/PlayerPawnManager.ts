@@ -2,7 +2,7 @@ import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } f
 import { SoundEffect, playSoundEffect } from "../SoundEffect";
 import { CommandError } from "../CommandError";
 import { Position } from './Position';
-import * as scheduler from "../lib/Scheduler";
+import { scheduler } from "../lib/Scheduler";
 import { uiViewModel } from "../ui/UIViewModel";
 
 
