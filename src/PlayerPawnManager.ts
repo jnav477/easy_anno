@@ -3,17 +3,11 @@ import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
 import * as scheduler from "./lib/Scheduler";
-import { UIViewModel } from "./UIManager";
+import { uiViewModel } from "./ui/UIViewModel";
+
 
 export class PlayerPawnManager {
-  uiViewModel: UIViewModel;
   DEFAULT_MAX_MOVEMENT_SPEED = 320;
-
-  constructor(
-    uiViewModel: UIViewModel,
-  ) {
-    this.uiViewModel = uiViewModel;
-  }
 
   // TODO: Support multiple players
   getPlayerZeroPawn() {
@@ -92,11 +86,11 @@ export class PlayerPawnManager {
   toggleCrouch() {
     if (this.getPlayerZeroPawn().IsDucked()) {
       this.uncrouch();
-      this.uiViewModel.notification_message = "Uncrouched";
+      uiViewModel.notification_message = "Uncrouched";
 
     } else {
       this.crouch();
-      this.uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
+      uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
     }
   }
 

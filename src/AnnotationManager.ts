@@ -1,4 +1,4 @@
-import { UIViewModel } from './UIManager';
+import { uiViewModel } from "./ui/UIViewModel";
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
@@ -10,18 +10,15 @@ import { PlayerPawnManager } from './PlayerPawnManager';
 import * as scheduler from './lib/Scheduler';
 
 export class AnnotationManager {
-  uiViewModel: UIViewModel;
   lineupCache: LineupCache;
   storageManager: StorageManager;
   playerPawnManager: PlayerPawnManager;
 
   constructor(
-    uiViewModel: UIViewModel,
     lineupCache: LineupCache,
     storageManager: StorageManager,
     playerPawnManager: PlayerPawnManager,
   ) {
-    this.uiViewModel = uiViewModel;
     this.lineupCache = lineupCache;
     this.storageManager = storageManager;
     this.playerPawnManager = playerPawnManager;
@@ -45,19 +42,19 @@ export class AnnotationManager {
       `;
 
     Console.ServerCommand(cleanup_command);
-    this.uiViewModel.notification_message = "Cleaned up live grenades.";
+    uiViewModel.notification_message = "Cleaned up live grenades.";
   }
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
     Console.ServerCommand("sv_rethrow_last_grenade");
-    this.uiViewModel.notification_message = "Re-throwing last grenade you threw";
+    uiViewModel.notification_message = "Re-throwing last grenade you threw";
   }
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
     this.storageManager.has_unsaved_changes = true;
-    this.uiViewModel.notification_message = "Removed last annotation";
+    uiViewModel.notification_message = "Removed last annotation";
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
@@ -89,7 +86,7 @@ export class AnnotationManager {
     if (this.lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
-    this.uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
+    uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
@@ -108,7 +105,6 @@ export class AnnotationManager {
     const ANNOTATE_DELAY = 64;
 
     const annotation_job = new AnnotationJob({
-      uiViewModel: this.uiViewModel,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
       message: "Auto-annotated last-thrown grenade",
@@ -126,7 +122,7 @@ export class AnnotationManager {
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
-      uiViewModel: this.uiViewModel,
+      uiViewModel: uiViewModel,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
       message: "Annotated last-thrown grenade using current position",
@@ -143,7 +139,7 @@ export class AnnotationManager {
     this.lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
-    this.uiViewModel.notification_message = message;
+    uiViewModel.notification_message = message;
   }
 
   handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
@@ -154,7 +150,7 @@ export class AnnotationManager {
       lineupCache.waiting_for_throw = false;
       lineupCache.setFromGrenadeProjectile(projectile);
 
-      this.uiViewModel.notification_message = "Grenade thrown, creating annotation...";
+      uiViewModel.notification_message = "Grenade thrown, creating annotation...";
       scheduler.addTask(64,
         () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
@@ -167,7 +163,7 @@ export class AnnotationManager {
 
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
-    this.uiViewModel.notification_message = "Cleared all annotations.";
+    uiViewModel.notification_message = "Cleared all annotations.";
     this.storageManager.has_unsaved_changes = true;
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }

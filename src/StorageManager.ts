@@ -1,16 +1,11 @@
 import { Instance, Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
-import { UIViewModel } from "./UIManager";
+import { uiViewModel } from "./ui/UIViewModel";
 
 export class StorageManager {
-  uiViewModel: UIViewModel;
   has_unsaved_changes = false;
   currently_loaded_file = this.getDefaultAnnotationFilename();
-
-  constructor(uiViewModel: UIViewModel) {
-    this.uiViewModel = uiViewModel;
-  }
 
   getDefaultAnnotationFilename() {
     const map_name = Instance.GetMapName();
@@ -87,7 +82,7 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
 
-    this.uiViewModel.notification_message = message;
+    uiViewModel.notification_message = message;
     playSoundEffect(SoundEffect.SAVE);
   }
 
@@ -109,7 +104,7 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(filename);
     let message = `Loaded annotations from ${formatted}`;
 
-    this.uiViewModel.notification_message = message;
+    uiViewModel.notification_message = message;
     playSoundEffect(SoundEffect.LOAD);
   }
 
@@ -128,13 +123,13 @@ export class StorageManager {
     Console.ServerCommand(`annotation_append ${filename}`);
     this.has_unsaved_changes = true;
 
-    this.uiViewModel.notification_message = `Appended annotations from ${filename}.txt`;
+    uiViewModel.notification_message = `Appended annotations from ${filename}.txt`;
   }
 
   appendPresetAnnotations() {
     const preset_annotations_filename = this.getPresetAnnotationsFilename();
     this.appendAnnotations(preset_annotations_filename);
-    this.uiViewModel.notification_message = `Appended premade annotation set for ${Instance.GetMapName()}`;
+    uiViewModel.notification_message = `Appended premade annotation set for ${Instance.GetMapName()}`;
   }
 
   discardUnsavedChanges() {
@@ -143,7 +138,7 @@ export class StorageManager {
 
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
-    this.uiViewModel.notification_message = `Discarded all changes to ${formatted}`;
+    uiViewModel.notification_message = `Discarded all changes to ${formatted}`;
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }

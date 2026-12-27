@@ -3,7 +3,8 @@ import { HelpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import * as scheduler from "./lib/Scheduler";
-import { UIManager, UIViewModel } from "./UIManager";
+import { UIManager } from "./ui/UIManager";
+import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
 import { ServerManager } from './ServerManager';
 import { StorageManager } from './StorageManager';
@@ -14,7 +15,6 @@ import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 export class ChatManager {
   annotationManager: AnnotationManager;
-  uiViewModel: UIViewModel;
   uiManager: UIManager;
   serverManager: ServerManager;
   helpMenu: HelpMenu;
@@ -27,7 +27,6 @@ export class ChatManager {
 
   constructor(
     annotationManager: AnnotationManager,
-    uiViewModel: UIViewModel,
     uiManager: UIManager,
     serverManager: ServerManager,
     helpMenu: HelpMenu,
@@ -36,7 +35,6 @@ export class ChatManager {
     playerPawnManager: PlayerPawnManager
   ) {
     this.annotationManager = annotationManager;
-    this.uiViewModel = uiViewModel;
     this.uiManager = uiManager;
     this.serverManager = serverManager;
     this.helpMenu = helpMenu;
@@ -173,7 +171,7 @@ export class ChatManager {
 
         default:
           playSoundEffect(SoundEffect.ERROR);
-          this.uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
+          uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
       }
 
     } catch (error) {
@@ -187,7 +185,7 @@ export class ChatManager {
       else {
         Console.Log(error.message);
         playSoundEffect(SoundEffect.ERROR);
-        this.uiViewModel.detailed_error_message = error.message;
+        uiViewModel.detailed_error_message = error.message;
       }
     }
   }
@@ -221,7 +219,7 @@ export class ChatManager {
   }
 
   displayCommandError(command: string, error_details: string) {
-    this.uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
+    uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
   validateParameterCount(cmd: string, min_args: number, args: string[]) {

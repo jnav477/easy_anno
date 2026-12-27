@@ -1,15 +1,10 @@
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { UIViewModel } from "./UIManager";
+import { uiViewModel } from "./ui/UIViewModel";
 
 const WORKSHOP_ID = "3630736653";
 
 export class ServerManager {
-  uiViewModel: UIViewModel;
-
-  constructor(uiViewModel: UIViewModel) {
-    this.uiViewModel = uiViewModel;
-  }
 
   setMap(map_name: string) {
     // TODO: Maybe keep a list of supported maps?
@@ -25,6 +20,6 @@ export class ServerManager {
 
   restart() {
     this.setupServer();
-    this.uiViewModel.notification_message = "Restarting match...";
+    uiViewModel.notification_message = "Restarting match...";
   }
 }

@@ -1,9 +1,10 @@
 import { Instance, Console } from "cs_script/point_script";
 
+import * as scheduler from "./lib/Scheduler";
+import { uiViewModel } from "./ui/UIViewModel";
 import { LineupCache } from "./LineupCache";
 import { PlayerPawnManager } from "./PlayerPawnManager";
-import * as scheduler from "./lib/Scheduler";
-import { UIManager } from "./UIManager";
+import { UIManager } from "./ui/UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
 import { StorageManager } from "./StorageManager";
@@ -13,32 +14,23 @@ import { AnnotationManager } from "./AnnotationManager";
 
 // TODO: decide on snake case or camel
 const helpMenu = new HelpMenu();
-const uiViewModel = {
-  debug_mode: false,
-  notification_message: "",
-  error_message: "",
-  detailed_error_message: "",
-  spawner_count: 0
-};
 
-const serverManager = new ServerManager(uiViewModel);
-const storageManager = new StorageManager(uiViewModel);
-const playerPawnManager = new PlayerPawnManager(uiViewModel);
+const serverManager = new ServerManager();
+const storageManager = new StorageManager();
+const playerPawnManager = new PlayerPawnManager();
 const lineupCache = new LineupCache(playerPawnManager);
-const spawnerManager = new SpawnerManager(uiViewModel, playerPawnManager);
+const spawnerManager = new SpawnerManager(playerPawnManager);
 
-const uiManager = new UIManager(uiViewModel, helpMenu, lineupCache, playerPawnManager);
+const uiManager = new UIManager(helpMenu, lineupCache, playerPawnManager);
 
 // TODO: Merge
 const annotationManager = new AnnotationManager(
-  uiViewModel,
   lineupCache,
   storageManager,
   playerPawnManager);
 
 const chatManager = new ChatManager(
   annotationManager,
-  uiViewModel,
   uiManager,
   serverManager,
   helpMenu,

@@ -2,8 +2,8 @@ import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "./Coordinates";
-import { UIViewModel } from "./UIManager";
 import { PlayerPawnManager } from "./PlayerPawnManager";
+import { uiViewModel } from "./ui/UIViewModel";
 
 type Spawner = {
   button: Entity;
@@ -18,7 +18,6 @@ type MapName = string;
 type SpawnpointsForMap = Record<SpawnId, Vector>;
 
 export class SpawnerManager {
-  uiViewModel: UIViewModel;
   playerPawnManager: PlayerPawnManager;
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
@@ -195,8 +194,7 @@ export class SpawnerManager {
     },
   };
 
-  constructor(uiViewModel: UIViewModel, playerPawnManager: PlayerPawnManager) {
-    this.uiViewModel = uiViewModel;
+  constructor(playerPawnManager: PlayerPawnManager) {
     this.playerPawnManager = playerPawnManager;
   }
 
@@ -225,7 +223,7 @@ export class SpawnerManager {
     }
 
     this.spawners_visible = false;
-    this.uiViewModel.notification_message = "Spawnpoint teleporters hidden";
+    uiViewModel.notification_message = "Spawnpoint teleporters hidden";
   }
 
   showAllSpawners() {
@@ -238,7 +236,7 @@ export class SpawnerManager {
 
     this.spawners_visible = true;
 
-    this.uiViewModel.notification_message = "Spawnpoint teleporters revealed";
+    uiViewModel.notification_message = "Spawnpoint teleporters revealed";
   }
 
   getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {
@@ -253,8 +251,8 @@ export class SpawnerManager {
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
-    this.uiViewModel.spawner_count = Object.keys(this.spawners).length;
-    Console.Log(`DEBUG:this.spawners.length:${this.uiViewModel.spawner_count}`);
+    uiViewModel.spawner_count = Object.keys(this.spawners).length;
+    Console.Log(`DEBUG:this.spawners.length:${uiViewModel.spawner_count}`);
 
     for (const spawn_id in this.spawners)
       this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
