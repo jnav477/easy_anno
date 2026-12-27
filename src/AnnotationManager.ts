@@ -9,7 +9,7 @@ import { storageManager } from './StorageManager';
 import { playerManager } from './player/PlayerManager';
 import { scheduler } from './lib/Scheduler';
 
-export class AnnotationManager {
+class AnnotationManager {
 
   validateGrenadeHasBeenCached() {
     // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. lineupCache.grenade_type!)
@@ -151,3 +151,5 @@ export class AnnotationManager {
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }
+
+export const annotationManager = new AnnotationManager();
