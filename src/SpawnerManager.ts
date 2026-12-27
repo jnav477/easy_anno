@@ -2,7 +2,7 @@ import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs
 import { CommandError } from "./CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "./Coordinates";
-import { PlayerPawnManager } from "./PlayerPawnManager";
+import * as playerPawnManager from "./playerPawn/PlayerPawnManager";
 import { uiViewModel } from "./ui/UIViewModel";
 
 type Spawner = {
@@ -18,7 +18,6 @@ type MapName = string;
 type SpawnpointsForMap = Record<SpawnId, Vector>;
 
 export class SpawnerManager {
-  playerPawnManager: PlayerPawnManager;
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
   spawners: SpawnerRecord = {};
@@ -194,10 +193,6 @@ export class SpawnerManager {
     },
   };
 
-  constructor(playerPawnManager: PlayerPawnManager) {
-    this.playerPawnManager = playerPawnManager;
-  }
-
   getSpawnerCount() {
     return Object.keys(this.spawners).length;
   }
@@ -352,8 +347,8 @@ export class SpawnerManager {
     const spawn_id = this.getSpawnIdFromButtonEntity(caller);
     const spawnpoint = this.getSpawnpoint(spawn_id as SpawnId);
 
-    this.playerPawnManager.setLocation(spawnpoint);
-    this.playerPawnManager.freezeAllPawnsForTicks(64);
+    playerPawnManager.setLocation(spawnpoint);
+    playerPawnManager.freezeAllPawnsForTicks(64);
   }
 
   getSpawnIdFromButtonEntity(button_entity: Entity) {

@@ -8,7 +8,7 @@ import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
 import * as server from './server';
 import { StorageManager } from './StorageManager';
-import { PlayerPawnManager } from './PlayerPawnManager';
+import * as playerPawnManager from './playerPawn/PlayerPawnManager';
 import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
@@ -19,7 +19,6 @@ export class ChatManager {
   helpMenu: HelpMenu;
   spawnerManager: SpawnerManager;
   storageManager: StorageManager;
-  playerPawnManager: PlayerPawnManager;
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
@@ -30,14 +29,12 @@ export class ChatManager {
     helpMenu: HelpMenu,
     spawnerManager: SpawnerManager,
     storageManager: StorageManager,
-    playerPawnManager: PlayerPawnManager
   ) {
     this.annotationManager = annotationManager;
     this.uiManager = uiManager;
     this.helpMenu = helpMenu;
     this.spawnerManager = spawnerManager;
     this.storageManager = storageManager;
-    this.playerPawnManager = playerPawnManager;
   }
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
@@ -102,7 +99,7 @@ export class ChatManager {
 
         case "crouch":
         case "c":
-          return this.playerPawnManager.toggleCrouch();
+          return playerPawnManager.toggleCrouch();
 
         case "addtext":
         case "text":

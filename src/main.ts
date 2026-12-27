@@ -3,7 +3,6 @@ import { Instance, Console } from "cs_script/point_script";
 import * as scheduler from "./lib/Scheduler";
 import { uiViewModel } from "./ui/UIViewModel";
 import { LineupCache } from "./LineupCache";
-import { PlayerPawnManager } from "./PlayerPawnManager";
 import { UIManager } from "./ui/UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
@@ -16,25 +15,22 @@ import { AnnotationManager } from "./AnnotationManager";
 const helpMenu = new HelpMenu();
 
 const storageManager = new StorageManager();
-const playerPawnManager = new PlayerPawnManager();
-const lineupCache = new LineupCache(playerPawnManager);
-const spawnerManager = new SpawnerManager(playerPawnManager);
+const lineupCache = new LineupCache();
+const spawnerManager = new SpawnerManager();
 
-const uiManager = new UIManager(helpMenu, lineupCache, playerPawnManager);
+const uiManager = new UIManager(helpMenu, lineupCache);
 
 // TODO: Merge
 const annotationManager = new AnnotationManager(
   lineupCache,
-  storageManager,
-  playerPawnManager);
+  storageManager);
 
 const chatManager = new ChatManager(
   annotationManager,
   uiManager,
   helpMenu,
   spawnerManager,
-  storageManager,
-  playerPawnManager
+  storageManager
 );
 
 Instance.OnGrenadeThrow(

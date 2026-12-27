@@ -6,22 +6,19 @@ import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
 import { LineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
-import { PlayerPawnManager } from './PlayerPawnManager';
+import * as playerPawnManager from './playerPawn/PlayerPawnManager';
 import * as scheduler from './lib/Scheduler';
 
 export class AnnotationManager {
   lineupCache: LineupCache;
   storageManager: StorageManager;
-  playerPawnManager: PlayerPawnManager;
 
   constructor(
     lineupCache: LineupCache,
     storageManager: StorageManager,
-    playerPawnManager: PlayerPawnManager,
   ) {
     this.lineupCache = lineupCache;
     this.storageManager = storageManager;
-    this.playerPawnManager = playerPawnManager;
   }
 
   validateGrenadeHasBeenCached() {
@@ -91,7 +88,6 @@ export class AnnotationManager {
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
 
-    const playerPawnManager = this.playerPawnManager;
     const position = this.lineupCache.position;
 
     playerPawnManager.setPosition(position);
@@ -122,7 +118,6 @@ export class AnnotationManager {
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
-      uiViewModel: uiViewModel,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
       message: "Annotated last-thrown grenade using current position",

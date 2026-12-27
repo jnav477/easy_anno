@@ -1,15 +1,9 @@
-import { PlayerPawnManager } from './PlayerPawnManager';
-import { CSGrenadeProjectileBase, QAngle, Vector } from "cs_script/point_script";
+import * as playerPawnManager from './playerPawn/PlayerPawnManager';
+import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { GrenadeType } from './GrenadeType';
-
-export type Position = {
-  location: Vector | null;
-  angles: QAngle | null;
-  is_crouched: boolean | null;
-};
+import { Position } from './playerPawn/Position';
 
 export class LineupCache {
-  playerPawnManager: PlayerPawnManager;
   grenade_type: GrenadeType | null = null;
   was_moving: boolean | null = null;
   position: Position = {
@@ -21,10 +15,6 @@ export class LineupCache {
   // Used by /addnextthrow and /addnextshot
   saved_label: string = "";
   waiting_for_throw: boolean = false;
-
-  constructor(playerPawnManager: PlayerPawnManager) {
-    this.playerPawnManager = playerPawnManager;
-  }
 
   setFromGrenadeProjectile(projectile: CSGrenadeProjectileBase) {
     this.grenade_type = this.getGrenadeType(projectile);

@@ -3,7 +3,7 @@ import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
 import { HelpMenu } from "../HelpMenu";
 import { LineupCache } from "../LineupCache";
-import { PlayerPawnManager } from "../PlayerPawnManager";
+import * as playerPawnManager from "../playerPawn/PlayerPawnManager";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -14,7 +14,6 @@ type CustomHudClickEvent = {
 export class UIManager {
   helpMenu: HelpMenu;
   lineupCache: LineupCache;
-  playerPawnManager: PlayerPawnManager;
 
   ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
@@ -28,11 +27,9 @@ export class UIManager {
   constructor(
     helpMenu: HelpMenu,
     lineupCache: LineupCache,
-    playerPawnManager: PlayerPawnManager,
   ) {
     this.helpMenu = helpMenu;
     this.lineupCache = lineupCache;
-    this.playerPawnManager = playerPawnManager;
   }
 
   toggleRadar() {
@@ -171,13 +168,13 @@ export class UIManager {
   }
 
   showIsCrouching() {
-    const player_pawn = this.playerPawnManager.getPlayerZeroPawn();
+    const player_pawn = playerPawnManager.getPlayerZeroPawn();
     const message = `IsCrouching: ${player_pawn.IsCrouching()}, IsCrouched: ${player_pawn.IsCrouched()}`;
     this.drawOnRow(message, 11, EasyAnnoColorEnum.WHITE);
   }
 
   showPlayerZeroIsMovingHorizontally() {
-    const is_moving_horizontally = this.playerPawnManager.playerZeroIsMovingHorizontally();
+    const is_moving_horizontally = playerPawnManager.playerZeroIsMovingHorizontally();
     this.drawOnRow(`playerZeroIsMovingHorizontally(): ${is_moving_horizontally}`, 12, EasyAnnoColorEnum.WHITE);
   }
 
