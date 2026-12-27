@@ -3,7 +3,7 @@ import { helpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { scheduler } from './lib/Scheduler';
-import { UIManager } from "./ui/UIManager";
+import { uiManager } from "./ui/UIManager";
 import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
 import * as server from './server';
@@ -62,7 +62,7 @@ export class ChatManager {
     try {
       switch (cmd) {
         case "help":
-          return this.uiManager.showHelp(0);
+          return uiManager.showHelp(0);
 
         case "demo":
           Console.Log(helpMenu.getDemoLink());
@@ -155,13 +155,13 @@ export class ChatManager {
           return spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
-          return this.uiManager.toggleRadar();
+          return uiManager.toggleRadar();
 
         case "restart":
           return server.restart();
 
         case "debug":
-          return this.uiManager.toggleDebugMode();
+          return uiManager.toggleDebugMode();
 
         default:
           playSoundEffect(SoundEffect.ERROR);

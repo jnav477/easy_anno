@@ -1,31 +1,16 @@
 import { Instance, Console } from "cs_script/point_script";
 
 import { scheduler } from './lib/Scheduler';
+import { uiManager } from "./ui/UIManager";
 import { uiViewModel } from "./ui/UIViewModel";
 import { ChatManager } from "./ChatManager";
-import { StorageManager } from "./StorageManager";
 import * as server from "./server";
 import { spawnerManager } from "./SpawnerManager";
-import { AnnotationManager } from "./AnnotationManager";
+import { annotationManager } from "./AnnotationManager";
 
 // TODO: decide on snake case or camel
-const helpMenu = new HelpMenu();
-
-const storageManager = new StorageManager();
-const spawnerManager = new SpawnerManager();
-
-const uiManager = new UIManager(helpMenu);
-
-// TODO: Merge
-const annotationManager = new AnnotationManager(storageManager);
-
-const chatManager = new ChatManager(
-  annotationManager,
-  uiManager,
-  helpMenu,
-  spawnerManager,
-  storageManager
-);
+// TODO: Merge annotation manager and chat manager
+const chatManager = new ChatManager();
 
 Instance.OnGrenadeThrow(
   (e) => annotationManager.handleGrenadeThrow(e)
