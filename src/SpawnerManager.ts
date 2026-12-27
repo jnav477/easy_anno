@@ -17,7 +17,11 @@ type Spawnpoints = Record<MapName, SpawnpointsForMap>;
 type MapName = string;
 type SpawnpointsForMap = Record<SpawnId, Vector>;
 
-export class SpawnerManager {
+type SpawnerTriggeredEvent = {
+  caller?: Entity | undefined;
+};
+
+class SpawnerManager {
   // Spawners are not glowing initially (i.e. in extension_map.vmap, "Glow State" = "OFF")
   spawners_visible = false;
   spawners: SpawnerRecord = {};
@@ -356,6 +360,4 @@ export class SpawnerManager {
   }
 }
 
-export type SpawnerTriggeredEvent = {
-  caller?: Entity | undefined;
-};
+export const spawnerManager = new SpawnerManager();

@@ -1,4 +1,4 @@
-import { SpawnerManager } from './SpawnerManager';
+import { spawnerManager } from './SpawnerManager';
 import { helpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
@@ -152,7 +152,7 @@ export class ChatManager {
           return;
 
         case "spawns":
-          return this.spawnerManager.toggleSpawnerVisibility();
+          return spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
           return this.uiManager.toggleRadar();
