@@ -1,7 +1,7 @@
 import { uiViewModel } from "./UIViewModel";
 import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
-import { HelpMenu } from "../HelpMenu";
+import { helpMenu } from "../HelpMenu";
 import { lineupCache } from "../LineupCache";
 import { playerManager } from "../player/PlayerManager";
 
@@ -11,9 +11,7 @@ type CustomHudClickEvent = {
   buttonId: string;
 };
 
-export class UIManager {
-  helpMenu: HelpMenu;
-
+class UIManager {
   ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
@@ -22,12 +20,6 @@ export class UIManager {
     "- Switch maps with /map <mapname> (e.g. /map de_nuke)\n" +
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
-
-  constructor(
-    helpMenu: HelpMenu,
-  ) {
-    this.helpMenu = helpMenu;
-  }
 
   toggleRadar() {
     Console.ServerCommand("toggle sv_disable_radar 1 0");
@@ -54,7 +46,7 @@ export class UIManager {
 
   fillHelpMenu() {
     Console.Log("DEBUG:Filling help menu");
-    const help_table_2d_array = this.helpMenu.help_table_2d_array;
+    const help_table_2d_array = helpMenu.help_table_2d_array;
     Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
 
     const ui_layout = this.findLayout();

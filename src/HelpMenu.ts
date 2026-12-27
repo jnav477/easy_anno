@@ -1,5 +1,5 @@
 // TODO: may not need to be a class
-export class HelpMenu {
+class HelpMenu {
   help_table_2d_array = [
     [
       "Command",
@@ -204,3 +204,5 @@ export class HelpMenu {
     return message;
   }
 }
+
+export const helpMenu = new HelpMenu();

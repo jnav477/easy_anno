@@ -2,8 +2,6 @@ import { Instance, Console } from "cs_script/point_script";
 
 import { scheduler } from './lib/Scheduler';
 import { uiViewModel } from "./ui/UIViewModel";
-import { UIManager } from "./ui/UIManager";
-import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
 import { StorageManager } from "./StorageManager";
 import * as server from "./server";

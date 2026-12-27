@@ -1,5 +1,5 @@
 import { SpawnerManager } from './SpawnerManager';
-import { HelpMenu } from './HelpMenu';
+import { helpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { scheduler } from './lib/Scheduler';
@@ -65,8 +65,8 @@ export class ChatManager {
           return this.uiManager.showHelp(0);
 
         case "demo":
-          Console.Log(this.helpMenu.getDemoLink());
-          this.sendChatMessage(this.helpMenu.getDemoLink(), true);
+          Console.Log(helpMenu.getDemoLink());
+          this.sendChatMessage(helpMenu.getDemoLink(), true);
           return;
 
         case "map":
@@ -147,8 +147,8 @@ export class ChatManager {
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // return this.storageManager.discardUnsavedChanges();
         case "files":
-          Console.Log(this.helpMenu.getAnnotationFolderPath());
-          this.sendChatMessage(this.helpMenu.getAnnotationFolderPath(), true);
+          Console.Log(helpMenu.getAnnotationFolderPath());
+          this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);
           return;
 
         case "spawns":
