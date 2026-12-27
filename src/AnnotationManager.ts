@@ -2,7 +2,7 @@ import { UIViewModel } from './UIManager';
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
 import { LineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
@@ -14,7 +14,6 @@ export class AnnotationManager {
   lineupCache: LineupCache;
   storageManager: StorageManager;
   playerPawnManager: PlayerPawnManager;
-  soundEffectPlayer: SoundEffectPlayer;
   scheduler: Scheduler;
 
   constructor(
@@ -22,14 +21,12 @@ export class AnnotationManager {
     lineupCache: LineupCache,
     storageManager: StorageManager,
     playerPawnManager: PlayerPawnManager,
-    soundEffectPlayer: SoundEffectPlayer,
     scheduler: Scheduler
   ) {
     this.uiViewModel = uiViewModel;
     this.lineupCache = lineupCache;
     this.storageManager = storageManager;
     this.playerPawnManager = playerPawnManager;
-    this.soundEffectPlayer = soundEffectPlayer;
     this.scheduler = scheduler;
   }
 
@@ -64,7 +61,7 @@ export class AnnotationManager {
     Console.ServerCommand("annotation_delete_previous_node_set");
     this.storageManager.has_unsaved_changes = true;
     this.uiViewModel.notification_message = "Removed last annotation";
-    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
@@ -115,7 +112,6 @@ export class AnnotationManager {
 
     const annotation_job = new AnnotationJob({
       uiViewModel: this.uiViewModel,
-      soundEffectPlayer: this.soundEffectPlayer,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
       message: "Auto-annotated last-thrown grenade",
@@ -134,7 +130,6 @@ export class AnnotationManager {
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
       uiViewModel: this.uiViewModel,
-      soundEffectPlayer: this.soundEffectPlayer,
       grenade_type: this.lineupCache.grenade_type!,
       label: label,
       message: "Annotated last-thrown grenade using current position",
@@ -177,6 +172,6 @@ export class AnnotationManager {
     Console.ServerCommand("annotation_clear");
     this.uiViewModel.notification_message = "Cleared all annotations.";
     this.storageManager.has_unsaved_changes = true;
-    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }

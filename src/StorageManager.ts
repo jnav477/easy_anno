@@ -1,17 +1,15 @@
 import { Instance, Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { UIViewModel } from "./UIManager";
 
 export class StorageManager {
   uiViewModel: UIViewModel;
-  soundEffectPlayer: SoundEffectPlayer;
   has_unsaved_changes = false;
   currently_loaded_file = this.getDefaultAnnotationFilename();
 
-  constructor(uiViewModel: UIViewModel, soundEffectPlayer: SoundEffectPlayer) {
+  constructor(uiViewModel: UIViewModel) {
     this.uiViewModel = uiViewModel;
-    this.soundEffectPlayer = soundEffectPlayer;
   }
 
   getDefaultAnnotationFilename() {
@@ -90,7 +88,7 @@ export class StorageManager {
     let message = `Saved annotations to ${formatted}`;
 
     this.uiViewModel.notification_message = message;
-    this.soundEffectPlayer.play(SoundEffect.SAVE);
+    playSoundEffect(SoundEffect.SAVE);
   }
 
   loadDefaultAnnotationFile() {
@@ -112,7 +110,7 @@ export class StorageManager {
     let message = `Loaded annotations from ${formatted}`;
 
     this.uiViewModel.notification_message = message;
-    this.soundEffectPlayer.play(SoundEffect.LOAD);
+    playSoundEffect(SoundEffect.LOAD);
   }
 
   reloadCurrentAnnotations() {
@@ -146,6 +144,6 @@ export class StorageManager {
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
     this.uiViewModel.notification_message = `Discarded all changes to ${formatted}`;
-    this.soundEffectPlayer.play(SoundEffect.REMOVE_ANNOTATION);
+    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }

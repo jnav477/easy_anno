@@ -8,14 +8,13 @@ import { AnnotationManager } from './AnnotationManager';
 import { ServerManager } from './ServerManager';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
-import { SoundEffect, SoundEffectPlayer } from './SoundEffectPlayer';
+import { SoundEffect, playSoundEffect } from './SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 
 export class ChatManager {
   annotationManager: AnnotationManager;
   uiViewModel: UIViewModel;
-  soundEffectPlayer: SoundEffectPlayer;
   scheduler: Scheduler;
   uiManager: UIManager;
   serverManager: ServerManager;
@@ -30,7 +29,6 @@ export class ChatManager {
   constructor(
     annotationManager: AnnotationManager,
     uiViewModel: UIViewModel,
-    soundEffectPlayer: SoundEffectPlayer,
     scheduler: Scheduler,
     uiManager: UIManager,
     serverManager: ServerManager,
@@ -41,7 +39,6 @@ export class ChatManager {
   ) {
     this.annotationManager = annotationManager;
     this.uiViewModel = uiViewModel;
-    this.soundEffectPlayer = soundEffectPlayer;
     this.scheduler = scheduler;
     this.uiManager = uiManager;
     this.serverManager = serverManager;
@@ -178,7 +175,7 @@ export class ChatManager {
           return this.uiManager.toggleDebugMode();
 
         default:
-          this.soundEffectPlayer.play(SoundEffect.ERROR);
+          playSoundEffect(SoundEffect.ERROR);
           this.uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
       }
 
@@ -192,7 +189,7 @@ export class ChatManager {
         this.displayCommandError(cmd, error.message);
       else {
         Console.Log(error.message);
-        this.soundEffectPlayer.play(SoundEffect.ERROR);
+        playSoundEffect(SoundEffect.ERROR);
         this.uiViewModel.detailed_error_message = error.message;
       }
     }

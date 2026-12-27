@@ -1,5 +1,5 @@
 import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } from "cs_script/point_script";
-import { SoundEffect, SoundEffectPlayer } from "./SoundEffectPlayer";
+import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { ZERO_VELOCITY_VECTOR } from "./ZERO_VELOCITY_VECTOR";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
@@ -9,16 +9,13 @@ import { UIViewModel } from "./UIManager";
 export class PlayerPawnManager {
   scheduler: Scheduler;
   uiViewModel: UIViewModel;
-  soundEffectPlayer: SoundEffectPlayer;
   DEFAULT_MAX_MOVEMENT_SPEED = 320;
 
   constructor(
     scheduler: Scheduler,
     uiViewModel: UIViewModel,
-    soundEffectPlayer: SoundEffectPlayer
   ) {
     this.scheduler = scheduler;
-    this.soundEffectPlayer = soundEffectPlayer;
     this.uiViewModel = uiViewModel;
   }
 
@@ -70,7 +67,7 @@ export class PlayerPawnManager {
     const setpos_command = `setpos ${x} ${y} ${z}`;
     Console.ServerCommand(setpos_command);
 
-    this.soundEffectPlayer.play(SoundEffect.TELEPORT);
+    playSoundEffect(SoundEffect.TELEPORT);
   }
 
   removeMomentum() {

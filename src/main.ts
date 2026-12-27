@@ -10,11 +10,9 @@ import { StorageManager } from "./StorageManager";
 import { ServerManager } from "./ServerManager";
 import { SpawnerManager } from "./SpawnerManager";
 import { AnnotationManager } from "./AnnotationManager";
-import { SoundEffectPlayer } from "./SoundEffectPlayer";
 
 // TODO: decide on snake case or camel
 const scheduler = new Scheduler();
-const soundEffectPlayer = new SoundEffectPlayer();
 const helpMenu = new HelpMenu();
 const uiViewModel = {
   debug_mode: false,
@@ -25,8 +23,8 @@ const uiViewModel = {
 };
 
 const serverManager = new ServerManager(uiViewModel);
-const storageManager = new StorageManager(uiViewModel, soundEffectPlayer);
-const playerPawnManager = new PlayerPawnManager(scheduler, uiViewModel, soundEffectPlayer);
+const storageManager = new StorageManager(uiViewModel);
+const playerPawnManager = new PlayerPawnManager(scheduler, uiViewModel);
 const lineupCache = new LineupCache(playerPawnManager);
 const spawnerManager = new SpawnerManager(uiViewModel, playerPawnManager);
 
@@ -38,13 +36,11 @@ const annotationManager = new AnnotationManager(
   lineupCache,
   storageManager,
   playerPawnManager,
-  soundEffectPlayer,
   scheduler);
 
 const chatManager = new ChatManager(
   annotationManager,
   uiViewModel,
-  soundEffectPlayer,
   scheduler,
   uiManager,
   serverManager,
