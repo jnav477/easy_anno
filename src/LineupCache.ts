@@ -3,7 +3,7 @@ import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { GrenadeType } from './GrenadeType';
 import { Position } from './playerPawn/Position';
 
-export class LineupCache {
+class LineupCache {
   grenade_type: GrenadeType | null = null;
   was_moving: boolean | null = null;
   position: Position = {
@@ -12,7 +12,7 @@ export class LineupCache {
     is_crouched: null
   };
 
-  // Used by /addnextthrow and /addnextshot
+  // Used by /addnextthrow
   saved_label: string = "";
   waiting_for_throw: boolean = false;
 
@@ -48,3 +48,5 @@ export class LineupCache {
       this.grenade_type;
   }
 };
+
+export const lineupCache = new LineupCache();

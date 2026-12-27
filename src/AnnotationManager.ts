@@ -4,26 +4,23 @@ import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
-import { LineupCache } from './LineupCache';
+import { lineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
 import * as playerPawnManager from './playerPawn/PlayerPawnManager';
 import * as scheduler from './lib/Scheduler';
 
 export class AnnotationManager {
-  lineupCache: LineupCache;
   storageManager: StorageManager;
 
   constructor(
-    lineupCache: LineupCache,
     storageManager: StorageManager,
   ) {
-    this.lineupCache = lineupCache;
     this.storageManager = storageManager;
   }
 
   validateGrenadeHasBeenCached() {
-    // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. this.lineupCache.grenade_type!)
-    if (!this.lineupCache.hasGrenadeBeenCached())
+    // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. lineupCache.grenade_type!)
+    if (!lineupCache.hasGrenadeBeenCached())
       throw new CommandError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /autoadd, /addlastthrow, or /addnextthrow to annotate it.");
   }
 
@@ -80,7 +77,7 @@ export class AnnotationManager {
   createAnnotationFromCachedThrowPosition(label: string) {
     this.validateGrenadeHasBeenCached();
 
-    if (this.lineupCache.was_moving)
+    if (lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
     uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
@@ -88,7 +85,7 @@ export class AnnotationManager {
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
 
-    const position = this.lineupCache.position;
+    const position = lineupCache.position;
 
     playerPawnManager.setPosition(position);
     playerPawnManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
@@ -101,7 +98,7 @@ export class AnnotationManager {
     const ANNOTATE_DELAY = 64;
 
     const annotation_job = new AnnotationJob({
-      grenade_type: this.lineupCache.grenade_type!,
+      grenade_type: lineupCache.grenade_type!,
       label: label,
       message: "Auto-annotated last-thrown grenade",
     });
@@ -118,7 +115,7 @@ export class AnnotationManager {
 
     // Create annotation without teleporting to last throw position
     const annotation_job = new AnnotationJob({
-      grenade_type: this.lineupCache.grenade_type!,
+      grenade_type: lineupCache.grenade_type!,
       label: label,
       message: "Annotated last-thrown grenade using current position",
     });
@@ -129,17 +126,15 @@ export class AnnotationManager {
   }
 
   primeAddNextThrow(label: string) {
-    this.lineupCache.saveCurrentPosition();
-    this.lineupCache.saved_label = label;
-    this.lineupCache.waiting_for_throw = true;
+    lineupCache.saveCurrentPosition();
+    lineupCache.saved_label = label;
+    lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
     uiViewModel.notification_message = message;
   }
 
   handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
-    const lineupCache = this.lineupCache;
-
     // /addnextthrow has been primed
     if (lineupCache.waiting_for_throw) {
       lineupCache.waiting_for_throw = false;

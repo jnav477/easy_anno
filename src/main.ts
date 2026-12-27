@@ -2,7 +2,6 @@ import { Instance, Console } from "cs_script/point_script";
 
 import * as scheduler from "./lib/Scheduler";
 import { uiViewModel } from "./ui/UIViewModel";
-import { LineupCache } from "./LineupCache";
 import { UIManager } from "./ui/UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
@@ -15,15 +14,12 @@ import { AnnotationManager } from "./AnnotationManager";
 const helpMenu = new HelpMenu();
 
 const storageManager = new StorageManager();
-const lineupCache = new LineupCache();
 const spawnerManager = new SpawnerManager();
 
-const uiManager = new UIManager(helpMenu, lineupCache);
+const uiManager = new UIManager(helpMenu);
 
 // TODO: Merge
-const annotationManager = new AnnotationManager(
-  lineupCache,
-  storageManager);
+const annotationManager = new AnnotationManager(storageManager);
 
 const chatManager = new ChatManager(
   annotationManager,

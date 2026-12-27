@@ -2,7 +2,7 @@ import { uiViewModel } from "./UIViewModel";
 import { BaseModelEntity, Console, CSPlayerController, CustomHudLayout, Entities, Instance } from "cs_script/point_script";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
 import { HelpMenu } from "../HelpMenu";
-import { LineupCache } from "../LineupCache";
+import { lineupCache } from "../LineupCache";
 import * as playerPawnManager from "../playerPawn/PlayerPawnManager";
 
 type CustomHudClickEvent = {
@@ -13,7 +13,6 @@ type CustomHudClickEvent = {
 
 export class UIManager {
   helpMenu: HelpMenu;
-  lineupCache: LineupCache;
 
   ui_layout: CustomHudLayout | null = null;
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
@@ -26,10 +25,8 @@ export class UIManager {
 
   constructor(
     helpMenu: HelpMenu,
-    lineupCache: LineupCache,
   ) {
     this.helpMenu = helpMenu;
-    this.lineupCache = lineupCache;
   }
 
   toggleRadar() {
@@ -135,13 +132,13 @@ export class UIManager {
   }
 
   showLastThrownGrenade() {
-    const message = `lineupCache.grenade_type: ${this.lineupCache.grenade_type ?? "null"}`;
+    const message = `lineupCache.grenade_type: ${lineupCache.grenade_type ?? "null"}`;
     this.drawOnRow(message, 7, EasyAnnoColorEnum.WHITE);
   }
 
   // TODO: Simplify
   showLastThrowPosition() {
-    const { location, angles } = this.lineupCache.position;
+    const { location, angles } = lineupCache.position;
 
     let positionMessage;
 
@@ -164,7 +161,7 @@ export class UIManager {
 
     this.drawOnRow(positionMessage, 8, EasyAnnoColorEnum.WHITE);
     this.drawOnRow(anglesMessage, 9, EasyAnnoColorEnum.WHITE);
-    this.drawOnRow(`lineupCache.was_moving: ${this.lineupCache.was_moving}`, 10, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(`lineupCache.was_moving: ${lineupCache.was_moving}`, 10, EasyAnnoColorEnum.WHITE);
   }
 
   showIsCrouching() {
