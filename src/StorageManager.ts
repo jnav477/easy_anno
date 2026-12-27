@@ -3,7 +3,7 @@ import { CommandError } from "./CommandError";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { uiViewModel } from "./ui/UIViewModel";
 
-export class StorageManager {
+class StorageManager {
   has_unsaved_changes = false;
   currently_loaded_file = this.getDefaultAnnotationFilename();
 
@@ -142,3 +142,5 @@ export class StorageManager {
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }
+
+export const storageManager = new StorageManager();

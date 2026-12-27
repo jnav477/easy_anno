@@ -7,7 +7,7 @@ import { UIManager } from "./ui/UIManager";
 import { uiViewModel } from './ui/UIViewModel';
 import { AnnotationManager } from './AnnotationManager';
 import * as server from './server';
-import { StorageManager } from './StorageManager';
+import { storageManager } from './StorageManager';
 import { playerManager } from './player/PlayerManager';
 import { SoundEffect, playSoundEffect } from './SoundEffect';
 
@@ -121,31 +121,31 @@ export class ChatManager {
         //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
         //   throw new CommandError(message);
         // }
-        // return this.storageManager.saveCurrentlyLoadedFile();
+        // return storageManager.saveCurrentlyLoadedFile();
         case "saveas":
           this.validateParameterCount(cmd, 1, args);
-          return this.storageManager.saveAnnotations(args[0]);
+          return storageManager.saveAnnotations(args[0]);
 
         case "load":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.storageManager.loadAnnotationFile(args[0]);
+        // return storageManager.loadAnnotationFile(args[0]);
         case "loaddefault":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.loadDefaultAnnotationFile();
+        // return storageManager.loadDefaultAnnotationFile();
         case "preset":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.appendPresetAnnotations();
+        // return storageManager.appendPresetAnnotations();
         case "reload":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.reloadCurrentAnnotations();
+        // return storageManager.reloadCurrentAnnotations();
         case "append":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
         // this.validateParameterCount(cmd, 1, args);
-        // return this.storageManager.appendAnnotations(args[0]);
+        // return storageManager.appendAnnotations(args[0]);
         case "discard":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return this.storageManager.discardUnsavedChanges();
+        // return storageManager.discardUnsavedChanges();
         case "files":
           Console.Log(helpMenu.getAnnotationFolderPath());
           this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);

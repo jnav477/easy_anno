@@ -5,18 +5,11 @@ import { CommandError } from "./CommandError";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { AnnotationJob } from "./AnnotationJob";
 import { lineupCache } from './LineupCache';
-import { StorageManager } from './StorageManager';
+import { storageManager } from './StorageManager';
 import { playerManager } from './player/PlayerManager';
 import { scheduler } from './lib/Scheduler';
 
 export class AnnotationManager {
-  storageManager: StorageManager;
-
-  constructor(
-    storageManager: StorageManager,
-  ) {
-    this.storageManager = storageManager;
-  }
 
   validateGrenadeHasBeenCached() {
     // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. lineupCache.grenade_type!)
@@ -47,14 +40,14 @@ export class AnnotationManager {
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
     uiViewModel.notification_message = "Removed last annotation";
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
     Console.ServerCommand("annotation_create spot");
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   addText(title: string, description: string) {
@@ -69,7 +62,7 @@ export class AnnotationManager {
 
     Console.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   // Called immediately by /autoadd (/a)
@@ -105,7 +98,7 @@ export class AnnotationManager {
 
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   // Called immediately by /addlastthrow (/alt)
@@ -122,7 +115,7 @@ export class AnnotationManager {
 
     annotation_job.run();
 
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
   }
 
   primeAddNextThrow(label: string) {
@@ -154,7 +147,7 @@ export class AnnotationManager {
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
     uiViewModel.notification_message = "Cleared all annotations.";
-    this.storageManager.has_unsaved_changes = true;
+    storageManager.has_unsaved_changes = true;
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }
