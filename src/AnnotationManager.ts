@@ -7,27 +7,24 @@ import { AnnotationJob } from "./AnnotationJob";
 import { LineupCache } from './LineupCache';
 import { StorageManager } from './StorageManager';
 import { PlayerPawnManager } from './PlayerPawnManager';
-import { Scheduler } from './lib/Scheduler';
+import * as scheduler from './lib/Scheduler';
 
 export class AnnotationManager {
   uiViewModel: UIViewModel;
   lineupCache: LineupCache;
   storageManager: StorageManager;
   playerPawnManager: PlayerPawnManager;
-  scheduler: Scheduler;
 
   constructor(
     uiViewModel: UIViewModel,
     lineupCache: LineupCache,
     storageManager: StorageManager,
     playerPawnManager: PlayerPawnManager,
-    scheduler: Scheduler
   ) {
     this.uiViewModel = uiViewModel;
     this.lineupCache = lineupCache;
     this.storageManager = storageManager;
     this.playerPawnManager = playerPawnManager;
-    this.scheduler = scheduler;
   }
 
   validateGrenadeHasBeenCached() {
@@ -117,7 +114,7 @@ export class AnnotationManager {
       message: "Auto-annotated last-thrown grenade",
     });
 
-    this.scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
 
     this.storageManager.has_unsaved_changes = true;
   }
@@ -158,7 +155,7 @@ export class AnnotationManager {
       lineupCache.setFromGrenadeProjectile(projectile);
 
       this.uiViewModel.notification_message = "Grenade thrown, creating annotation...";
-      this.scheduler.addTask(64,
+      scheduler.addTask(64,
         () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
 

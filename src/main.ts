@@ -2,7 +2,7 @@ import { Instance, Console } from "cs_script/point_script";
 
 import { LineupCache } from "./LineupCache";
 import { PlayerPawnManager } from "./PlayerPawnManager";
-import { Scheduler } from "./lib/Scheduler";
+import * as scheduler from "./lib/Scheduler";
 import { UIManager } from "./UIManager";
 import { HelpMenu } from "./HelpMenu";
 import { ChatManager } from "./ChatManager";
@@ -12,7 +12,6 @@ import { SpawnerManager } from "./SpawnerManager";
 import { AnnotationManager } from "./AnnotationManager";
 
 // TODO: decide on snake case or camel
-const scheduler = new Scheduler();
 const helpMenu = new HelpMenu();
 const uiViewModel = {
   debug_mode: false,
@@ -24,7 +23,7 @@ const uiViewModel = {
 
 const serverManager = new ServerManager(uiViewModel);
 const storageManager = new StorageManager(uiViewModel);
-const playerPawnManager = new PlayerPawnManager(scheduler, uiViewModel);
+const playerPawnManager = new PlayerPawnManager(uiViewModel);
 const lineupCache = new LineupCache(playerPawnManager);
 const spawnerManager = new SpawnerManager(uiViewModel, playerPawnManager);
 
@@ -35,13 +34,11 @@ const annotationManager = new AnnotationManager(
   uiViewModel,
   lineupCache,
   storageManager,
-  playerPawnManager,
-  scheduler);
+  playerPawnManager);
 
 const chatManager = new ChatManager(
   annotationManager,
   uiViewModel,
-  scheduler,
   uiManager,
   serverManager,
   helpMenu,

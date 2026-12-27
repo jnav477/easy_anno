@@ -2,7 +2,7 @@ import { SpawnerManager } from './SpawnerManager';
 import { HelpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { Scheduler } from "./lib/Scheduler";
+import * as scheduler from "./lib/Scheduler";
 import { UIManager, UIViewModel } from "./UIManager";
 import { AnnotationManager } from './AnnotationManager';
 import { ServerManager } from './ServerManager';
@@ -15,7 +15,6 @@ import { SoundEffect, playSoundEffect } from './SoundEffect';
 export class ChatManager {
   annotationManager: AnnotationManager;
   uiViewModel: UIViewModel;
-  scheduler: Scheduler;
   uiManager: UIManager;
   serverManager: ServerManager;
   helpMenu: HelpMenu;
@@ -29,7 +28,6 @@ export class ChatManager {
   constructor(
     annotationManager: AnnotationManager,
     uiViewModel: UIViewModel,
-    scheduler: Scheduler,
     uiManager: UIManager,
     serverManager: ServerManager,
     helpMenu: HelpMenu,
@@ -39,7 +37,6 @@ export class ChatManager {
   ) {
     this.annotationManager = annotationManager;
     this.uiViewModel = uiViewModel;
-    this.scheduler = scheduler;
     this.uiManager = uiManager;
     this.serverManager = serverManager;
     this.helpMenu = helpMenu;
@@ -51,12 +48,12 @@ export class ChatManager {
   // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
   sendChatMessage(message: string, include_copy_tip: boolean) {
     if (include_copy_tip) {
-      this.scheduler.addTask(16,
+      scheduler.addTask(16,
         () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)
       );
     }
 
-    this.scheduler.addTask(48,
+    scheduler.addTask(48,
       () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
     );
   }

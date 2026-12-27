@@ -2,19 +2,16 @@ import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } f
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
 import { CommandError } from "./CommandError";
 import { Position } from "./LineupCache";
-import { Scheduler } from "./lib/Scheduler";
+import * as scheduler from "./lib/Scheduler";
 import { UIViewModel } from "./UIManager";
 
 export class PlayerPawnManager {
-  scheduler: Scheduler;
   uiViewModel: UIViewModel;
   DEFAULT_MAX_MOVEMENT_SPEED = 320;
 
   constructor(
-    scheduler: Scheduler,
     uiViewModel: UIViewModel,
   ) {
-    this.scheduler = scheduler;
     this.uiViewModel = uiViewModel;
   }
 
@@ -89,7 +86,7 @@ export class PlayerPawnManager {
 
   crouchForTicks(ticks_to_crouch: number) {
     this.crouch();
-    this.scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
+    scheduler.addTask(ticks_to_crouch, () => this.uncrouch());
   }
 
   toggleCrouch() {
@@ -113,14 +110,14 @@ export class PlayerPawnManager {
 
   freezeAllPawnsForTicks(ticks_to_freeze: number) {
     this.freezeAllPawns();
-    this.scheduler.addTask(ticks_to_freeze, () => this.unfreezeAllPawns());
+    scheduler.addTask(ticks_to_freeze, () => this.unfreezeAllPawns());
   }
 
   freezeMouseMovementForTicks(ticks_to_freeze: number, angles: QAngle) {
     // I chose to repeatedly set look angle instead of dropping `m_yaw` and `m_pitch` to 0 just in case any players have these set to a non-default value.
     // Also if the script crashes before unfreezing I don't want the player to be confused why they can't look around in their next game.
     // You can jitter your crosshair around if you try but the annotation will still go to the correct position.
-    this.scheduler.addContinuousTask(0, ticks_to_freeze,
+    scheduler.addContinuousTask(0, ticks_to_freeze,
       () => this.setLookAngle(angles)
     );
   }
