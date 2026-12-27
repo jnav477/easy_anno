@@ -134,7 +134,7 @@ export class AnnotationManager {
   }
 
   primeAddNextThrow(label: string) {
-    this.lineupCache.setPosition();
+    this.lineupCache.saveCurrentPosition();
     this.lineupCache.saved_label = label;
     this.lineupCache.waiting_for_throw = true;
 
@@ -157,7 +157,7 @@ export class AnnotationManager {
 
     } else {
       lineupCache.setFromGrenadeProjectile(projectile);
-      lineupCache.setPosition();
+      lineupCache.saveCurrentPosition();
     }
   }
 

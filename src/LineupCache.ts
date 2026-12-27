@@ -30,9 +30,9 @@ export class LineupCache {
     this.grenade_type = this.getGrenadeType(projectile);
   }
 
-  setPosition() {
-    this.position = this.playerPawnManager.getPlayerZeroPosition();
-    this.was_moving = this.playerPawnManager.playerZeroIsMovingHorizontally();
+  saveCurrentPosition() {
+    this.position = playerPawnManager.getPlayerZeroPosition();
+    this.was_moving = playerPawnManager.playerZeroIsMovingHorizontally();
   };
 
   isEmpty() {
