@@ -139,7 +139,7 @@ class ChatManager {
           return uiManager.toggleRadar();
 
         case "restart":
-          return server.restart();
+          return server.restartServer();
 
         case "debug":
           return uiManager.toggleDebugMode();

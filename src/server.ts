@@ -16,7 +16,7 @@ export function setupServer() {
   Console.ServerCommand("exec maps/easy_anno_setup");
 }
 
-export function restart() {
+export function restartServer() {
   setupServer();
   uiViewModel.notification_message = "Restarting match...";
 }
