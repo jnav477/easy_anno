@@ -1,0 +1,24 @@
+.Root {
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+#main {
+    flow-children: down;
+    horizontal-align: center;
+    vertical-align: bottom;
+    margin-bottom: 10%;
+
+    transition-property: opacity;
+    transition-duration: .1s;
+}
+
+#notification-label {
+  background-color: #000000ee;
+  world-blur: gaussian(1);
+  padding: 4px 16px;
+  border-radius: 8px;
+  font-size: 24px;
+  color: white;
+}
