@@ -22,7 +22,7 @@ export class AnnotationJob {
 
   run() {
     const annotation_command = this.getAnnotationCommand();
-    Console.Log(`annotation_command: ${annotation_command}`);
+    Console.Log(`DEBUG:annotation_command: ${annotation_command}`);
     Console.ServerCommand(annotation_command);
 
     panoramaUI.setNotificationMessage(this.message);
