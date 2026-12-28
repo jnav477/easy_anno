@@ -5,7 +5,7 @@
 
 	<Panel class="Root">
 		<Panel id="main">
-			<Label id="notification-label" text="This is a notification." />
+			<Label id="notification-label" text="{s:text}" />
 		</Panel>
 	</Panel>
 </root>

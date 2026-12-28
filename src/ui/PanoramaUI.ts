@@ -22,6 +22,10 @@ class PanoramaUI {
     "- Switch maps with /map <mapname> (e.g. /map de_nuke)\n" +
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
+    
+  setNotificationMessage(text: string) {
+    this.findLayout("notifications_layout").SetDialogVariableString("notification-label", "text", text);
+  }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {
     Console.Log("DEBUG:Custom HUD clicked");

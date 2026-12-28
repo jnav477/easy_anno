@@ -46,7 +46,7 @@ Instance.OnRoundStart(() => {
   // move to positions (probably because entities don't exist yet at time of OnActivate)
   Console.Log("DEBUG:First round start, moving spawners to spawns");
   spawnerManager.moveEnoughSpawnersToSpawns();
-  uiViewModel.notification_message = "Type /help in chat for detailed instructions for all commands.";
+  panoramaUI.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
 });
 
 // Main loop
