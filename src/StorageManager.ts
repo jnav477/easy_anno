@@ -1,7 +1,8 @@
 import { Instance, Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { SoundEffect, playSoundEffect } from "./SoundEffect";
-import { uiViewModel } from "./ui/UIViewModel";
+import { panoramaUI } from "./ui/PanoramaUI";
+
 
 class StorageManager {
   has_unsaved_changes = false;
@@ -81,8 +82,7 @@ class StorageManager {
 
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
-
-    uiViewModel.notification_message = message;
+    panoramaUI.setNotificationMessage(message);
     playSoundEffect(SoundEffect.SAVE);
   }
 
@@ -103,8 +103,7 @@ class StorageManager {
 
     const formatted = this.getFormattedFilename(filename);
     let message = `Loaded annotations from ${formatted}`;
-
-    uiViewModel.notification_message = message;
+    panoramaUI.setNotificationMessage(message);
     playSoundEffect(SoundEffect.LOAD);
   }
 
@@ -123,13 +122,13 @@ class StorageManager {
     Console.ServerCommand(`annotation_append ${filename}`);
     this.has_unsaved_changes = true;
 
-    uiViewModel.notification_message = `Appended annotations from ${filename}.txt`;
+    panoramaUI.setNotificationMessage(`Appended annotations from ${filename}.txt`);
   }
 
   appendPresetAnnotations() {
     const preset_annotations_filename = this.getPresetAnnotationsFilename();
     this.appendAnnotations(preset_annotations_filename);
-    uiViewModel.notification_message = `Appended premade annotation set for ${Instance.GetMapName()}`;
+    panoramaUI.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
   }
 
   discardUnsavedChanges() {
@@ -138,7 +137,7 @@ class StorageManager {
 
     const formatted = this.getFormattedFilename(this.currently_loaded_file);
 
-    uiViewModel.notification_message = `Discarded all changes to ${formatted}`;
+    panoramaUI.setNotificationMessage(`Discarded all changes to ${formatted}`);
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }

@@ -1,4 +1,4 @@
-import { uiViewModel } from "./ui/UIViewModel";
+import { panoramaUI } from "./ui/PanoramaUI";
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
@@ -29,19 +29,19 @@ class AnnotationManager {
       `;
 
     Console.ServerCommand(cleanup_command);
-    uiViewModel.notification_message = "Cleaned up live grenades.";
+    panoramaUI.setNotificationMessage("Cleaned up live grenades.");
   }
 
   rethrow() {
     this.validateGrenadeHasBeenCached();
     Console.ServerCommand("sv_rethrow_last_grenade");
-    uiViewModel.notification_message = "Re-throwing last grenade you threw";
+    panoramaUI.setNotificationMessage("Re-throwing last grenade you threw");
   }
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
     storageManager.has_unsaved_changes = true;
-    uiViewModel.notification_message = "Removed last annotation";
+    panoramaUI.setNotificationMessage("Removed last annotation");
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
@@ -73,7 +73,7 @@ class AnnotationManager {
     if (lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
-    uiViewModel.notification_message = "Auto-annotating last thrown grenade...";
+    panoramaUI.setNotificationMessage("Auto-annotating last thrown grenade...");
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
@@ -124,7 +124,7 @@ class AnnotationManager {
     lineupCache.waiting_for_throw = true;
 
     const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
-    uiViewModel.notification_message = message;
+    panoramaUI.setNotificationMessage(message);
   }
 
   handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
@@ -133,7 +133,7 @@ class AnnotationManager {
       lineupCache.waiting_for_throw = false;
       lineupCache.setFromGrenadeProjectile(projectile);
 
-      uiViewModel.notification_message = "Grenade thrown, creating annotation...";
+      panoramaUI.setNotificationMessage("Grenade thrown, creating annotation...");
       scheduler.addTask(64,
         () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
       );
@@ -146,7 +146,7 @@ class AnnotationManager {
 
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
-    uiViewModel.notification_message = "Cleared all annotations.";
+    panoramaUI.setNotificationMessage("Cleared all annotations.");
     storageManager.has_unsaved_changes = true;
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }

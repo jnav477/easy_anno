@@ -1,5 +1,6 @@
 import { BaseModelEntity, Console, Entities, Instance } from "cs_script/point_script";
 import { uiViewModel } from "./UIViewModel";
+import { panoramaUI } from "./PanoramaUI";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
 import { lineupCache } from "../LineupCache";
 import { playerManager } from "../player/PlayerManager";
@@ -7,12 +8,12 @@ import { playerManager } from "../player/PlayerManager";
 class DebugUI {
   toggleRadar() {
     Console.ServerCommand("toggle sv_disable_radar 1 0");
-    uiViewModel.notification_message = "Toggled radar visibility.";
+    panoramaUI.setNotificationMessage("Toggled radar visibility.");
   }
 
   toggleDebugMode() {
     uiViewModel.debug_mode = !uiViewModel.debug_mode;
-    uiViewModel.notification_message = uiViewModel.debug_mode ? "" : "Debug values hidden";
+    panoramaUI.setNotificationMessage(uiViewModel.debug_mode ? "" : "Debug values hidden");
   }
 
   draw() {

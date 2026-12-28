@@ -3,7 +3,7 @@ import { SoundEffect, playSoundEffect } from "../SoundEffect";
 import { CommandError } from "../CommandError";
 import { Position } from './PlayerPosition';
 import { scheduler } from "../lib/Scheduler";
-import { uiViewModel } from "../ui/UIViewModel";
+import { panoramaUI } from "../ui/PanoramaUI";
 
 
 const DEFAULT_MAX_MOVEMENT_SPEED = 320;
@@ -78,11 +78,11 @@ class PlayerManager {
   toggleCrouch() {
     if (this.getPlayerZeroPawn().IsDucked()) {
       this.uncrouch();
-      uiViewModel.notification_message = "Uncrouched";
+      panoramaUI.setNotificationMessage("Uncrouched");
 
     } else {
       this.crouch();
-      uiViewModel.notification_message = "Crouched. Repeat /crouch (/c) to stand back up again";
+      panoramaUI.setNotificationMessage("Crouched. Repeat /crouch (/c) to stand back up again");
     }
   }
 
