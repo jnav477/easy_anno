@@ -34,14 +34,14 @@ class UIManager {
   handleCustomHudClicked(event: CustomHudClickEvent) {
     Console.Log("DEBUG:Custom HUD clicked");
 
-    if (event.layout === this.findLayout() && event.buttonId === "dismiss-button") {
-      Console.Log("DEBUG:Clicked easy_anno_ui_layout dismiss-button");
+    if (event.layout === this.findLayout("help_layout") && event.buttonId === "dismiss-button") {
+      Console.Log("DEBUG:Clicked help_layout dismiss-button");
       this.hideHelp(event.player.GetPlayerSlot());
     }
   }
 
   fillWelcome() {
-    this.findLayout().SetDialogVariableString("welcome__label", "text", this.welcome_message);
+    this.findLayout("help_layout").SetDialogVariableString("welcome__label", "text", this.welcome_message);
   }
 
   fillHelpMenu() {
@@ -49,7 +49,7 @@ class UIManager {
     const help_table_2d_array = helpMenu.help_table_2d_array;
     Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
 
-    const ui_layout = this.findLayout();
+    const ui_layout = this.findLayout("help_layout");
     for (const [row, row_data] of help_table_2d_array.entries()) {
 
       for (const [col, cell_data] of row_data.entries()) {
@@ -62,22 +62,22 @@ class UIManager {
 
   showHelp(player_slot: number) {
     Console.Log(`DEBUG:Show help for player ${player_slot}`);
-    const layout = this.findLayout();
+    const layout = this.findLayout("help_layout");
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", false);
     layout.SetInputCaptureEnabled(player_slot, true);
   }
 
   hideHelp(player_slot: number) {
     Console.Log(`DEBUG:Hide help for player ${player_slot}`);
-    const layout = this.findLayout();
+    const layout = this.findLayout("help_layout");
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
     layout.SetInputCaptureEnabled(player_slot, false);
   }
 
-  findLayout(): CustomHudLayout {
+  findLayout(layout_name: string): CustomHudLayout {
     if (!(this.ui_layout instanceof CustomHudLayout) || !this.ui_layout.IsValid()) {
-      this.ui_layout = Entities.FindByName("easy_anno_ui_layout")[0] as CustomHudLayout;
-      Console.Log(`DEBUG:Finding easy_anno_ui_layout, this.ui_layout instanceof CustomHudLayout=${this.ui_layout instanceof CustomHudLayout}`);
+      this.ui_layout = Entities.FindByName(layout_name)[0] as CustomHudLayout;
+      Console.Log(`DEBUG:Finding ${layout_name}, this.ui_layout instanceof CustomHudLayout=${this.ui_layout instanceof CustomHudLayout}`);
     }
     Console.Log(`DEBUG:Returning cached this.ui_layout`);
     return this.ui_layout;
