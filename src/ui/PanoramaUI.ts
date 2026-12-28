@@ -7,8 +7,14 @@ type CustomHudClickEvent = {
   buttonId: string;
 };
 
+type LayoutName = `${string}_layout`;
+
 class PanoramaUI {
-  help_layout: CustomHudLayout | null = null;
+  layouts_cache: Record<LayoutName, CustomHudLayout | null> = {
+    "help_layout": null,
+    "notifications_layout": null,
+  }
+
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
     "- Create annotations with /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
@@ -60,13 +66,14 @@ class PanoramaUI {
     layout.SetInputCaptureEnabled(player_slot, false);
   }
 
-  findLayout(layout_name: string): CustomHudLayout {
-    if (!(this.help_layout instanceof CustomHudLayout) || !this.help_layout.IsValid()) {
-      this.help_layout = Entities.FindByName(layout_name)[0] as CustomHudLayout;
-      Console.Log(`DEBUG:Finding ${layout_name}, this.ui_layout instanceof CustomHudLayout=${this.help_layout instanceof CustomHudLayout}`);
+  // TODO: Simplify
+  findLayout(layout_name: LayoutName): CustomHudLayout {
+    if (!(this.layouts_cache[layout_name] instanceof CustomHudLayout) || !this.layouts_cache[layout_name].IsValid()) {
+      this.layouts_cache[layout_name] = Entities.FindByName(layout_name)[0] as CustomHudLayout;
+      Console.Log(`DEBUG:Searched level for ${layout_name} entity, this.layouts[${layout_name}] instanceof CustomHudLayout=${this.layouts_cache[layout_name] instanceof CustomHudLayout}`);
     }
-    Console.Log(`DEBUG:Returning cached this.ui_layout`);
-    return this.help_layout;
+    Console.Log(`DEBUG:Returning cached this.layouts[${layout_name}]`);
+    return this.layouts_cache[layout_name];
   }
 }
 
