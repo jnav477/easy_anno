@@ -1,7 +1,8 @@
 import { Instance, Console } from "cs_script/point_script";
 
 import { scheduler } from './lib/Scheduler';
-import { uiManager } from "./ui/UIManager";
+import { panoramaUI } from "./ui/PanoramaUI";
+import { debugUI } from './ui/DebugUI';
 import { uiViewModel } from "./ui/UIViewModel";
 import { chatManager } from "./ChatManager";
 import * as server from "./server";
@@ -24,7 +25,7 @@ Instance.OnScriptInput("spawner_triggered",
 );
 
 Instance.OnCustomHudClicked(
-  (e) => uiManager.handleCustomHudClicked(e)
+  (e) => panoramaUI.handleCustomHudClicked(e)
 );
 
 // Initial setup
@@ -34,9 +35,9 @@ Instance.OnActivate(() => {
 
 Instance.OnPlayerActivate(({ player }) => {
   Console.Log(`DEBUG:Player ${player.GetPlayerSlot()} activated`);
-  uiManager.fillWelcome();
-  uiManager.fillHelpMenu();
-  uiManager.showHelp(player.GetPlayerSlot());
+  panoramaUI.fillWelcome();
+  panoramaUI.fillHelpMenu();
+  panoramaUI.showHelp(player.GetPlayerSlot());
 });
 
 // let first_round_start = true;
@@ -51,7 +52,7 @@ Instance.OnRoundStart(() => {
 // Main loop
 Instance.SetThink(() => {
   scheduler.tick();
-  uiManager.draw();
+  debugUI.draw();
 
   Instance.SetNextThink(Instance.GetGameTime());
 });
