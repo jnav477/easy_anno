@@ -11,7 +11,7 @@ import { scheduler } from '../lib/Scheduler';
 
 class AnnotationManager {
 
-  validateGrenadeHasBeenCached() {
+  private validateGrenadeHasBeenCached() {
     // Ensures lineupCache properties are all not null. Use ! to supress TypeScript warnings (e.g. lineupCache.grenade_type!)
     if (!lineupCache.hasGrenadeBeenCached())
       throw new CommandError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /autoadd, /addlastthrow, or /addnextthrow to annotate it.");
