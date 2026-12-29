@@ -2,7 +2,7 @@ import { BaseModelEntity, Console, Entities, Instance } from "cs_script/point_sc
 import { uiViewModel } from "./UIViewModel";
 import { panoramaUI } from "./PanoramaUI";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
-import { lineupCache } from "../LineupCache";
+import { lineupCache } from "../annotation/LineupCache";
 import { playerManager } from "../player/PlayerManager";
 
 class DebugUI {

@@ -7,7 +7,7 @@ import { uiViewModel } from "./ui/UIViewModel";
 import { chatManager } from "./ChatManager";
 import * as server from "./server";
 import { spawnerManager } from "./SpawnerManager";
-import { annotationManager } from "./AnnotationManager";
+import { annotationManager } from "./annotation/AnnotationManager";
 
 // TODO: decide on snake case or camel
 // TODO: Merge annotation manager and chat manager

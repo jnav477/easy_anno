@@ -6,7 +6,7 @@ import { scheduler } from './lib/Scheduler';
 import { panoramaUI } from "./ui/PanoramaUI";
 import { debugUI } from './ui/DebugUI';
 import { uiViewModel } from './ui/UIViewModel';
-import { annotationManager } from './AnnotationManager';
+import { annotationManager } from './annotation/AnnotationManager';
 import * as server from './server';
 import { storageManager } from './StorageManager';
 import { playerManager } from './player/PlayerManager';
