@@ -73,7 +73,7 @@ class AnnotationManager {
     if (lineupCache.was_moving)
       throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
-    panoramaUI.setNotificationMessage("Auto-annotating last thrown grenade...");
+    panoramaUI.setNotificationMessage("Creating annotation...");
 
     // Teleport to last throw position and freeze player
     const TICKS_TO_FREEZE = 72;
@@ -93,7 +93,7 @@ class AnnotationManager {
     const annotation_job = new AnnotationJob({
       grenade_type: lineupCache.grenade_type!,
       label: label,
-      message: "Auto-annotated last-thrown grenade",
+      message: "Created annotation.",
     });
 
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
