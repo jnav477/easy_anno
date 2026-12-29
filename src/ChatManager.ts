@@ -57,7 +57,7 @@ class ChatManager {
 
         case "autoadd":
         case "a":
-          return annotationManager.createAnnotationFromCachedThrowPosition(args[0]);
+          return annotationManager.createAnnotationFromLineupCache(args[0]);
 
         case "addlastthrow":
         case "alt":

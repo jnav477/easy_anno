@@ -67,7 +67,7 @@ class AnnotationManager {
 
   // Called immediately by /autoadd (/a)
   // Teleport to lineupcache.position and create annotation
-  createAnnotationFromCachedThrowPosition(label: string) {
+  createAnnotationFromLineupCache(label: string) {
     this.validateGrenadeHasBeenCached();
 
     if (lineupCache.was_moving)
@@ -135,7 +135,7 @@ class AnnotationManager {
 
       panoramaUI.setNotificationMessage("Grenade thrown, creating annotation...");
       scheduler.addTask(64,
-        () => this.createAnnotationFromCachedThrowPosition(lineupCache.saved_label)
+        () => this.createAnnotationFromLineupCache(lineupCache.saved_label)
       );
 
     } else {
