@@ -1,6 +1,6 @@
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
-import { uiViewModel } from "./ui/UIViewModel";
+import { panoramaUI } from "./ui/PanoramaUI";
 
 const WORKSHOP_ID = "3630736653";
 
@@ -18,5 +18,5 @@ export function setupServer() {
 
 export function restartServer() {
   setupServer();
-  uiViewModel.notification_message = "Restarting match...";
+  panoramaUI.setNotificationMessage("Restarting match...");
 }

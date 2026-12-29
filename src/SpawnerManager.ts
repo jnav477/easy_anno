@@ -4,6 +4,8 @@ import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "./Coordinates";
 import { playerManager } from "./player/PlayerManager";
 import { uiViewModel } from "./ui/UIViewModel";
+import { panoramaUI } from "./ui/PanoramaUI";
+
 
 type Spawner = {
   button: Entity;
@@ -222,7 +224,7 @@ class SpawnerManager {
     }
 
     this.spawners_visible = false;
-    uiViewModel.notification_message = "Spawnpoint teleporters hidden";
+    panoramaUI.setNotificationMessage("Spawnpoint teleporters hidden");
   }
 
   showAllSpawners() {
@@ -235,7 +237,7 @@ class SpawnerManager {
 
     this.spawners_visible = true;
 
-    uiViewModel.notification_message = "Spawnpoint teleporters revealed";
+    panoramaUI.setNotificationMessage("Spawnpoint teleporters revealed");
   }
 
   getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {

@@ -3,7 +3,8 @@ import { helpMenu } from './HelpMenu';
 import { Console } from "cs_script/point_script";
 import { CommandError } from "./CommandError";
 import { scheduler } from './lib/Scheduler';
-import { uiManager } from "./ui/UIManager";
+import { panoramaUI } from "./ui/PanoramaUI";
+import { debugUI } from './ui/DebugUI';
 import { uiViewModel } from './ui/UIViewModel';
 import { annotationManager } from './AnnotationManager';
 import * as server from './server';
@@ -43,7 +44,7 @@ class ChatManager {
     try {
       switch (cmd) {
         case "help":
-          return uiManager.showHelp(0);
+          return panoramaUI.showHelp(0);
 
         case "demo":
           Console.Log(helpMenu.getDemoLink());
@@ -136,13 +137,13 @@ class ChatManager {
           return spawnerManager.toggleSpawnerVisibility();
 
         case "radar":
-          return uiManager.toggleRadar();
+          return debugUI.toggleRadar();
 
         case "restart":
           return server.restartServer();
 
         case "debug":
-          return uiManager.toggleDebugMode();
+          return debugUI.toggleDebugMode();
 
         default:
           playSoundEffect(SoundEffect.ERROR);
