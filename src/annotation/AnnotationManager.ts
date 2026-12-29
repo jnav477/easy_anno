@@ -17,6 +17,84 @@ class AnnotationManager {
       throw new CommandError("You haven't thrown any grenades yet.\nThrow a grenade first, then use /autoadd, /addlastthrow, or /addnextthrow to annotate it.");
   }
 
+  handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
+    // /addnextthrow has been primed
+    if (lineupCache.waiting_for_throw) {
+      lineupCache.waiting_for_throw = false;
+      lineupCache.setFromGrenadeProjectile(projectile);
+
+      panoramaUI.setNotificationMessage("Grenade thrown, creating annotation...");
+      scheduler.addTask(64,
+        () => this.createAnnotationFromLineupCache(lineupCache.saved_label)
+      );
+
+    } else {
+      lineupCache.setFromGrenadeProjectile(projectile);
+      lineupCache.saveCurrentPosition();
+    }
+  }
+
+    // Called immediately by /autoadd (/a)
+  // Teleport to lineupcache.position and create annotation
+  createAnnotationFromLineupCache(label: string) {
+    this.validateGrenadeHasBeenCached();
+
+    if (lineupCache.was_moving)
+      throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
+
+    panoramaUI.setNotificationMessage("Creating annotation...");
+
+    // Teleport to last throw position and freeze player
+    const TICKS_TO_FREEZE = 72;
+
+    const position = lineupCache.position;
+
+    playerManager.setPosition(position);
+    playerManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
+    playerManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
+
+    if (position.is_crouched)
+      playerManager.crouchForTicks(TICKS_TO_FREEZE);
+
+    // Schedule creation of annotation
+    const ANNOTATE_DELAY = 64;
+
+    const annotation_job = new AnnotationJob({
+      grenade_type: lineupCache.grenade_type!,
+      label: label,
+      message: "Created annotation.",
+    });
+
+    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
+
+    storageManager.has_unsaved_changes = true;
+  }
+
+  // Called immediately by /addlastthrow (/alt)
+  // Create annotation using player's CURRENT position (without teleporting), but LAST-THROWN grenade's DESTINATION
+  createAnnotationUsingCurrentPosition(label: string) {
+    this.validateGrenadeHasBeenCached();
+    
+    const annotation_job = new AnnotationJob({
+      grenade_type: lineupCache.grenade_type!,
+      label: label,
+      message: "Annotated last-thrown grenade using current position",
+    });
+
+    annotation_job.run();
+
+    storageManager.has_unsaved_changes = true;
+  }
+
+  primeAddNextThrow(label: string) {
+    lineupCache.saveCurrentPosition();
+    lineupCache.saved_label = label;
+    lineupCache.waiting_for_throw = true;
+
+    const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
+    panoramaUI.setNotificationMessage(message);
+  }
+
   cleanup() {
     const cleanup_command = `
       ent_fire smokegrenade_projectile kill;
@@ -63,85 +141,6 @@ class AnnotationManager {
     Console.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
 
     storageManager.has_unsaved_changes = true;
-  }
-
-  // Called immediately by /autoadd (/a)
-  // Teleport to lineupcache.position and create annotation
-  createAnnotationFromLineupCache(label: string) {
-    this.validateGrenadeHasBeenCached();
-
-    if (lineupCache.was_moving)
-      throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
-
-    panoramaUI.setNotificationMessage("Creating annotation...");
-
-    // Teleport to last throw position and freeze player
-    const TICKS_TO_FREEZE = 72;
-
-    const position = lineupCache.position;
-
-    playerManager.setPosition(position);
-    playerManager.freezeMouseMovementForTicks(TICKS_TO_FREEZE, position.angles!);
-    playerManager.freezeAllPawnsForTicks(TICKS_TO_FREEZE);
-
-    if (position.is_crouched)
-      playerManager.crouchForTicks(TICKS_TO_FREEZE);
-
-    // Schedule creation of annotation
-    const ANNOTATE_DELAY = 64;
-
-    const annotation_job = new AnnotationJob({
-      grenade_type: lineupCache.grenade_type!,
-      label: label,
-      message: "Created annotation.",
-    });
-
-    scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
-
-    storageManager.has_unsaved_changes = true;
-  }
-
-  // Called immediately by /addlastthrow (/alt)
-  // Create annotation using player's CURRENT position (without teleporting), but LAST-THROWN grenade's DESTINATION
-  createAnnotationUsingCurrentPosition(label: string) {
-    this.validateGrenadeHasBeenCached();
-
-    // Create annotation without teleporting to last throw position
-    const annotation_job = new AnnotationJob({
-      grenade_type: lineupCache.grenade_type!,
-      label: label,
-      message: "Annotated last-thrown grenade using current position",
-    });
-
-    annotation_job.run();
-
-    storageManager.has_unsaved_changes = true;
-  }
-
-  primeAddNextThrow(label: string) {
-    lineupCache.saveCurrentPosition();
-    lineupCache.saved_label = label;
-    lineupCache.waiting_for_throw = true;
-
-    const message = "/addnextthrow has been primed. Throw the grenade and it will be automatically annotated.";
-    panoramaUI.setNotificationMessage(message);
-  }
-
-  handleGrenadeThrow({ projectile }: { projectile: CSGrenadeProjectileBase; }) {
-    // /addnextthrow has been primed
-    if (lineupCache.waiting_for_throw) {
-      lineupCache.waiting_for_throw = false;
-      lineupCache.setFromGrenadeProjectile(projectile);
-
-      panoramaUI.setNotificationMessage("Grenade thrown, creating annotation...");
-      scheduler.addTask(64,
-        () => this.createAnnotationFromLineupCache(lineupCache.saved_label)
-      );
-
-    } else {
-      lineupCache.setFromGrenadeProjectile(projectile);
-      lineupCache.saveCurrentPosition();
-    }
   }
 
   clearAllAnnotations() {
