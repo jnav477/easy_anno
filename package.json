@@ -5,18 +5,22 @@
     "@s2ze/prototype-extend": "^2.20.2",
     "@s2ze/scheduler": "^2.20.2",
     "@s2ze/tsconfig": "^2.20.2",
-    "@s2ze/types": "^2.20.2"
+    "@s2ze/types": "^2.20.2",
+    "xmlbuilder2": "^5.1.5"
   },
   "type": "module",
   "devDependencies": {
     "@rollup/plugin-commonjs": "^28.0.6",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-typescript": "^12.3.1",
+    "@types/node": "^26.6.12",
     "rollup": "^4.66.0",
     "tslib": "^2.8.1",
+    "tsx": "^4.23.18",
     "typescript": "^5.9.2"
   },
   "scripts": {
+    "prebuild": "tsx scripts/create-help-table.ts",
     "build": "rollup -c",
     "start": "rollup -c --watch"
   }
