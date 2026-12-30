@@ -1,5 +1,5 @@
 import { Console, CSPlayerController, CustomHudLayout, Entities } from "cs_script/point_script";
-import { helpMenu } from "../HelpMenu";
+import { helpMenu } from "../help/HelpMenu";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
