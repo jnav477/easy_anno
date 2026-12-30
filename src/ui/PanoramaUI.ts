@@ -1,5 +1,6 @@
 import { Console, CSPlayerController, CustomHudLayout, Entities } from "cs_script/point_script";
 import { helpMenu } from "../help/HelpMenu";
+import { help_menu_items } from "../help/help_menu_items";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -42,12 +43,10 @@ class PanoramaUI {
 
   fillHelpMenu() {
     Console.Log("DEBUG:Filling help menu");
-    const help_table_2d_array = helpMenu.help_table_2d_array;
-    Console.Log(`DEBUG:help_table_2d_array.length=${help_table_2d_array.length}`);
+    Console.Log(`DEBUG:help_menu_items.length=${help_menu_items.length}`);
 
     const help_layout = this.findLayout("help_layout");
-    for (const [row, row_data] of help_table_2d_array.entries()) {
-
+    for (const [row, row_data] of help_menu_items.entries()) {
       for (const [col, cell_data] of row_data.entries()) {
         // Console.Log(`DEBUG:Fill table cell (${row},${col})`);
         const cell_id = `table-row${row}-col${col}`;
