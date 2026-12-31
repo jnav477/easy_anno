@@ -61,7 +61,7 @@ class PanoramaUI {
     layout.SetInputCaptureEnabled(player_slot, true);
   }
 
-  hideHelp(player_slot: number) {
+  private hideHelp(player_slot: number) {
     Console.Log(`DEBUG:Hide help for player ${player_slot}`);
     const layout = this.findLayout("help_layout");
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
@@ -69,7 +69,7 @@ class PanoramaUI {
   }
 
   // TODO: Simplify
-  findLayout(layout_name: LayoutName): CustomHudLayout {
+  private findLayout(layout_name: LayoutName): CustomHudLayout {
     if (!(this.layouts_cache[layout_name] instanceof CustomHudLayout) || !this.layouts_cache[layout_name].IsValid()) {
       this.layouts_cache[layout_name] = Entities.FindByName(layout_name)[0] as CustomHudLayout;
       Console.Log(`DEBUG:Searched level for ${layout_name} entity, this.layouts_cache[${layout_name}] instanceof CustomHudLayout=${this.layouts_cache[layout_name] instanceof CustomHudLayout}`);

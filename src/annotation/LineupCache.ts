@@ -25,8 +25,9 @@ class LineupCache {
     this.was_moving = playerManager.playerZeroIsMovingHorizontally();
   };
 
-  // Helper function to extract grenade type flag value needed for annotations from projectile entity
-  getGrenadeType(grenade_projectile: CSGrenadeProjectileBase): GrenadeType {
+  // Helper function to extract grenade type flag value needed for annotation command from projectile entity
+  // TODO: Try provided API method CSGrenadeProjectileBase.GetGrenadeType()
+  private getGrenadeType(grenade_projectile: CSGrenadeProjectileBase): GrenadeType {
     const projectile_classname = grenade_projectile.GetClassName();
 
     const grenade_type = projectile_classname

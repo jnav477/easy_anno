@@ -29,7 +29,7 @@ export class AnnotationJob {
     playSoundEffect(SoundEffect.CREATE_ANNOTATION);
   }
 
-  getAnnotationCommand() {
+  private getAnnotationCommand() {
     return `annotation_create grenade ${this.grenade_type} "${this.label}"`;
   }
 }

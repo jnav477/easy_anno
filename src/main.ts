@@ -31,7 +31,7 @@ Instance.OnActivate(() => {
 
 Instance.OnPlayerActivate(({ player }) => {
   Console.Log(`DEBUG:Player ${player.GetPlayerSlot()} activated`);
-  panoramaUI.fillWelcome();
+  panoramaUI.fillWelcome(); // TODO: Combine in `panoramaUI.fillContent() method` 
   panoramaUI.fillHelpMenu();
   panoramaUI.showHelp(player.GetPlayerSlot());
 });
