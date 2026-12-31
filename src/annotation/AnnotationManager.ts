@@ -1,13 +1,13 @@
-import { panoramaUI } from "../ui/PanoramaUI";
-import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { Console } from "cs_script/point_script";
-import { CommandError } from "../CommandError";
-import { SoundEffect, playSoundEffect } from "../SoundEffect";
-import { AnnotationJob } from "./AnnotationJob";
-import { lineupCache } from './LineupCache';
-import { storageManager } from '../StorageManager';
-import { playerManager } from '../player/PlayerManager';
-import { scheduler } from '../lib/Scheduler';
+import { AnnotationJob } from "@/src/annotation/AnnotationJob";
+import { lineupCache } from '@/src/annotation/LineupCache';
+import { panoramaUI } from "@/src/ui/PanoramaUI";
+import { CSGrenadeProjectileBase } from "cs_script/point_script";
+import { CommandError } from "@/src/CommandError";
+import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
+import { storageManager } from '@/src/StorageManager';
+import { playerManager } from '@/src/player/PlayerManager';
+import { scheduler } from '@/src/lib/Scheduler';
 
 class AnnotationManager {
 

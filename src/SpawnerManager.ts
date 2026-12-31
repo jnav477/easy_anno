@@ -1,10 +1,10 @@
 import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs_script/point_script";
-import { CommandError } from "./CommandError";
-import { EasyAnnoColorEnum, EasyAnnoColorType } from "./EasyAnnoColor";
-import { getReverseVector, vectorToAngles } from "./Coordinates";
-import { playerManager } from "./player/PlayerManager";
-import { uiViewModel } from "./ui/UIViewModel";
-import { panoramaUI } from "./ui/PanoramaUI";
+import { CommandError } from "@/src/CommandError";
+import { EasyAnnoColorEnum, EasyAnnoColorType } from "@/src/EasyAnnoColor";
+import { getReverseVector, vectorToAngles } from "@/src/Coordinates";
+import { playerManager } from "@/src/player/PlayerManager";
+import { uiViewModel } from "@/src/ui/UIViewModel";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
 type Spawner = {

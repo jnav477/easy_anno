@@ -1,9 +1,9 @@
 import { BaseModelEntity, Console, Entities, Instance } from "cs_script/point_script";
-import { uiViewModel } from "./UIViewModel";
-import { panoramaUI } from "./PanoramaUI";
-import { EasyAnnoColorEnum, EasyAnnoColorType } from "../EasyAnnoColor";
-import { lineupCache } from "../annotation/LineupCache";
-import { playerManager } from "../player/PlayerManager";
+import { uiViewModel } from "@/src/ui/UIViewModel";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
+import { lineupCache } from "@/src/annotation/LineupCache";
+import { playerManager } from "@/src/player/PlayerManager";
+import { EasyAnnoColorEnum, EasyAnnoColorType } from "@/src/EasyAnnoColor";
 
 class DebugUI {
   toggleRadar() {

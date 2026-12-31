@@ -1,16 +1,16 @@
-import { spawnerManager } from './SpawnerManager';
-import { helpMenu } from './help/HelpMenu';
 import { Console } from "cs_script/point_script";
-import { CommandError } from "./CommandError";
-import { scheduler } from './lib/Scheduler';
-import { panoramaUI } from "./ui/PanoramaUI";
-import { debugUI } from './ui/DebugUI';
-import { uiViewModel } from './ui/UIViewModel';
-import { annotationManager } from './annotation/AnnotationManager';
-import * as server from './server';
-import { storageManager } from './StorageManager';
-import { playerManager } from './player/PlayerManager';
-import { SoundEffect, playSoundEffect } from './SoundEffect';
+import { spawnerManager } from '@/src/SpawnerManager';
+import { helpMenu } from '@/src/help/HelpMenu';
+import { CommandError } from "@/src/CommandError";
+import { scheduler } from '@/src/lib/Scheduler';
+import { panoramaUI } from "@/src/ui/PanoramaUI";
+import { debugUI } from '@/src/ui/DebugUI';
+import { uiViewModel } from '@/src/ui/UIViewModel';
+import { annotationManager } from '@/src/annotation/AnnotationManager';
+import * as server from '@/src/server';
+import { storageManager } from '@/src/StorageManager';
+import { playerManager } from '@/src/player/PlayerManager';
+import { SoundEffect, playSoundEffect } from '@/src/SoundEffect';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 

@@ -1,9 +1,9 @@
 import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } from "cs_script/point_script";
-import { SoundEffect, playSoundEffect } from "../SoundEffect";
-import { CommandError } from "../CommandError";
-import { Position } from './PlayerPosition';
-import { scheduler } from "../lib/Scheduler";
-import { panoramaUI } from "../ui/PanoramaUI";
+import { Position } from '@/src/player/PlayerPosition';
+import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
+import { CommandError } from "@/src/CommandError";
+import { scheduler } from "@/src/lib/Scheduler";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
 const DEFAULT_MAX_MOVEMENT_SPEED = 320;
