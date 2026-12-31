@@ -42,7 +42,9 @@ Instance.OnRoundStart(() => {
   // move to positions (probably because entities don't exist yet at time of OnActivate)
   Console.Log("DEBUG:First round start, moving spawners to spawns");
   spawnerManager.moveEnoughSpawnersToSpawns();
-  panoramaUI.setNotificationMessage("Type /help in chat for detailed instructions for all commands.");
+  const launch_option_tip = "IMPORTANT: You MUST add -disable_workshop_command_filtering to CS2's launch options for the map to work.";
+  panoramaUI.setNotificationMessage(`Type /help in chat for detailed instructions for all commands.\n${launch_option_tip}`);
+  chatHandler.sendChatMessage(launch_option_tip, false);
 });
 
 // Main loop
