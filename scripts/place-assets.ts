@@ -29,7 +29,7 @@ function place_cfg_files() {
 
 function place_loading_screen_messages() {
   for (const map of SUPPORTED_MAPS) {
-    fsx.copySync('./assets/cfg/base_loading_screen_message.txt', `${GAME_FOLDER_PATH}/maps/${map}.txt`);
+    fsx.copySync('./assets/base_loading_screen_message.txt', `${GAME_FOLDER_PATH}/maps/${map}.txt`);
   }
 }
 
@@ -50,9 +50,10 @@ function place_addoninfo() {
 }
 
 function main() {
-  // place_cfg_files();
-  // place_panorama_files();
-  // place_addoninfo();
+  place_cfg_files();
+  place_loading_screen_messages();
+  place_panorama_files();
+  place_addoninfo();
 }
 
 main();
