@@ -27,7 +27,7 @@ function get_help_table_xml_string(rows: number, cols: number): string {
     const cell_class = `table-cell table-cell--${row === 0 ? "header" : "data"}`;
 
     for (let col = 0; col < cols; col++)
-      row_panel.ele("Label", get_cell_object(cell_class, row, col));
+      row_panel.ele("Label", get_cell_properties(cell_class, row, col));
   }
 
   return table.end({
@@ -36,11 +36,12 @@ function get_help_table_xml_string(rows: number, cols: number): string {
   });
 }
 
-function get_cell_object(cell_class: string, row: number, col: number) {
+function get_cell_properties(cell_class: string, row: number, col: number) {
   return {
     id: `table-row${row}-col${col}`,
     class: cell_class,
     text: "{s:text}",
+    hittest: "true",
   };
 }
 
