@@ -1,7 +1,7 @@
 import { Console } from "cs_script/point_script";
-import { SoundEffect, playSoundEffect } from "../SoundEffect";
-import { GrenadeType } from "../GrenadeType";
-import { panoramaUI } from "../ui/PanoramaUI";
+import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
+import { GrenadeType } from "@/src/GrenadeType";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 type AnnotationJobProps = {
   grenade_type: GrenadeType,

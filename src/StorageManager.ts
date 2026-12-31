@@ -1,7 +1,7 @@
 import { Instance, Console } from "cs_script/point_script";
-import { CommandError } from "./CommandError";
-import { SoundEffect, playSoundEffect } from "./SoundEffect";
-import { panoramaUI } from "./ui/PanoramaUI";
+import { CommandError } from "@/src/CommandError";
+import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
 class StorageManager {

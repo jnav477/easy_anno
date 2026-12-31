@@ -1,13 +1,11 @@
 import { Instance, Console } from "cs_script/point_script";
-
-import { scheduler } from './lib/Scheduler';
-import { panoramaUI } from "./ui/PanoramaUI";
-import { debugUI } from './ui/DebugUI';
-import { uiViewModel } from "./ui/UIViewModel";
-import { chatManager } from "./ChatManager";
-import * as server from "./server";
-import { spawnerManager } from "./SpawnerManager";
-import { annotationManager } from "./annotation/AnnotationManager";
+import { scheduler } from '@/src/lib/Scheduler';
+import { panoramaUI } from "@/src/ui/PanoramaUI";
+import { debugUI } from '@/src/ui/DebugUI';
+import { chatManager } from "@/src/ChatManager";
+import * as server from "@/src/server";
+import { spawnerManager } from "@/src/spawns/SpawnerManager";
+import { annotationManager } from "@/src/annotation/AnnotationManager";
 
 // TODO: decide on snake case or camel
 // TODO: Merge annotation manager and chat manager

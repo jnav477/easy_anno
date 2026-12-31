@@ -1,7 +1,7 @@
-import { playerManager } from '../player/PlayerManager';
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
-import { GrenadeType } from '../GrenadeType';
-import { Position } from '../player/PlayerPosition';
+import { playerManager } from '@/src/player/PlayerManager';
+import { GrenadeType } from '@/src/GrenadeType';
+import { Position } from '@/src/player/PlayerPosition';
 
 class LineupCache {
   grenade_type: GrenadeType | null = null;

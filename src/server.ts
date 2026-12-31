@@ -1,6 +1,6 @@
 import { Console } from "cs_script/point_script";
-import { CommandError } from "./CommandError";
-import { panoramaUI } from "./ui/PanoramaUI";
+import { CommandError } from "@/src/CommandError";
+import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 const WORKSHOP_ID = "3630736653";
 
