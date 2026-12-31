@@ -13,7 +13,7 @@ class StorageManager {
     playSoundEffect(SoundEffect.SAVE);
   }
 
-  validateFilename(filename: string) {
+  private validateFilename(filename: string) {
     if (filename.includes(" "))
       throw new CommandError("Filename cannot contain spaces.");
 
