@@ -8,8 +8,6 @@ import { annotationManager } from "@/src/annotation/AnnotationManager";
 import * as server from "@/src/server";
 
 // TODO: decide on snake case or camel
-// TODO: Merge annotation manager and chat manager
-
 Instance.OnGrenadeThrow(
   (e) => annotationManager.handleGrenadeThrow(e)
 );

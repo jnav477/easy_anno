@@ -19,7 +19,7 @@ class ChatHandler {
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
-  handlePlayerChat({ text }: { text: string; }) {
+  handlePlayerChat({ text }: { text: string }) {
     if (text.trim().startsWith("/")) {
       const { cmd, args } = this.parseCommand(text);
       this.handleChatCommand(cmd, args, text);

@@ -32,20 +32,14 @@ class SpawnerManager {
   // TODO: add de_cache and de_cbble spawns
   spawnpoints: Spawnpoints = saved_spawnpoints;
 
-  getSpawnerCount() {
-    return Object.keys(this.spawners).length;
-  }
-
   toggleSpawnerVisibility() {
     if (this.spawners_visible)
       this.hideAllSpawners();
-
     else
       this.showAllSpawners();
   }
 
-
-  hideAllSpawners() {
+  private hideAllSpawners() {
     if (!this.spawners_visible)
       return;
 
@@ -60,7 +54,7 @@ class SpawnerManager {
     panoramaUI.setNotificationMessage("Spawnpoint teleporters hidden");
   }
 
-  showAllSpawners() {
+  private showAllSpawners() {
     for (const spawn_id in this.spawners) {
       const spawner = this.spawners[spawn_id as SpawnId];
       const spawner_model = spawner.model;
@@ -69,11 +63,10 @@ class SpawnerManager {
     }
 
     this.spawners_visible = true;
-
     panoramaUI.setNotificationMessage("Spawnpoint teleporters revealed");
   }
 
-  getGlowColor(spawn_id: SpawnId): ColorArg {
+  private getGlowColor(spawn_id: SpawnId): ColorArg {
     const [team, _] = spawn_id.split("_");
 
     if (team === "ct")
@@ -94,7 +87,7 @@ class SpawnerManager {
     this.showAllSpawners();
   }
 
-  getEnoughSpawners() {
+  private getEnoughSpawners(): SpawnerRecord {
     const spawners: SpawnerRecord = {};
     const map = Instance.GetMapName();
 
@@ -117,7 +110,7 @@ class SpawnerManager {
     return spawners;
   }
 
-  getSpawner(spawn_id: SpawnId) {
+  private getSpawner(spawn_id: SpawnId): Spawner {
     const spawner_model = Entities.FindByName(`spawner_model_${spawn_id}`)[0];
     const spawner_button = spawner_model.GetParent();
 
@@ -132,7 +125,7 @@ class SpawnerManager {
     return spawner;
   }
 
-  moveSpawnerToSpawnpoint(spawn_id: SpawnId) {
+  private moveSpawnerToSpawnpoint(spawn_id: SpawnId) {
     const spawner = this.spawners[spawn_id];
     const spawnpoint = this.getSpawnpoint(spawn_id);
 
@@ -151,20 +144,20 @@ class SpawnerManager {
     });
 
     // Rotate spawner model to face (0,0)
-    const angles_to_world_center = this.getAnglesFromPointToWorldCenter(spawnpoint);
+    const angles_to_world_center = getAnglesFromPointToWorldCenter(spawnpoint);
     spawner.model.Teleport({
       angles: angles_to_world_center,
     });
   }
 
-  getSpawnpoint(spawn_id: SpawnId) {
+  private getSpawnpoint(spawn_id: SpawnId): Vector {
     const map = Instance.GetMapName();
     return this.spawnpoints[map][spawn_id];
   }
 
   handleSpawnerTriggered({ caller }: SpawnerTriggeredEvent) {
     if (!caller)
-      throw new CommandError("spawner_triggered, caller is undefined");
+      throw new CommandError("ERROR:spawner_triggered event fired but caller is undefined");
 
     Console.Log(`DEBUG:Triggered ${caller.GetEntityName()}`);
 
