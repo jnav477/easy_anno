@@ -4,11 +4,12 @@ import fs from "fs";
 import * as cheerio from "cheerio";
 import format from "xml-formatter";
 
-function create_help() {
+// TODO: Handle file paths better
+function create_help(output_path: string) {
   const help_table: string = create_help_table(help_menu_items.length, help_menu_items[0].length);
-  let help_xml: string = fs.readFileSync('./assets/panorama/layout/custom_game/help_partial.xml', 'utf8');
+  let help_xml: string = fs.readFileSync('./assets/panorama/layout/custom_game/help_partial.xml', 'utf8'); 
   help_xml = insert_xml_by_id(help_xml, "main", help_table);
-  fs.writeFileSync('help.xml', help_xml);
+  fs.writeFileSync(output_path, help_xml);
 }
 
 function create_help_table(rows: number, cols: number) {
@@ -58,4 +59,5 @@ function insert_xml_by_id(xml_content: string, target_id: string, new_element: s
   });
 }
 
-create_help();
+// TODO: Pull to external config 
+create_help("C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/content/csgo_addons/easy_anno/panorama/layout/custom_game/help.xml");
