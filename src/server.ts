@@ -13,7 +13,7 @@ export function setMap(map_name: string) {
 }
 
 export function setupServer() {
-  Console.ServerCommand("exec maps/easy_anno_setup");
+  Console.ServerCommand("exec maps/server_setup");
 }
 
 export function restartServer() {

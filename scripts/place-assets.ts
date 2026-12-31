@@ -21,7 +21,7 @@ const SUPPORTED_MAPS = [
 ];
 
 function place_cfg_files() {
-  fsx.copySync('./assets/cfg/easy_anno_setup.cfg', `${GAME_FOLDER_PATH}/cfg/maps/easy_anno_setup.cfg`);
+  fsx.copySync('./assets/cfg/server_setup.cfg', `${GAME_FOLDER_PATH}/cfg/maps/server_setup.cfg`);
   
   for (const map of SUPPORTED_MAPS)
     fsx.copySync('./assets/cfg/base_config.cfg', `${GAME_FOLDER_PATH}/cfg/maps/${map}.cfg`);
