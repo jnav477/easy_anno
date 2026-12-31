@@ -1,17 +1,18 @@
+import * as cheerio from "cheerio";
+import fs from "fs";
+import format from "xml-formatter";
 import { create } from "xmlbuilder2";
 import { help_menu_items } from "@/src/help/help_menu_items";
-import fs from "fs";
-import * as cheerio from "cheerio";
-import format from "xml-formatter";
 
-function create_help() {
-  const help_table: string = create_help_table(help_menu_items.length, help_menu_items[0].length);
-  let help_xml: string = fs.readFileSync('./assets/panorama/layout/custom_game/help_partial.xml', 'utf8');
+// TODO: Handle file paths better
+export function create_help_xml(help_partial_path: string, output_path: string) {
+  const help_table: string = get_help_table_xml_string(help_menu_items.length, help_menu_items[0].length);
+  let help_xml: string = fs.readFileSync(help_partial_path, 'utf8');
   help_xml = insert_xml_by_id(help_xml, "main", help_table);
-  fs.writeFileSync('help.xml', help_xml);
+  fs.writeFileSync(output_path, help_xml);
 }
 
-function create_help_table(rows: number, cols: number) {
+function get_help_table_xml_string(rows: number, cols: number): string {
   const table = create()
     .ele("Panel", {
       id: "help-table",
@@ -57,5 +58,3 @@ function insert_xml_by_id(xml_content: string, target_id: string, new_element: s
     collapseContent: false,
   });
 }
-
-create_help();
