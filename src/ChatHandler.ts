@@ -14,7 +14,7 @@ import * as server from '@/src/server';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 
-class ChatManager {
+class ChatHandler {
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
@@ -204,4 +204,4 @@ class ChatManager {
   }
 }
 
-export const chatManager = new ChatManager();
+export const chatHandler = new ChatHandler();

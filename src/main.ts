@@ -2,10 +2,10 @@ import { Instance, Console } from "cs_script/point_script";
 import { scheduler } from '@/src/lib/Scheduler';
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { debugUI } from '@/src/ui/DebugUI';
-import { chatManager } from "@/src/ChatManager";
-import * as server from "@/src/server";
+import { chatHandler } from "@/src/ChatHandler";
 import { spawnerManager } from "@/src/spawns/SpawnerManager";
 import { annotationManager } from "@/src/annotation/AnnotationManager";
+import * as server from "@/src/server";
 
 // TODO: decide on snake case or camel
 // TODO: Merge annotation manager and chat manager
@@ -15,7 +15,7 @@ Instance.OnGrenadeThrow(
 );
 
 Instance.OnPlayerChat(
-  (e) => chatManager.handlePlayerChat(e)
+  (e) => chatHandler.handlePlayerChat(e)
 );
 
 Instance.OnScriptInput("spawner_triggered",
