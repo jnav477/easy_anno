@@ -15,6 +15,8 @@
 				<Label class="code" text="-disable_workshop_command_filtering"/>
 				<Label text=" to CS2's launch options in Steam."/>
 			</Panel>
+
+			<!-- element Panel#help-table.table is inserted here by create-help-xml.ts script  -->
 		</Panel>
 	</Panel>
 </root>
