@@ -1,10 +1,10 @@
-import { Instance, Console, Entities, Entity, BaseModelEntity, Vector } from "cs_script/point_script";
-import { saved_spawnpoints } from "@/src/spawns/saved_spawnpoints";
+import { Instance, Console, Entities, Entity, BaseModelEntity, Vector, ColorArg } from "cs_script/point_script";
+import { saved_spawnpoints } from "./saved_spawnpoints";
 import { CommandError } from "@/src/CommandError";
-import { EasyAnnoColorEnum, EasyAnnoColorType } from "@/src/EasyAnnoColor";
+import { ColorPalette } from "@/src/ColorPalette";
 import { getReverseVector, vectorToAngles } from "@/src/Coordinates";
 import { playerManager } from "@/src/player/PlayerManager";
-import { debugUIViewModel } from "../ui/DebugUIViewModel";
+import { debugUIViewModel } from "@/src/ui/DebugUIViewModel";
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
@@ -73,14 +73,14 @@ class SpawnerManager {
     panoramaUI.setNotificationMessage("Spawnpoint teleporters revealed");
   }
 
-  getGlowColor(spawn_id: SpawnId): EasyAnnoColorType {
+  getGlowColor(spawn_id: SpawnId): ColorArg {
     const [team, _] = spawn_id.split("_");
 
     if (team === "ct")
-      return EasyAnnoColorEnum.LIGHT_BLUE;
+      return ColorPalette.LIGHT_BLUE;
 
     else
-      return EasyAnnoColorEnum.ORANGE;
+      return ColorPalette.ORANGE;
   }
 
   moveEnoughSpawnersToSpawns() {

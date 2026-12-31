@@ -1,6 +1,6 @@
 import { Console } from "cs_script/point_script";
-import { AnnotationJob } from "@/src/annotation/AnnotationJob";
-import { lineupCache } from '@/src/annotation/LineupCache';
+import { AnnotationJob } from "./AnnotationJob";
+import { lineupCache } from './LineupCache';
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { CommandError } from "@/src/CommandError";
@@ -34,7 +34,7 @@ class AnnotationManager {
     }
   }
 
-    // Called immediately by /autoadd (/a)
+  // Called immediately by /autoadd (/a)
   // Teleport to lineupcache.position and create annotation
   createAnnotationFromLineupCache(label: string) {
     this.validateGrenadeHasBeenCached();
@@ -74,7 +74,7 @@ class AnnotationManager {
   // Create annotation using player's CURRENT position (without teleporting), but LAST-THROWN grenade's DESTINATION
   createAnnotationUsingCurrentPosition(label: string) {
     this.validateGrenadeHasBeenCached();
-    
+
     const annotation_job = new AnnotationJob({
       grenade_type: lineupCache.grenade_type!,
       label: label,

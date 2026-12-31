@@ -1,5 +1,5 @@
 import { Instance, Console, Vector, CSPlayerController, CSPlayerPawn, QAngle } from "cs_script/point_script";
-import { Position } from '@/src/player/PlayerPosition';
+import { Position } from './PlayerPosition';
 import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
 import { CommandError } from "@/src/CommandError";
 import { scheduler } from "@/src/lib/Scheduler";
