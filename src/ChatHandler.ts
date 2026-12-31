@@ -13,24 +13,11 @@ import { SoundEffect, playSoundEffect } from '@/src/SoundEffect';
 import * as server from '@/src/server';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
-
+// TODO: simplify
 class ChatHandler {
   // Chat messages with this prefix will be ignored by command parser
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
-
-  // Intended for messages that the player needs to copy and paste. Otherwise, use UIManager#setNotificationMessage
-  sendChatMessage(message: string, include_copy_tip: boolean) {
-    if (include_copy_tip) {
-      scheduler.addTask(16,
-        () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)
-      );
-    }
-
-    scheduler.addTask(48,
-      () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
-    );
-  }
 
   handlePlayerChat({ text }: { text: string; }) {
     if (text.trim().startsWith("/")) {
@@ -40,7 +27,7 @@ class ChatHandler {
   }
 
   // TODO: Overcomplicated
-  handleChatCommand(cmd: string, args: string[], text: string) {
+  private handleChatCommand(cmd: string, args: string[], text: string) {
     try {
       switch (cmd) {
         case "help":
@@ -166,7 +153,7 @@ class ChatHandler {
     }
   }
 
-  parseCommand(text: string) {
+  private parseCommand(text: string): { cmd: string, args: string[] } {
     text = text.trim();
 
     // Remove leading slash
@@ -194,13 +181,26 @@ class ChatHandler {
     return { cmd, args };
   }
 
-  displayCommandError(command: string, error_details: string) {
+  private displayCommandError(command: string, error_details: string) {
     debugUIViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
-  validateParameterCount(cmd: string, min_args: number, args: string[]) {
+  private validateParameterCount(cmd: string, min_args: number, args: string[]) {
     if (args.length < min_args)
       throw new CommandError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
+  }
+
+  // Intended for messages that the player needs to copy and paste. Otherwise, use PanoramaUI.setNotificationMessage()
+  private sendChatMessage(message: string, include_copy_tip: boolean) {
+    if (include_copy_tip) {
+      scheduler.addTask(16,
+        () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)
+      );
+    }
+
+    scheduler.addTask(48,
+      () => Console.ServerCommand(`say "${this.prefix} ${message}"`)
+    );
   }
 }
 
