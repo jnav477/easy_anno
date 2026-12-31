@@ -5,8 +5,6 @@ import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
 class StorageManager {
-  has_unsaved_changes = false;
-  currently_loaded_file = this.getDefaultAnnotationFilename();
 
   getDefaultAnnotationFilename() {
     const map_name = Instance.GetMapName();
@@ -69,10 +67,6 @@ class StorageManager {
       throw new CommandError(UNSAVED_CHANGES_WARNING);
   }
 
-  saveCurrentlyLoadedFile() {
-    this.saveAnnotations(this.currently_loaded_file);
-  }
-
   saveAnnotations(filename: string) {
     this.validateFilename(filename, true);
 
@@ -84,61 +78,6 @@ class StorageManager {
     let message = `Saved annotations to ${formatted}`;
     panoramaUI.setNotificationMessage(message);
     playSoundEffect(SoundEffect.SAVE);
-  }
-
-  loadDefaultAnnotationFile() {
-    const filename = this.getDefaultAnnotationFilename();
-    this.loadAnnotationFile(filename);
-  }
-
-  loadAnnotationFile(filename: string) {
-    Console.Log(`Loading annotation file ${filename}`);
-    this.validateFilename(filename, false);
-    this.validateNoUnsavedChanges();
-
-    Console.ServerCommand(`annotation_load ${filename}`);
-
-    this.currently_loaded_file = filename;
-    this.has_unsaved_changes = false;
-
-    const formatted = this.getFormattedFilename(filename);
-    let message = `Loaded annotations from ${formatted}`;
-    panoramaUI.setNotificationMessage(message);
-    playSoundEffect(SoundEffect.LOAD);
-  }
-
-  reloadCurrentAnnotations() {
-    this.validateNoUnsavedChanges();
-    this.loadAnnotationFile(this.currently_loaded_file);
-  }
-
-  appendAnnotations(filename: string) {
-    this.validateFilename(filename, false);
-
-    // Note: Use of /append is prevented if there are unsaved changes because undoing append requires doing /undo for every annotation appended
-    // If in future `annotation_append` was made reversible with one command this check could be removed.
-    this.validateNoUnsavedChanges();
-
-    Console.ServerCommand(`annotation_append ${filename}`);
-    this.has_unsaved_changes = true;
-
-    panoramaUI.setNotificationMessage(`Appended annotations from ${filename}.txt`);
-  }
-
-  appendPresetAnnotations() {
-    const preset_annotations_filename = this.getPresetAnnotationsFilename();
-    this.appendAnnotations(preset_annotations_filename);
-    panoramaUI.setNotificationMessage(`Appended premade annotation set for ${Instance.GetMapName()}`);
-  }
-
-  discardUnsavedChanges() {
-    this.has_unsaved_changes = false;
-    this.loadAnnotationFile(this.currently_loaded_file);
-
-    const formatted = this.getFormattedFilename(this.currently_loaded_file);
-
-    panoramaUI.setNotificationMessage(`Discarded all changes to ${formatted}`);
-    playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }
 

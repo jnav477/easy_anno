@@ -19,7 +19,7 @@ class ChatHandler {
   prefix = "[easy_anno]"; // TODO: const
   copy_tip = "(Tip) To copy text from chat: Right-click > Select 'Copy highlighted text'.";
 
-  handlePlayerChat({ text }: { text: string }) {
+  handlePlayerChat({ text }: { text: string; }) {
     if (text.trim().startsWith("/")) {
       const { cmd, args } = this.parseCommand(text);
       this.handleChatCommand(cmd, args, text);
@@ -81,40 +81,21 @@ class ChatHandler {
         case "clearall":
           return annotationManager.clearAllAnnotations();
 
-        case "save":
-          throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
-        // Note: Reject if the typed command contained any more than "/save" (in case user meant to use /saveas)
-        // TODO: This one check makes this method require text even though none of the other commands need it
-        // Maybe rework so this check is reusable for other destructive commands
-        // if (text.replace(/\s/g, "") !== "/save") {
-        //   const message = "Command /save does not take any parameters. Did you mean to use /saveas?";
-        //   throw new CommandError(message);
-        // }
-        // return storageManager.saveCurrentlyLoadedFile();
         case "saveas":
           this.validateParameterCount(cmd, 1, args);
           return storageManager.saveAnnotations(args[0]);
 
+        // Deprecated
+        case "save":
+          throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
         case "load":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // this.validateParameterCount(cmd, 1, args);
-        // return storageManager.loadAnnotationFile(args[0]);
         case "loaddefault":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return storageManager.loadDefaultAnnotationFile();
         case "preset":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return storageManager.appendPresetAnnotations();
         case "reload":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return storageManager.reloadCurrentAnnotations();
         case "append":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // this.validateParameterCount(cmd, 1, args);
-        // return storageManager.appendAnnotations(args[0]);
         case "discard":
           throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-        // return storageManager.discardUnsavedChanges();
+
         case "files":
           Console.Log(helpMenu.getAnnotationFolderPath());
           this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);
@@ -153,7 +134,7 @@ class ChatHandler {
     }
   }
 
-  private parseCommand(text: string): { cmd: string, args: string[] } {
+  private parseCommand(text: string): { cmd: string, args: string[]; } {
     text = text.trim();
 
     // Remove leading slash
@@ -185,6 +166,7 @@ class ChatHandler {
     debugUIViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
+  // TODO: make this better
   private validateParameterCount(cmd: string, min_args: number, args: string[]) {
     if (args.length < min_args)
       throw new CommandError(`Command /${cmd} requires ${min_args} parameter(s). You may have forgotten to include square brackets [] around parameters.`);
