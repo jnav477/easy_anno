@@ -51,10 +51,6 @@ class StorageManager {
 
     if (filename.includes("."))
       throw new CommandError("Filename should not contain extensions (e.g. '.txt').\nThe extension .txt will be added automatically.");
-
-    // Allow LOADING from preset file, but NOT saving (overwriting) it
-    if (attempting_to_save && filename.startsWith("easy_anno_preset_"))
-      throw new CommandError("This is the file that the preset example annotations are saved to.\nPlease choose a different filename.");
   }
 
   validateNoUnsavedChanges() {
