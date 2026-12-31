@@ -3,7 +3,6 @@ import fs from "fs";
 import format from "xml-formatter";
 import { create } from "xmlbuilder2";
 import { help_menu_items } from "@/src/help/help_menu_items";
-import { CONTENT_FOLDER_PATH } from "@/config/easy_anno_config"
 
 // TODO: Handle file paths better
 export function create_help_xml(help_partial_path: string, output_path: string) {
