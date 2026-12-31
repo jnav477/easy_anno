@@ -16,25 +16,6 @@ class StorageManager {
     return default_annotation_filename;
   }
 
-  getPresetAnnotationsFilename() {
-    const HAS_PRESET = [
-      "de_dust2",
-      "de_ancient",
-      "de_inferno",
-      "de_mirage",
-      "de_anubis",
-      "de_nuke",
-      "de_overpass",
-    ];
-
-    const map_name = Instance.GetMapName();
-
-    if (!HAS_PRESET.includes(map_name))
-      throw new CommandError(`No preset annotations. Map creator doesn't know any grenades on ${map_name} yet (xD)`);
-
-    return map_name.replace("de_", "easy_anno_preset_");
-  }
-
   getFormattedFilename(filename: string) {
     // Adds .txt and "(Default file)" if appropriate
     let formatted = `${filename}.txt`;
