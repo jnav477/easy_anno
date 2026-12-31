@@ -20,3 +20,18 @@ export function restartServer() {
   setupServer();
   panoramaUI.setNotificationMessage("Restarting match...");
 }
+
+export function cleanup() {
+  const cleanup_command = `
+    ent_fire smokegrenade_projectile kill;
+    ent_fire molotov_projectile kill;
+    ent_fire inferno kill;
+    ent_fire flashbang_projectile kill;
+    ent_fire hegrenade_projectile kill;
+    ent_fire decoy_projectile kill;
+    stopsound;
+    `;
+
+  Console.ServerCommand(cleanup_command);
+  panoramaUI.setNotificationMessage("Cleaned up live grenades.");
+}

@@ -7,10 +7,10 @@ import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { debugUI } from '@/src/ui/DebugUI';
 import { debugUIViewModel } from './ui/DebugUIViewModel';
 import { annotationManager } from '@/src/annotation/AnnotationManager';
-import * as server from '@/src/server';
 import { storageManager } from '@/src/StorageManager';
 import { playerManager } from '@/src/player/PlayerManager';
 import { SoundEffect, playSoundEffect } from '@/src/SoundEffect';
+import * as server from '@/src/server';
 
 // TODO: define CommandNotRecognizedError and RecognizedCommandError
 
@@ -73,7 +73,7 @@ class ChatManager {
 
         case "cleanup":
         case "cu":
-          return annotationManager.cleanup();
+          return server.cleanup();
 
         case "rethrow":
         case "rt":
