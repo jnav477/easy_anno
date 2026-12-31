@@ -2,7 +2,7 @@ import { Instance, Console, Entities, Entity, BaseModelEntity, Vector, ColorArg 
 import { saved_spawnpoints } from "./saved_spawnpoints";
 import { CommandError } from "@/src/CommandError";
 import { ColorPalette } from "@/src/ColorPalette";
-import { getReverseVector, vectorToAngles } from "@/src/Coordinates";
+import { getAnglesFromPointToWorldCenter } from "@/src/Coordinates";
 import { playerManager } from "@/src/player/PlayerManager";
 import { debugUIViewModel } from "@/src/ui/DebugUIViewModel";
 import { panoramaUI } from "@/src/ui/PanoramaUI";
@@ -160,18 +160,6 @@ class SpawnerManager {
   getSpawnpoint(spawn_id: SpawnId) {
     const map = Instance.GetMapName();
     return this.spawnpoints[map][spawn_id];
-  }
-
-  getAnglesFromPointToWorldCenter({ x, y, z }: Vector) {
-    const vector_to_world_center = getReverseVector({ x, y, z });
-
-    // Angles to (0, 0, 0)
-    const angles_to_world_center = vectorToAngles(vector_to_world_center);
-
-    // Remove pitch component to prevent Michael Jackson lean
-    angles_to_world_center.pitch = 0;
-
-    return angles_to_world_center;
   }
 
   handleSpawnerTriggered({ caller }: SpawnerTriggeredEvent) {
