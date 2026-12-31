@@ -1,8 +1,9 @@
+import * as cheerio from "cheerio";
+import fs from "fs";
+import format from "xml-formatter";
 import { create } from "xmlbuilder2";
 import { help_menu_items } from "@/src/help/help_menu_items";
-import fs from "fs";
-import * as cheerio from "cheerio";
-import format from "xml-formatter";
+import { CONTENT_FOLDER_PATH } from "@/config/easy_anno_config"
 
 // TODO: Handle file paths better
 function create_help(output_path: string) {
@@ -59,5 +60,4 @@ function insert_xml_by_id(xml_content: string, target_id: string, new_element: s
   });
 }
 
-// TODO: Pull to external config 
-create_help("C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/content/csgo_addons/easy_anno/panorama/layout/custom_game/help.xml");
+create_help(`${CONTENT_FOLDER_PATH}/csgo_addons/easy_anno/panorama/layout/custom_game/help.xml`);

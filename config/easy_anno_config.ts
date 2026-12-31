@@ -1,0 +1,2 @@
+export const CONTENT_FOLDER_PATH: string = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/content";
+export const GAME_FOLDER_PATH: string = "C:/Program Files (x86)/Steam/steamapps/common/Counter-Strike Global Offensive/game";
