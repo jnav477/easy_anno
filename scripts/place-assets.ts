@@ -34,12 +34,11 @@ function place_loading_screen_messages() {
 }
 
 function place_panorama_files() {
-  const XML_ASSETS_PATH = "./assets/panorama/layout/custom_game";
-  fsx.copySync(`${XML_ASSETS_PATH}/notifications.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/notifications.xml`);
-  create_help_xml(`${XML_ASSETS_PATH}/help_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/help.xml`);
+  const PANORAMA_ASSETS_PATH = "./assets/panorama";
+  fsx.copySync(`${PANORAMA_ASSETS_PATH}/xml/notifications.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/notifications.xml`);
+  create_help_xml(`${PANORAMA_ASSETS_PATH}/xml/help_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/help.xml`);
 
-  const CSS_ASSETS_PATH = "./assets/panorama/styles/custom_game";
-  cpSync(CSS_ASSETS_PATH, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, {
+  cpSync(`${PANORAMA_ASSETS_PATH}/css`, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, {
     recursive: true,
     force: true
   });
