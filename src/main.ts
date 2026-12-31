@@ -4,7 +4,7 @@ import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { debugUI } from '@/src/ui/DebugUI';
 import { chatManager } from "@/src/ChatManager";
 import * as server from "@/src/server";
-import { spawnerManager } from "@/src/SpawnerManager";
+import { spawnerManager } from "@/src/spawns/SpawnerManager";
 import { annotationManager } from "@/src/annotation/AnnotationManager";
 
 // TODO: decide on snake case or camel

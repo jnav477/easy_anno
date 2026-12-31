@@ -1,5 +1,5 @@
 import { Console } from "cs_script/point_script";
-import { spawnerManager } from '@/src/SpawnerManager';
+import { spawnerManager } from '@/src/spawns/SpawnerManager';
 import { helpMenu } from '@/src/help/HelpMenu';
 import { CommandError } from "@/src/CommandError";
 import { scheduler } from '@/src/lib/Scheduler';
