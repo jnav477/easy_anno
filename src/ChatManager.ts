@@ -5,7 +5,7 @@ import { CommandError } from "@/src/CommandError";
 import { scheduler } from '@/src/lib/Scheduler';
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { debugUI } from '@/src/ui/DebugUI';
-import { uiViewModel } from '@/src/ui/UIViewModel';
+import { debugUIViewModel } from './ui/DebugUIViewModel';
 import { annotationManager } from '@/src/annotation/AnnotationManager';
 import * as server from '@/src/server';
 import { storageManager } from '@/src/StorageManager';
@@ -147,7 +147,7 @@ class ChatManager {
 
         default:
           playSoundEffect(SoundEffect.ERROR);
-          uiViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
+          debugUIViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
       }
 
     } catch (error) {
@@ -161,7 +161,7 @@ class ChatManager {
       else {
         Console.Log(error.message);
         playSoundEffect(SoundEffect.ERROR);
-        uiViewModel.detailed_error_message = error.message;
+        debugUIViewModel.detailed_error_message = error.message;
       }
     }
   }
@@ -195,7 +195,7 @@ class ChatManager {
   }
 
   displayCommandError(command: string, error_details: string) {
-    uiViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
+    debugUIViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
   }
 
   validateParameterCount(cmd: string, min_args: number, args: string[]) {

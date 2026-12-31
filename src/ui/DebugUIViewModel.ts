@@ -1,4 +1,4 @@
-export const uiViewModel = {
+export const debugUIViewModel = {
   debug_mode: false,
   notification_message: "",
   error_message: "",

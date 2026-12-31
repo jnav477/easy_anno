@@ -1,5 +1,5 @@
 import { BaseModelEntity, Console, Entities, Instance } from "cs_script/point_script";
-import { uiViewModel } from "@/src/ui/UIViewModel";
+import { debugUIViewModel } from "./DebugUIViewModel";
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { lineupCache } from "@/src/annotation/LineupCache";
 import { playerManager } from "@/src/player/PlayerManager";
@@ -12,14 +12,14 @@ class DebugUI {
   }
 
   toggleDebugMode() {
-    uiViewModel.debug_mode = !uiViewModel.debug_mode;
-    panoramaUI.setNotificationMessage(uiViewModel.debug_mode ? "" : "Debug values hidden");
+    debugUIViewModel.debug_mode = !debugUIViewModel.debug_mode;
+    panoramaUI.setNotificationMessage(debugUIViewModel.debug_mode ? "" : "Debug values hidden");
   }
 
   draw() {
     this.drawStandardMessages();
 
-    if (uiViewModel.debug_mode)
+    if (debugUIViewModel.debug_mode)
       this.drawDebugMessages();
   }
 
@@ -28,8 +28,8 @@ class DebugUI {
 
     // Hidden since can't track annotation file loads from pause menu
     this.drawOnRow(watermark, 1, EasyAnnoColorEnum.GOLD);
-    this.drawOnRow(uiViewModel.notification_message, 9, EasyAnnoColorEnum.WHITE);
-    this.drawOnRow(uiViewModel.error_message, 22, EasyAnnoColorEnum.RED);
+    this.drawOnRow(debugUIViewModel.notification_message, 9, EasyAnnoColorEnum.WHITE);
+    this.drawOnRow(debugUIViewModel.error_message, 22, EasyAnnoColorEnum.RED);
   }
 
   private drawOnRow(message: string, row: number, color: EasyAnnoColorType) {
@@ -53,7 +53,7 @@ class DebugUI {
     this.showPlayerZeroIsMovingHorizontally();
     this.showDetailedErrorMessage();
     this.showSpawnerLocation();
-    this.showSpawnerCount(uiViewModel.spawner_count);
+    this.showSpawnerCount(debugUIViewModel.spawner_count);
   }
 
   private showLastThrownGrenade() {
@@ -120,8 +120,8 @@ class DebugUI {
   }
 
   private showDetailedErrorMessage() {
-    if (uiViewModel.detailed_error_message) {
-      const message = `Detailed error message: ${uiViewModel.detailed_error_message}`;
+    if (debugUIViewModel.detailed_error_message) {
+      const message = `Detailed error message: ${debugUIViewModel.detailed_error_message}`;
       this.drawOnRow(message, 20, EasyAnnoColorEnum.RED);
     }
   }

@@ -4,7 +4,7 @@ import { CommandError } from "@/src/CommandError";
 import { EasyAnnoColorEnum, EasyAnnoColorType } from "@/src/EasyAnnoColor";
 import { getReverseVector, vectorToAngles } from "@/src/Coordinates";
 import { playerManager } from "@/src/player/PlayerManager";
-import { uiViewModel } from "@/src/ui/UIViewModel";
+import { debugUIViewModel } from "../ui/DebugUIViewModel";
 import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
@@ -85,8 +85,8 @@ class SpawnerManager {
 
   moveEnoughSpawnersToSpawns() {
     this.spawners = this.getEnoughSpawners();
-    uiViewModel.spawner_count = Object.keys(this.spawners).length;
-    Console.Log(`DEBUG:this.spawners.length:${uiViewModel.spawner_count}`);
+    debugUIViewModel.spawner_count = Object.keys(this.spawners).length;
+    Console.Log(`DEBUG:this.spawners.length:${debugUIViewModel.spawner_count}`);
 
     for (const spawn_id in this.spawners)
       this.moveSpawnerToSpawnpoint(spawn_id as SpawnId);
