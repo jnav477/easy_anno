@@ -19,7 +19,7 @@ class Scheduler {
       ticksRemaining: 0,
       fn,
     });
-  };
+  }
 
   addContinuousTask(ticksToWait: number, ticksToContinue: number, fn: NoArgFunction) {
     // Execute fn every tick for `ticksToContinue` amount of ticks
@@ -40,7 +40,7 @@ class Scheduler {
       this.handleTask(task, i);
       task.ticksToWait--;
     }
-  };
+  }
 
   private handleTask(task: Task, index: number) {
     if (task.ticksToWait > 0)
