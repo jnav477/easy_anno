@@ -5,7 +5,6 @@ import { panoramaUI } from "@/src/ui/PanoramaUI";
 import { CSGrenadeProjectileBase } from "cs_script/point_script";
 import { CommandError } from "@/src/CommandError";
 import { SoundEffect, playSoundEffect } from "@/src/SoundEffect";
-import { storageManager } from '@/src/StorageManager';
 import { playerManager } from '@/src/player/PlayerManager';
 import { scheduler } from '@/src/lib/Scheduler';
 
@@ -66,8 +65,6 @@ class AnnotationManager {
     });
 
     scheduler.addTask(ANNOTATE_DELAY, () => annotation_job.run());
-
-    storageManager.has_unsaved_changes = true;
   }
 
   // Called immediately by /addlastthrow (/alt)
@@ -82,8 +79,6 @@ class AnnotationManager {
     });
 
     annotation_job.run();
-
-    storageManager.has_unsaved_changes = true;
   }
 
   primeAddNextThrow(label: string) {
@@ -103,14 +98,12 @@ class AnnotationManager {
 
   undoLastAnnotation() {
     Console.ServerCommand("annotation_delete_previous_node_set");
-    storageManager.has_unsaved_changes = true;
     panoramaUI.setNotificationMessage("Removed last annotation");
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 
   addSpot() {
     Console.ServerCommand("annotation_create spot");
-    storageManager.has_unsaved_changes = true;
   }
 
   addText(title: string, description: string) {
@@ -124,14 +117,11 @@ class AnnotationManager {
       description = "";
 
     Console.ServerCommand(`annotation_create text "${title}" "${description}" float true`);
-
-    storageManager.has_unsaved_changes = true;
   }
 
   clearAllAnnotations() {
     Console.ServerCommand("annotation_clear");
     panoramaUI.setNotificationMessage("Cleared all annotations.");
-    storageManager.has_unsaved_changes = true;
     playSoundEffect(SoundEffect.REMOVE_ANNOTATION);
   }
 }

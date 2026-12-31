@@ -45,7 +45,7 @@ class StorageManager {
     return formatted;
   }
 
-  validateFilename(filename: string, attempting_to_save: boolean) {
+  validateFilename(filename: string) {
     if (filename.includes(" "))
       throw new CommandError("Filename cannot contain spaces.");
 
@@ -53,22 +53,10 @@ class StorageManager {
       throw new CommandError("Filename should not contain extensions (e.g. '.txt').\nThe extension .txt will be added automatically.");
   }
 
-  validateNoUnsavedChanges() {
-    const UNSAVED_CHANGES_WARNING = "You currently have unsaved changes.\n" +
-      "Use /saveas to if you don't want to lose them.\n" +
-      "Use /append to load annotations without clearing currently existing ones.\n" +
-      "Use /discard to permanently remove them.";
-
-    if (this.has_unsaved_changes)
-      throw new CommandError(UNSAVED_CHANGES_WARNING);
-  }
-
   saveAnnotations(filename: string) {
-    this.validateFilename(filename, true);
+    this.validateFilename(filename);
 
     Console.ServerCommand(`annotation_save ${filename}`);
-    this.has_unsaved_changes = false;
-    this.currently_loaded_file = filename;
 
     const formatted = this.getFormattedFilename(filename);
     let message = `Saved annotations to ${formatted}`;
