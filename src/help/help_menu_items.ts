@@ -118,47 +118,6 @@ export const help_menu_items = [
     `\n` +
     `WARNING: Cleared annotations cannot be restored.`
   ],
-  // [
-  //   "/save",
-  //   "/save",
-  //   `Saves all changes to the currently loaded file.`
-  // ],
-  // [
-  //   "/load <filename>",
-  //   "/load new_nuke_nades",
-  //   `Loads annotations from the specified file. 
-  //   Note:
-  //   - Annotation file must be in the default save location (You can use /files to get the path to this folder).
-  //   - See /demo for instructions for loading annotations downloaded from the Steam Workshop.
-  //   - If specified file does not exist, it will be created when you use /save.`
-  // ],
-  // [
-  //   "/loaddefault",
-  //   "/loaddefault",
-  //   "Loads annotations from the default save location (easy_anno_<mapname>.txt)."
-  // ],
-  // [
-  //   "/preset",
-  //   "/preset",
-  //   "Appends a set of pre-loaded annotations for utility used by easy_anno's creator."
-  // ],
-  // [
-  //   "/reload",
-  //   "/reload",
-  //   "Re-loads currently loaded annotations. Can fix bug where certain annotation elements are not showing properly."
-  // ],
-  // [
-  //   "/append <filename>",
-  //   "/append other_ancient_nades",
-  //   `Adds all annotations from the specified annotation file without deleting existing ones.
-  //   Note: Remember to save after appending. Appended annotations are not automatically saved.`
-  // ],
-  // [
-  //   "/discard",
-  //   "/discard",
-  //   `Reloads currently loaded annotation file, discarding all unsaved annotations.
-  //   WARNING: Any annotations that have not been saved will be permanently lost.`
-  // ],
   [
     "/files",
     "/files",
