@@ -1,124 +1,121 @@
 <root>
 	<styles>
-		<include src="file://{resources}/styles/custom_game/help.css" />
+		<include src="file://{resources}/styles/custom_game/help.css"/>
 	</styles>
 
 	<Panel class="Root">
 		<Panel id="main">
 			<Button id="dismiss-button">
-				<Label text="X" />
+				<Label text="X"/>
 			</Button>
 
-			<Label id="welcome__label" text="{s:text}" />
+			<Label id="welcome__label" text="{s:text}"/>
 			<Panel id="launch-option-tip">
-				<Label text="Can't create annotations? You must add "/>
+				<Label text="Can&apos;t create annotations? You must add "/>
 				<Label class="code" text="-disable_workshop_command_filtering"/>
-				<Label text=" to CS2's launch options in Steam."/>
+				<Label text=" to CS2&apos;s launch options in Steam."/>
 			</Panel>
-
-			<Panel id="help-table" class="table">
-				<Panel class="table-row">
-					<Label id="table-row0-col0" class="table-cell table-cell--header" text="{s:text}" />
-					<Label id="table-row0-col1" class="table-cell table-cell--header" text="{s:text}" />
-					<Label id="table-row0-col2" class="table-cell table-cell--header" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row1-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row1-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row1-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row2-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row2-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row2-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row3-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row3-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row3-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row4-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row4-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row4-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row5-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row5-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row5-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row6-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row6-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row6-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row7-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row7-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row7-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row8-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row8-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row8-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row9-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row9-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row9-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row10-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row10-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row10-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row11-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row11-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row11-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row12-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row12-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row12-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row13-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row13-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row13-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row14-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row14-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row14-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row15-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row15-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row15-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row16-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row16-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row16-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row17-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row17-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row17-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row18-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row18-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row18-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-				<Panel class="table-row">
-					<Label id="table-row19-col0" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row19-col1" class="table-cell table-cell--data" text="{s:text}" />
-					<Label id="table-row19-col2" class="table-cell table-cell--data" text="{s:text}" />
-				</Panel>
-
-			</Panel>
-		</Panel>
+		<Panel id="help-table" class="table">
+  <Panel class="table-row">
+    <Label id="table-row0-col0" class="table-cell table-cell--header" text="{s:text}"/>
+    <Label id="table-row0-col1" class="table-cell table-cell--header" text="{s:text}"/>
+    <Label id="table-row0-col2" class="table-cell table-cell--header" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row1-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row1-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row1-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row2-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row2-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row2-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row3-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row3-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row3-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row4-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row4-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row4-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row5-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row5-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row5-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row6-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row6-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row6-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row7-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row7-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row7-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row8-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row8-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row8-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row9-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row9-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row9-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row10-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row10-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row10-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row11-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row11-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row11-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row12-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row12-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row12-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row13-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row13-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row13-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row14-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row14-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row14-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row15-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row15-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row15-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row16-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row16-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row16-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row17-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row17-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row17-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row18-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row18-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row18-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+  <Panel class="table-row">
+    <Label id="table-row19-col0" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row19-col1" class="table-cell table-cell--data" text="{s:text}"/>
+    <Label id="table-row19-col2" class="table-cell table-cell--data" text="{s:text}"/>
+  </Panel>
+</Panel></Panel>
 	</Panel>
 </root>
