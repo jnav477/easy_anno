@@ -5,13 +5,15 @@
     "@s2ze/prototype-extend": "^2.20.2",
     "@s2ze/scheduler": "^2.20.2",
     "@s2ze/tsconfig": "^2.20.2",
-    "@s2ze/types": "^2.20.2"
+    "@s2ze/types": "^2.20.2",
+    "fs-extra": "^11.4.1"
   },
   "type": "module",
   "devDependencies": {
     "@rollup/plugin-commonjs": "^28.0.6",
     "@rollup/plugin-node-resolve": "^16.0.1",
     "@rollup/plugin-typescript": "^12.3.1",
+    "@types/fs-extra": "^11.0.4",
     "@types/node": "^26.6.12",
     "cheerio": "^1.2.0",
     "rollup": "^4.66.0",
@@ -22,7 +24,7 @@
     "xmlbuilder2": "^5.1.5"
   },
   "scripts": {
-    "prebuild": "tsx --tsconfig scripts/tsconfig.json scripts/create-help-table.ts",
+    "prebuild": "tsx --tsconfig scripts/tsconfig.json scripts/place-assets.ts",
     "build": "rollup -c",
     "start": "rollup -c --watch"
   }
