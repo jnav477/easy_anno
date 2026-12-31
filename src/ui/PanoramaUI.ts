@@ -72,9 +72,9 @@ class PanoramaUI {
   findLayout(layout_name: LayoutName): CustomHudLayout {
     if (!(this.layouts_cache[layout_name] instanceof CustomHudLayout) || !this.layouts_cache[layout_name].IsValid()) {
       this.layouts_cache[layout_name] = Entities.FindByName(layout_name)[0] as CustomHudLayout;
-      Console.Log(`DEBUG:Searched level for ${layout_name} entity, this.layouts[${layout_name}] instanceof CustomHudLayout=${this.layouts_cache[layout_name] instanceof CustomHudLayout}`);
+      Console.Log(`DEBUG:Searched level for ${layout_name} entity, this.layouts_cache[${layout_name}] instanceof CustomHudLayout=${this.layouts_cache[layout_name] instanceof CustomHudLayout}`);
     }
-    Console.Log(`DEBUG:Returning cached this.layouts[${layout_name}]`);
+    Console.Log(`DEBUG:Returning cached this.layouts_cache[${layout_name}]`);
     return this.layouts_cache[layout_name];
   }
 }
