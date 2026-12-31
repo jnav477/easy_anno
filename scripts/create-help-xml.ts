@@ -1,6 +1,6 @@
-import * as cheerio from "cheerio";
 import fs from "fs";
 import format from "xml-formatter";
+import { load } from "cheerio";
 import { create } from "xmlbuilder2";
 import { help_menu_items } from "@/src/help/help_menu_items";
 
@@ -45,7 +45,7 @@ function get_cell_object(cell_class: string, row: number, col: number) {
 }
 
 function insert_xml_by_id(xml_content: string, target_id: string, new_element: string): string {
-  const $ = cheerio.load(xml_content, { xml: true });
+  const $ = load(xml_content, { xml: true });
   const target_element = $(`#${target_id}`);
 
   if (target_element.length === 0)
