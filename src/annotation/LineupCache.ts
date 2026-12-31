@@ -25,10 +25,6 @@ class LineupCache {
     this.was_moving = playerManager.playerZeroIsMovingHorizontally();
   };
 
-  isEmpty() {
-    return (!this.grenade_type) || (!this.position.location) || (!this.position.angles);
-  }
-
   // Helper function to extract grenade type flag value needed for annotations from projectile entity
   getGrenadeType(grenade_projectile: CSGrenadeProjectileBase): GrenadeType {
     const projectile_classname = grenade_projectile.GetClassName();
@@ -42,10 +38,16 @@ class LineupCache {
   };
 
   hasGrenadeBeenCached() {
-    return this.position.location &&
-      this.position.angles &&
-      (this.position.is_crouched != null) &&
-      this.grenade_type;
+    if (
+      (this.position.location == null) ||
+      (this.position.angles == null) ||
+      (this.position.is_crouched == null) ||
+      (this.grenade_type == null)
+    )
+      return false;
+
+    else
+      return true;
   }
 };
 
