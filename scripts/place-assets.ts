@@ -29,7 +29,7 @@ function place_cfg_files() {
 
 function place_loading_screen_messages() {
   for (const map of SUPPORTED_MAPS) {
-    fsx.copySync('./assets/cfg/base_loading_screen_message.txt', `${GAME_FOLDER_PATH}/cfg/maps/${map}.cfg`);
+    fsx.copySync('./assets/cfg/base_loading_screen_message.txt', `${GAME_FOLDER_PATH}/maps/${map}.txt`);
   }
 }
 
@@ -39,9 +39,9 @@ function place_panorama_files() {
   create_help_xml(`${XML_ASSETS_PATH}/help_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/help.xml`);
 
   const CSS_ASSETS_PATH = "./assets/panorama/styles/custom_game";
-  cpSync(CSS_ASSETS_PATH, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, { 
-    recursive: true, 
-    force: true 
+  cpSync(CSS_ASSETS_PATH, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, {
+    recursive: true,
+    force: true
   });
 }
 
