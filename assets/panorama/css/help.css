@@ -1,14 +1,3 @@
-@define font-mono: Stratum2 Mono, 'Arial Unicode MS';
-
-.Root {
-    width: 100%;
-    height: 100%;
-}
-
-Button {
-    cursor: pointer;
-}
-
 #main {
     width: 100%;
     flow-children: down;
@@ -37,10 +26,6 @@ Button {
 
     &:hover {
         background-color: #777777bb;
-    }
-
-    Label {
-        cursor: inherit;
     }
 }
 
@@ -80,15 +65,4 @@ Button {
             }
         }
     }
-}
-
-.hidden {
-    opacity: 0;
-}
-
-.code {
-    font-family: font-mono;
-    background-color: #ffffff10;
-    border-radius: 8px;
-    padding: 8px;
 }

@@ -1,0 +1,25 @@
+@define font-mono: Stratum2 Mono, 'Arial Unicode MS';
+
+.Root {
+    width: 100%;
+    height: 100%;
+}
+
+Button {
+    cursor: pointer;
+
+    Label {
+        cursor: inherit;
+    }
+}
+
+.hidden {
+    opacity: 0;
+}
+
+.code {
+    font-family: font-mono;
+    background-color: #ffffff10;
+    border-radius: 8px;
+    padding: 8px;
+}
