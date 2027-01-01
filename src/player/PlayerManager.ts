@@ -7,6 +7,7 @@ import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 
 const DEFAULT_MAX_MOVEMENT_SPEED = 320;
+const DEFAULT_GRAVITY = 800;
 
 // TODO: Support multiple players
 class PlayerManager {
@@ -101,10 +102,13 @@ class PlayerManager {
 
   private freezeAllPawns() {
     Console.ServerCommand("sv_maxspeed 0");
+    Console.ServerCommand("sv_gravity 99999");
   }
 
   private unfreezeAllPawns() {
     Console.ServerCommand(`sv_maxspeed ${DEFAULT_MAX_MOVEMENT_SPEED}`);
+    Console.ServerCommand(`sv_gravity ${DEFAULT_GRAVITY}`);
+
   }
 
   freezeMouseMovementForTicks(ticks_to_freeze: number, angles: QAngle) {
