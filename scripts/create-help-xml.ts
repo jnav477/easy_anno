@@ -1,8 +1,7 @@
 import fs from "fs";
-import format from "xml-formatter";
-import { load } from "cheerio";
 import { create } from "xmlbuilder2";
 import { help_menu_items } from "@/src/help/help_menu_items";
+import { insert_xml_by_id } from "./insert-xml-by-id";
 
 // TODO: Handle file paths better
 export function create_help_xml(help_partial_path: string, output_path: string) {
@@ -13,14 +12,14 @@ export function create_help_xml(help_partial_path: string, output_path: string) 
 }
 
 function get_help_table_xml_string(rows: number, cols: number): string {
-  const table = create()
+  const builder = create()
     .ele("Panel", {
       id: "help-table",
       class: "table",
     });
 
   for (let row = 0; row < rows; row++) {
-    const row_panel = table.ele("Panel", {
+    const row_panel = builder.ele("Panel", {
       class: "table-row",
     });
 
@@ -30,7 +29,7 @@ function get_help_table_xml_string(rows: number, cols: number): string {
       row_panel.ele("Label", get_cell_properties(cell_class, row, col));
   }
 
-  return table.end({
+  return builder.end({
     prettyPrint: true,
     headless: true, // omit <?xml ... ?>
   });
@@ -42,19 +41,4 @@ function get_cell_properties(cell_class: string, row: number, col: number) {
     class: cell_class,
     text: "{s:text}",
   };
-}
-
-function insert_xml_by_id(xml_content: string, target_id: string, new_element: string): string {
-  const $ = load(xml_content, { xml: true });
-  const target_element = $(`#${target_id}`);
-
-  if (target_element.length === 0)
-    throw new Error(`Element with id="${target_id}" not found.`);
-
-  target_element.append(new_element);
-
-  return format($.xml(), { // Fixes indentation problems after inserting
-    indentation: "\t",
-    collapseContent: false,
-  });
 }

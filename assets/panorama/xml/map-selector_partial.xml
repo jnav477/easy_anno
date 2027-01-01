@@ -11,6 +11,7 @@
 			</Button>
 
 			<Label text="Select a map" />
+			<!-- element Panel#map-button-grid.button-grid is inserted here by create-map-selector-xml.ts script  -->
 		</Panel>
 	</Panel>
 </root>
