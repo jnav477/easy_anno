@@ -1,3 +1,4 @@
+// TODO: figure out a way to do this without + and \n
 export const help_menu_items = [
   [
     "Command",
@@ -22,8 +23,7 @@ export const help_menu_items = [
   [
     "/saveas <filename>",
     "/saveas new_nuke_nades",
-    `Saves all currently loaded annotations to a new file. Useful if you hit the maximum annotation limit on the default\n` +
-    `Important: Filename cannot contain spaces.\n` +
+    `Saves all currently loaded annotations to a new file. Note: Filename cannot contain spaces.\n` +
     `\n` +
     `WARNING: If a file with the given filename already exists, its contents will be overwritten.`
   ],
@@ -40,7 +40,7 @@ export const help_menu_items = [
     `/addlastthrow <label (Optional)>\n` +
     `/alt <label (Optional)>`,
     `/addlastthrow Window smoke\n` +
-    `/alt <label (Optional)>`,
+    `/alt Window smoke`,
     `Annotates your last-thrown grenade using your current position. Use this for moving throws instead of /autoadd.\n` +
     `\n` +
     `To use:\n` +
@@ -53,7 +53,7 @@ export const help_menu_items = [
     `/addnextthrow <label (Optional)>\n` +
     `/ant <label (Optional)>`,
     `/addnextthrow Window smoke\n` +
-    `/ant <label (Optional)>`,
+    `/ant Window smoke`,
     `Annotates the next grenade you throw using your current position. Use this for moving throws instead of /autoadd.\n` +
     `\n` +
     `To use:\n` +
@@ -80,10 +80,7 @@ export const help_menu_items = [
     `/text [This text will be large] [This text will be small]`,
     `Creates a floating text annotation that faces the player.\n` +
     `\n` +
-    `Important: Whenever passing more than one parameter, remember to wrap them in square brackets [] as per the example usage.\n` +
-    `\n` +
-    `Note:\n` +
-    `- You may omit title OR description, but not both.`
+    `Note: Whenever passing more than one parameter, remember to wrap them in square brackets (see the example usage).`
   ],
   [
     `/cleanup\n` +
@@ -104,7 +101,7 @@ export const help_menu_items = [
     `/c`,
     `/crouch\n` +
     `/c`,
-    `Toggles crouching state. Useful for annotation crouching AND moving throws (can't use /autoadd, but also can't type in chat without releasing CTRL).`
+    `Toggles crouching state. Useful for annotation crouch-moving throws (can't use /autoadd, but also can't type in chat without releasing CTRL).`
   ],
   [
     "/undo",
@@ -140,11 +137,11 @@ export const help_menu_items = [
     "/restart",
     `Restarts match. May be useful for fixing certain bugs that occur.\n` +
     `\n` +
-    `WARNING: Any unsaved changes will be lost.`,
+    `WARNING: Any unsaved annotations will be lost.`,
   ],
   [
     "/debug",
     "/debug",
-    "Toggle hide/show debug message display"
+    "Toggle debug messages."
   ],
 ];
