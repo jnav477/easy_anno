@@ -20,6 +20,7 @@ function place_panorama_files() {
   const INPUT_PANORAMA_PATH = "./assets/panorama";
   const OUTPUT_XML_PATH = `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game`;
   const OUTPUT_CSS_PATH = `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`;
+  // const OUTPUT_SVG_PATH = `${CONTENT_FOLDER_PATH}/panorama/images`;
 
   // Place XML assets
   fsx.copySync(`${INPUT_PANORAMA_PATH}/xml/notifications.xml`, `${OUTPUT_XML_PATH}/notifications.xml`);
@@ -31,6 +32,12 @@ function place_panorama_files() {
     recursive: true,
     force: true
   });
+
+  // // Place SVG assets (map icons)
+  // cpSync(`${INPUT_PANORAMA_PATH}/map_icons`, `${OUTPUT_SVG_PATH}/map_icons`, {
+  //   recursive: true,
+  //   force: true
+  // });
 }
 
 function place_addoninfo() {

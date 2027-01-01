@@ -10,7 +10,7 @@
 				<Label text="X" />
 			</Button>
 
-			<Label text="Select a map" />
+			<Label text="Click to select a map" />
 			<!-- element Panel#map-button-grid.button-grid is inserted here by create-map-selector-xml.ts script  -->
 		</Panel>
 	</Panel>

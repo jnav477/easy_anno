@@ -23,7 +23,8 @@ function get_map_button_grid_xml_string(supported_maps: string[]): string {
       id: `map-selector--${map}`
     });
 
-    button.ele("Label", { text: map });
+    // button.ele("Image", { src: `file://{resources}/images/map_icons/${map}_icon.svg`});
+    button.ele("Label", { text: map, class: "button-grid--label" });
   }
 
   return builder.end({
