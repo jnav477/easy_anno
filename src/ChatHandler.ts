@@ -31,7 +31,7 @@ class ChatHandler {
     try {
       switch (cmd) {
         case "help":
-          return panoramaUI.showHelp(0);
+          return panoramaUI.showLayout("help_layout", 0);
 
         case "demo":
           Console.Log(helpMenu.getDemoLink());

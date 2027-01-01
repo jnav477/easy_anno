@@ -33,7 +33,7 @@ Instance.OnPlayerActivate(({ player }) => {
   Console.Log(`DEBUG:Player ${player.GetPlayerSlot()} activated`);
   panoramaUI.fillWelcome(); // TODO: Combine in `panoramaUI.fillContent() method` 
   panoramaUI.fillHelpMenu();
-  panoramaUI.showHelp(player.GetPlayerSlot());
+  panoramaUI.showLayout("help_layout", player.GetPlayerSlot());
 });
 
 // let first_round_start = true;
