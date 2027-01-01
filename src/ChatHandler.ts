@@ -39,8 +39,7 @@ class ChatHandler {
           return;
 
         case "map":
-          this.validateParameterCount(cmd, 1, args);
-          return server.setMap(args[0]);
+          return panoramaUI.showLayout("map_selector_layout", 0);
 
         case "autoadd":
         case "a":
