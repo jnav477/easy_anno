@@ -15,9 +15,9 @@ export const help_menu_items = [
     `Prints a link to the easy_anno demonstration YouTube video.`
   ],
   [
-    "/map <mapname>",
-    "/map de_nuke",
-    `Changes the map.`
+    "/map",
+    "/map",
+    `Opens a map selector menu. Click on a map to switch to it.`
   ],
   [
     "/saveas <filename>",

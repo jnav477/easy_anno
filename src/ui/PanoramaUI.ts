@@ -21,7 +21,7 @@ class PanoramaUI {
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
     "- Create annotations with /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
     "- Save annotations with /saveas <filename>\n" +
-    "- Switch maps with /map <mapname> (e.g. /map de_nuke)\n" +
+    "- Switch maps with /map\n" +
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
     
