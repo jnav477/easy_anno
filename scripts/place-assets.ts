@@ -34,7 +34,9 @@ function place_loading_screen_messages() {
 
 function place_panorama_files() {
   const PANORAMA_ASSETS_PATH = "./assets/panorama";
+
   fsx.copySync(`${PANORAMA_ASSETS_PATH}/xml/notifications.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/notifications.xml`);
+  fsx.copySync(`${PANORAMA_ASSETS_PATH}/xml/map-selector_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/map-selector.xml`);
   create_help_xml(`${PANORAMA_ASSETS_PATH}/xml/help_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/help.xml`);
 
   cpSync(`${PANORAMA_ASSETS_PATH}/css`, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, {
