@@ -34,6 +34,7 @@ Instance.OnPlayerActivate(({ player }) => {
   panoramaUI.fillWelcome(); // TODO: Combine in `panoramaUI.fillContent() method` 
   panoramaUI.fillHelpMenu();
   panoramaUI.showLayout("help_layout", player.GetPlayerSlot());
+  panoramaUI.hideLayout("map_selector_layout", player.GetPlayerSlot());
 });
 
 // let first_round_start = true;

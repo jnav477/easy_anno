@@ -62,7 +62,7 @@ class PanoramaUI {
     layout.SetInputCaptureEnabled(player_slot, true);
   }
 
-  private hideLayout(layout_name: LayoutName, player_slot: number) {
+  hideLayout(layout_name: LayoutName, player_slot: number) {
     Console.Log(`DEBUG:Hide ${layout_name} for player ${player_slot}`);
     const layout = this.findLayout(layout_name);
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
