@@ -1,24 +1,8 @@
-import { cpSync } from 'fs';
 import fsx from 'fs-extra';
-import { CONTENT_FOLDER_PATH, GAME_FOLDER_PATH } from '@/config/easy_anno_config';
+import { cpSync } from 'fs';
 import { create_help_xml } from './create-help-xml';
-
-// TODO: Pull to external config
-const SUPPORTED_MAPS = [
-  "cs_italy",
-  "cs_office",
-  "de_ancient",
-  "de_anubis",
-  "de_cache",
-  "de_cbble",
-  "de_dust2",
-  "de_inferno",
-  "de_mirage",
-  "de_nuke",
-  "de_overpass",
-  "de_train",
-  "de_vertigo",
-];
+import { create_map_selector_xml } from './create-map-selector-xml';
+import { CONTENT_FOLDER_PATH, GAME_FOLDER_PATH, SUPPORTED_MAPS } from '@/config/easy_anno_config';
 
 function place_cfg_files() {
   fsx.copySync('./assets/cfg/server_setup.cfg', `${GAME_FOLDER_PATH}/cfg/maps/server_setup.cfg`);
@@ -33,14 +17,27 @@ function place_loading_screen_messages() {
 }
 
 function place_panorama_files() {
-  const PANORAMA_ASSETS_PATH = "./assets/panorama";
-  fsx.copySync(`${PANORAMA_ASSETS_PATH}/xml/notifications.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/notifications.xml`);
-  create_help_xml(`${PANORAMA_ASSETS_PATH}/xml/help_partial.xml`, `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game/help.xml`);
+  const INPUT_PANORAMA_PATH = "./assets/panorama";
+  const OUTPUT_XML_PATH = `${CONTENT_FOLDER_PATH}/panorama/layout/custom_game`;
+  const OUTPUT_CSS_PATH = `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`;
+  // const OUTPUT_SVG_PATH = `${CONTENT_FOLDER_PATH}/panorama/images`;
 
-  cpSync(`${PANORAMA_ASSETS_PATH}/css`, `${CONTENT_FOLDER_PATH}/panorama/styles/custom_game`, {
+  // Place XML assets
+  fsx.copySync(`${INPUT_PANORAMA_PATH}/xml/notifications.xml`, `${OUTPUT_XML_PATH}/notifications.xml`);
+  create_help_xml(`${INPUT_PANORAMA_PATH}/xml/help_partial.xml`, `${OUTPUT_XML_PATH}/help.xml`);
+  create_map_selector_xml(`${INPUT_PANORAMA_PATH}/xml/map-selector_partial.xml`, SUPPORTED_MAPS, `${OUTPUT_XML_PATH}/map-selector.xml`)
+
+  // Place CSS assets
+  cpSync(`${INPUT_PANORAMA_PATH}/css`, `${OUTPUT_CSS_PATH}`, {
     recursive: true,
     force: true
   });
+
+  // // Place SVG assets (map icons)
+  // cpSync(`${INPUT_PANORAMA_PATH}/map_icons`, `${OUTPUT_SVG_PATH}/map_icons`, {
+  //   recursive: true,
+  //   force: true
+  // });
 }
 
 function place_addoninfo() {

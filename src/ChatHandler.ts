@@ -31,7 +31,7 @@ class ChatHandler {
     try {
       switch (cmd) {
         case "help":
-          return panoramaUI.showHelp(0);
+          return panoramaUI.showLayout("help_layout", 0);
 
         case "demo":
           Console.Log(helpMenu.getDemoLink());
@@ -39,8 +39,7 @@ class ChatHandler {
           return;
 
         case "map":
-          this.validateParameterCount(cmd, 1, args);
-          return server.setMap(args[0]);
+          return panoramaUI.showLayout("map_selector_layout", 0);
 
         case "autoadd":
         case "a":
@@ -173,7 +172,7 @@ class ChatHandler {
   }
 
   // Intended for messages that the player needs to copy and paste. Otherwise, use PanoramaUI.setNotificationMessage()
-  private sendChatMessage(message: string, include_copy_tip: boolean) {
+  sendChatMessage(message: string, include_copy_tip: boolean) {
     if (include_copy_tip) {
       scheduler.addTask(16,
         () => Console.ServerCommand(`say "${this.prefix} ${this.copy_tip}"`)

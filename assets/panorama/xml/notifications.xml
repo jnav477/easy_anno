@@ -1,9 +1,10 @@
 <root>
 	<styles>
+		<include src="file://{resources}/styles/custom_game/global.css" />
 		<include src="file://{resources}/styles/custom_game/notifications.css" />
 	</styles>
 
-	<Panel class="Root">
+	<Panel class="Root" hittest="false">
 		<Panel id="main">
 			<Label id="notification-label" text="{s:text}" />
 		</Panel>

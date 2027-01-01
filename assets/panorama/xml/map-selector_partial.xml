@@ -1,0 +1,17 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/custom_game/global.css" />
+		<include src="file://{resources}/styles/custom_game/map-selector.css" />
+	</styles>
+
+	<Panel class="Root" hittest="false">
+		<Panel id="main">
+			<Button id="dismiss-button">
+				<Label text="X" />
+			</Button>
+
+			<Label text="Click to select a map" />
+			<!-- element Panel#map-button-grid.button-grid is inserted here by create-map-selector-xml.ts script  -->
+		</Panel>
+	</Panel>
+</root>

@@ -1,9 +1,10 @@
 <root>
 	<styles>
+		<include src="file://{resources}/styles/custom_game/global.css" />
 		<include src="file://{resources}/styles/custom_game/help.css" />
 	</styles>
 
-	<Panel class="Root">
+	<Panel class="Root" hittest="false">
 		<Panel id="main">
 			<Button id="dismiss-button">
 				<Label text="X" />

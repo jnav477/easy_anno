@@ -1,5 +1,6 @@
 import { Console, CSPlayerController, CustomHudLayout, Entities } from "cs_script/point_script";
 import { help_menu_items } from "@/src/help/help_menu_items";
+import { setMap } from "@/src/server";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -13,13 +14,14 @@ class PanoramaUI {
   layouts_cache: Record<LayoutName, CustomHudLayout | null> = {
     "help_layout": null,
     "notifications_layout": null,
+    "map_selector_layout": null,
   }
 
   welcome_message = "Welcome to easy_anno, a tool that makes annotating lineups easier.\n" +
     `- To load an existing annotation file: Press ESC > Click "No Map Guide" > Select an annotation file\n` +
     "- Create annotations with /autoadd (/a), /addnextthrow (/ant), or /addlastthrow (/alt)\n" +
     "- Save annotations with /saveas <filename>\n" +
-    "- Switch maps with /map <mapname> (e.g. /map de_nuke)\n" +
+    "- Switch maps with /map\n" +
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
     
@@ -28,11 +30,15 @@ class PanoramaUI {
   }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {
-    Console.Log("DEBUG:Custom HUD clicked");
+    Console.Log(`DEBUG:Clicked ${event.layout} #${event.buttonId}`);
 
-    if (event.layout === this.findLayout("help_layout") && event.buttonId === "dismiss-button") {
-      Console.Log("DEBUG:Clicked help_layout dismiss-button");
-      this.hideHelp(event.player.GetPlayerSlot());
+    if (event.buttonId === "dismiss-button")
+      this.hideLayout(event.layout.GetEntityName() as LayoutName, event.player.GetPlayerSlot());
+    
+    else if (event.buttonId.includes("map-selector")) {
+      const map = event.buttonId.split("--")[1];
+      Console.Log(`DEBUG:Switching to map ${map}`);
+      setMap(map);
     }
   }
 
@@ -54,16 +60,16 @@ class PanoramaUI {
     }
   }
 
-  showHelp(player_slot: number) {
-    Console.Log(`DEBUG:Show help for player ${player_slot}`);
-    const layout = this.findLayout("help_layout");
+  showLayout(layout_name: LayoutName, player_slot: number) {
+    Console.Log(`DEBUG:Show ${layout_name} for player ${player_slot}`);
+    const layout = this.findLayout(layout_name);
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", false);
     layout.SetInputCaptureEnabled(player_slot, true);
   }
 
-  private hideHelp(player_slot: number) {
-    Console.Log(`DEBUG:Hide help for player ${player_slot}`);
-    const layout = this.findLayout("help_layout");
+  hideLayout(layout_name: LayoutName, player_slot: number) {
+    Console.Log(`DEBUG:Hide ${layout_name} for player ${player_slot}`);
+    const layout = this.findLayout(layout_name);
     layout.SetHasClassForPlayer(player_slot, "main", "hidden", true);
     layout.SetInputCaptureEnabled(player_slot, false);
   }
