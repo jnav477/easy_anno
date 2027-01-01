@@ -1,6 +1,5 @@
 import { Console } from "cs_script/point_script";
 import { CommandError } from "@/src/CommandError";
-import { panoramaUI } from "@/src/ui/PanoramaUI";
 
 const WORKSHOP_ID = "3630736653";
 
@@ -18,7 +17,6 @@ export function setupServer() {
 
 export function restartServer() {
   setupServer();
-  panoramaUI.setNotificationMessage("Restarting match...");
 }
 
 export function cleanup() {
@@ -33,5 +31,4 @@ export function cleanup() {
     `;
 
   Console.ServerCommand(cleanup_command);
-  panoramaUI.setNotificationMessage("Cleaned up live grenades.");
 }

@@ -59,6 +59,7 @@ class ChatHandler {
 
         case "cleanup":
         case "cu":
+          panoramaUI.setNotificationMessage("Cleaned up live grenades.");
           return server.cleanup();
 
         case "rethrow":
@@ -107,6 +108,7 @@ class ChatHandler {
           return debugUI.toggleRadar();
 
         case "restart":
+          panoramaUI.setNotificationMessage("Restarting match...");
           return server.restartServer();
 
         case "debug":
