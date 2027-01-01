@@ -13,7 +13,7 @@ class DebugUI {
 
   toggleDebugMode() {
     debugUIViewModel.debug_mode = !debugUIViewModel.debug_mode;
-    panoramaUI.setNotificationMessage(debugUIViewModel.debug_mode ? "" : "Debug values hidden");
+    panoramaUI.setNotificationMessage(debugUIViewModel.debug_mode ? "Debug values shown" : "Debug values hidden");
   }
 
   draw() {
