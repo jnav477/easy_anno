@@ -1,5 +1,6 @@
 import { Console, CSPlayerController, CustomHudLayout, Entities } from "cs_script/point_script";
 import { help_menu_items } from "@/src/help/help_menu_items";
+import { setMap } from "@/src/server";
 
 type CustomHudClickEvent = {
   player: CSPlayerController,
@@ -29,11 +30,15 @@ class PanoramaUI {
   }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {
-    Console.Log("DEBUG:Custom HUD clicked");
+    Console.Log(`DEBUG:Clicked ${event.layout} #${event.buttonId}`);
 
-    if (event.buttonId === "dismiss-button") {
-      Console.Log(`DEBUG:Clicked ${event.layout} #dismiss-button`);
+    if (event.buttonId === "dismiss-button")
       this.hideLayout(event.layout.GetEntityName() as LayoutName, event.player.GetPlayerSlot());
+    
+    else if (event.buttonId.includes("map-selector")) {
+      const map = event.buttonId.split("--")[1];
+      Console.Log(`DEBUG:Switching to map ${map}`);
+      setMap(map);
     }
   }
 
