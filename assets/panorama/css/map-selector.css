@@ -1,0 +1,56 @@
+@define font-mono: Stratum2 Mono, 'Arial Unicode MS';
+
+.Root {
+    width: 100%;
+    height: 100%;
+}
+
+Button {
+    cursor: pointer;
+}
+
+#main {
+    width: 100%;
+    flow-children: down;
+
+    padding: 20px;
+    background-color: #000000ee;
+    world-blur: gaussian(1);
+    font-size: 30px;
+    color: white;
+
+    transition-property: opacity;
+    transition-duration: .1s;
+}
+
+#dismiss-button {
+    position: 0px 0px 0px;
+
+    horizontal-align: right;
+    vertical-align: top;
+    border-radius: 8px;
+    padding: 8px 15px;
+
+    transition-property: background-color;
+    transition-duration: .1s;
+    background-color: #000000bb;
+
+    &:hover {
+        background-color: #777777bb;
+    }
+
+    Label {
+        cursor: inherit;
+    }
+}
+
+.hidden {
+    opacity: 0;
+}
+
+.code {
+    font-family: font-mono;
+    background-color: #ffffff10;
+    border-radius: 8px;
+    padding: 8px;
+}

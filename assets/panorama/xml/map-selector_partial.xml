@@ -1,0 +1,15 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/custom_game/map-selector.css" />
+	</styles>
+
+	<Panel class="Root">
+		<Panel id="main">
+			<Button id="dismiss-button">
+				<Label text="X" />
+			</Button>
+
+			<Label text="Select a map" />
+		</Panel>
+	</Panel>
+</root>
