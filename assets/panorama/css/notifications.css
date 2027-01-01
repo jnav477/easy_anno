@@ -21,4 +21,8 @@
   world-blur: gaussian(1);
   font-size: 24px;
   color: white;
+
+  &.is-error {
+    color: red;
+  }
 }

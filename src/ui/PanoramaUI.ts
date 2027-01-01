@@ -25,8 +25,9 @@ class PanoramaUI {
     "- Use /help to display this help menu\n" +
     "- Use /demo for a link to the demonstration video on YouTube.\n";
     
-  setNotificationMessage(text: string) {
+  setNotificationMessage(text: string, isError: boolean = false) {
     this.findLayout("notifications_layout").SetDialogVariableString("notification-label", "text", text);
+    this.findLayout("notifications_layout").SetHasClassForPlayer(0, "notification-label", "is-error", isError);
   }
 
   handleCustomHudClicked(event: CustomHudClickEvent) {

@@ -22,102 +22,14 @@ class ChatHandler {
   handlePlayerChat({ text }: { text: string; }) {
     if (text.trim().startsWith("/")) {
       const { cmd, args } = this.parseCommand(text);
-      this.handleChatCommand(cmd, args, text);
+      this.tryHandleChatCommand(cmd, args, text);
     }
   }
 
   // TODO: Overcomplicated
-  private handleChatCommand(cmd: string, args: string[], text: string) {
+  private tryHandleChatCommand(cmd: string, args: string[], text: string) {
     try {
-      switch (cmd) {
-        case "help":
-          return panoramaUI.showLayout("help_layout", 0);
-
-        case "demo":
-          Console.Log(helpMenu.getDemoLink());
-          this.sendChatMessage(helpMenu.getDemoLink(), true);
-          return;
-
-        case "map":
-          return panoramaUI.showLayout("map_selector_layout", 0);
-
-        case "autoadd":
-        case "a":
-          return annotationManager.createAnnotationFromLineupCache(args[0]);
-
-        case "addlastthrow":
-        case "alt":
-          return annotationManager.createAnnotationUsingCurrentPosition(args[0]);
-
-        case "addnextthrow":
-        case "ant":
-          return annotationManager.primeAddNextThrow(args[0]);
-
-        case "addspot":
-        case "spot":
-          return annotationManager.addSpot();
-
-        case "cleanup":
-        case "cu":
-          panoramaUI.setNotificationMessage("Cleaned up live grenades.");
-          return server.cleanup();
-
-        case "rethrow":
-        case "rt":
-          return annotationManager.rethrow();
-
-        case "crouch":
-        case "c":
-          return playerManager.toggleCrouch();
-
-        case "addtext":
-        case "text":
-          this.validateParameterCount(cmd, 1, args);
-          return annotationManager.addText(args[0], args[1]);
-
-        case "undo":
-          return annotationManager.undoLastAnnotation();
-
-        case "clearall":
-          return annotationManager.clearAllAnnotations();
-
-        case "saveas":
-          this.validateParameterCount(cmd, 1, args);
-          return storageManager.saveAnnotations(args[0]);
-
-        // Deprecated
-        case "save":
-          throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
-        case "load":
-        case "loaddefault":
-        case "preset":
-        case "reload":
-        case "append":
-        case "discard":
-          throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
-
-        case "files":
-          Console.Log(helpMenu.getAnnotationFolderPath());
-          this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);
-          return;
-
-        case "spawns":
-          return spawnerManager.toggleSpawnerVisibility();
-
-        case "radar":
-          return debugUI.toggleRadar();
-
-        case "restart":
-          panoramaUI.setNotificationMessage("Restarting match...");
-          return server.restartServer();
-
-        case "debug":
-          return debugUI.toggleDebugMode();
-
-        default:
-          playSoundEffect(SoundEffect.ERROR);
-          debugUIViewModel.error_message = `Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`;
-      }
+      this.handleChatCommand(cmd, args, text);
 
     } catch (error) {
       if (!(error instanceof Error)) {
@@ -126,12 +38,13 @@ class ChatHandler {
       }
 
       if (error instanceof CommandError)
-        this.displayCommandError(cmd, error.message);
+        panoramaUI.setNotificationMessage(`Failed to execute command /${cmd}. Type /help in chat for command usage details.\n${error.message}`, true);
       else {
-        Console.Log(error.message);
-        playSoundEffect(SoundEffect.ERROR);
+        Console.Log(`ERROR:${error.message}`);
         debugUIViewModel.detailed_error_message = error.message;
       }
+
+      playSoundEffect(SoundEffect.ERROR);
     }
   }
 
@@ -163,8 +76,96 @@ class ChatHandler {
     return { cmd, args };
   }
 
-  private displayCommandError(command: string, error_details: string) {
-    debugUIViewModel.error_message = `Failed to execute command /${command}. Type /help in chat for command usage details.\n${error_details}`;
+  private handleChatCommand(cmd: string, args: string[], text: string) {
+    switch (cmd) {
+      case "help":
+        return panoramaUI.showLayout("help_layout", 0);
+
+      case "demo":
+        Console.Log(helpMenu.getDemoLink());
+        this.sendChatMessage(helpMenu.getDemoLink(), true);
+        return;
+
+      case "map":
+        return panoramaUI.showLayout("map_selector_layout", 0);
+
+      case "autoadd":
+      case "a":
+        return annotationManager.createAnnotationFromLineupCache(args[0]);
+
+      case "addlastthrow":
+      case "alt":
+        return annotationManager.createAnnotationUsingCurrentPosition(args[0]);
+
+      case "addnextthrow":
+      case "ant":
+        return annotationManager.primeAddNextThrow(args[0]);
+
+      case "addspot":
+      case "spot":
+        return annotationManager.addSpot();
+
+      case "cleanup":
+      case "cu":
+        panoramaUI.setNotificationMessage("Cleaned up live grenades.");
+        return server.cleanup();
+
+      case "rethrow":
+      case "rt":
+        return annotationManager.rethrow();
+
+      case "crouch":
+      case "c":
+        return playerManager.toggleCrouch();
+
+      case "addtext":
+      case "text":
+        this.validateParameterCount(cmd, 1, args);
+        return annotationManager.addText(args[0], args[1]);
+
+      case "undo":
+        return annotationManager.undoLastAnnotation();
+
+      case "clearall":
+        return annotationManager.clearAllAnnotations();
+
+      case "saveas":
+        this.validateParameterCount(cmd, 1, args);
+        return storageManager.saveAnnotations(args[0]);
+
+      // Deprecated
+      case "save":
+        throw new CommandError("Due to a bug in the base game, easy_anno can no longer track the currently loaded annotation file.\nUse the /saveas <filename> command to save annotations instead.");
+      case "load":
+      case "loaddefault":
+      case "preset":
+      case "reload":
+      case "append":
+      case "discard":
+        throw new CommandError("Due to a bug in the base game, easy_anno can't directly load annotation files.\nUse the dropdown in the pause menu to load them instead (press ESC).");
+
+      case "files":
+        Console.Log(helpMenu.getAnnotationFolderPath());
+        this.sendChatMessage(helpMenu.getAnnotationFolderPath(), true);
+        return;
+
+      case "spawns":
+        return spawnerManager.toggleSpawnerVisibility();
+
+      case "radar":
+        return debugUI.toggleRadar();
+
+      case "restart":
+        panoramaUI.setNotificationMessage("Restarting match...");
+        return server.restartServer();
+
+      case "debug":
+        return debugUI.toggleDebugMode();
+
+      default:
+        playSoundEffect(SoundEffect.ERROR);
+        panoramaUI.setNotificationMessage(`Command /${cmd} not recognized. Type /help in chat for a detailed list of commands.`);
+    }
   }
 
   // TODO: make this better

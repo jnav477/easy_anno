@@ -39,7 +39,7 @@ class AnnotationManager {
     this.validateGrenadeHasBeenCached();
 
     if (lineupCache.was_moving)
-      throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nTry /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
+      throw new CommandError("You may have been moving while throwing the previous grenade.\n/autoadd doesn't work properly for moving throws.\nUse /addnextthrow (/ant) or /addlastthrow (/alt) instead.");
 
     panoramaUI.setNotificationMessage("Creating annotation...");
 
