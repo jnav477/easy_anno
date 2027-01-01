@@ -41,7 +41,6 @@ function get_cell_properties(cell_class: string, row: number, col: number) {
     id: `table-row${row}-col${col}`,
     class: cell_class,
     text: "{s:text}",
-    hittest: "true",
   };
 }
 
