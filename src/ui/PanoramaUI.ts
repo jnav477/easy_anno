@@ -32,7 +32,7 @@ class PanoramaUI {
   handleCustomHudClicked(event: CustomHudClickEvent) {
     Console.Log(`DEBUG:Clicked ${event.layout} #${event.buttonId}`);
 
-    if (event.buttonId === "dismiss-button")
+    if (event.buttonId === "close-button")
       this.hideLayout(event.layout.GetEntityName() as LayoutName, event.player.GetPlayerSlot());
     
     else if (event.buttonId.includes("map-selector")) {

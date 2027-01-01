@@ -3,8 +3,8 @@
     horizontal-align: center;
 
     width: 80%;
+    border-radius: 8px;
     flow-children: down;
-
     padding: 20px;
     background-color: #000000ee;
     world-blur: gaussian(1);
@@ -15,7 +15,7 @@
     transition-duration: .1s;
 }
 
-#dismiss-button {
+#close-button {
     position: 0px 0px 0px;
 
     horizontal-align: right;
@@ -30,6 +30,11 @@
     &:hover {
         background-color: #777777bb;
     }
+}
+
+#prompt-label {
+    horizontal-align: center;
+    margin-bottom: 16px;
 }
 
 .button-grid {
